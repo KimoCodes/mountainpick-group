@@ -1,6 +1,6 @@
 // Prisma 7 schema — Mountainpick Group platform.
 // Phase 1: project portfolio. Phase 2: buy & sell listings with inquiries.
-// Later phases add users and partners here.
+// Phase 3: Better Auth. Inquiry workflow: status tracking, assignment, follow-ups, notes.
 
 generator client {
   provider = "prisma-client"
@@ -88,6 +88,15 @@ enum ListingCondition {
   REFURBISHED
 }
 
+/// Pipeline state of an inquiry in the admin inbox.
+
+enum InquiryStatus {
+  NEW
+  OPEN
+  FOLLOW_UP
+  CLOSED
+}
+
 model Listing {
   id          String           @id @default(cuid())
   slug        String           @unique
@@ -129,18 +138,63 @@ model ListingImage {
 }
 
 model ListingInquiry {
-  id        String   @id @default(cuid())
-  listingId String
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  name      String
-  email     String
-  phone     String?
-  message   String
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id           String        @id @default(cuid())
+  listingId    String
+  listing      Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  name         String
+  email        String
+  phone        String?
+  message      String
+  read         Boolean       @default(false)
+  status       InquiryStatus @default(NEW)
+  assignedToId String?
+  assignedTo   User?         @relation("InquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  followUpAt   DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@index([listingId])
   @@index([read, createdAt])
+  @@index([status, createdAt])
+}
+
+/// General enquiries submitted from the contact page (previously email-only).
+
+model ContactInquiry {
+  id           String        @id @default(cuid())
+  name         String
+  organisation String?
+  email        String
+  category     String
+  subject      String
+  message      String
+  projectSlug  String?
+  read         Boolean       @default(false)
+  status       InquiryStatus @default(NEW)
+  assignedToId String?
+  assignedTo   User?         @relation("ContactInquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  followUpAt   DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([read, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Internal follow-up notes attached to either inquiry type.
+/// inquiryType is "listing" or "contact"; the pair (inquiryType, inquiryId) has no FK by design —
+/// notes are deleted in the same transaction as their inquiry.
+
+model InquiryNote {
+  id           String   @id @default(cuid())
+  inquiryType  String
+  inquiryId    String
+  body         String
+  authorId     String?
+  author       User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([inquiryType, inquiryId])
 }
 
 model User {
@@ -154,6 +208,10 @@ model User {
   role          String?   @default("editor")
   sessions      Session[]
   accounts      Account[]
+
+  assignedListingInquiries ListingInquiry[] @relation("InquiryAssignee")
+  assignedContactInquiries ContactInquiry[] @relation("ContactInquiryAssignee")
+  inquiryNotes             InquiryNote[]
 
   @@unique([email])
   @@map("user")

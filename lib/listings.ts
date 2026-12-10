@@ -112,30 +112,6 @@ export async function listListingCategorySuggestions(): Promise<string[]> {
   return rows.map((r) => r.category).sort((a, b) => a.localeCompare(b));
 }
 
-// ---------------------------------------------------------------------------
-// Inquiry inbox
-// ---------------------------------------------------------------------------
-
-export async function listInboxInquiries(limit = 200) {
-  return db.listingInquiry.findMany({
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    include: { listing: { select: { slug: true, title: true } } },
-  });
-}
-
-export type AdminInboxStats = { total: number; unread: number };
-
-export async function getInboxStats(): Promise<AdminInboxStats> {
-  const [total, unread] = await Promise.all([
-    db.listingInquiry.count(),
-    db.listingInquiry.count({ where: { read: false } }),
-  ]);
-  return { total, unread };
-}
-
-export async function countUnreadInquiries(): Promise<number> {
-  return db.listingInquiry.count({ where: { read: false } });
-}
+// Inquiry inbox queries live in lib/inquiries.ts (they span listing + contact inquiries).
 
 export type { ListingStatus };

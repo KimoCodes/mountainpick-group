@@ -240,18 +240,18 @@ const listings = [
   },
 ];
 
-/** Creates the admin staff account for Better Auth (Phase 3) if missing. */
-async function ensureAdminUser() {
+/** Creates the admin staff account for Better Auth (Phase 3) if missing. Returns the user id or null. */
+async function ensureAdminUser(): Promise<string | null> {
   const email = (process.env.ADMIN_EMAIL ?? "admin@mountainpick.space").toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!password) {
     console.warn("seed: ADMIN_PASSWORD not set — skipping admin user.");
-    return;
+    return null;
   }
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
     console.log(`seed: admin user ${email} already exists.`);
-    return;
+    return existing.id;
   }
   const user = await db.user.create({
     data: {
@@ -272,10 +272,98 @@ async function ensureAdminUser() {
     },
   });
   console.log(`seed: admin user ${email} created.`);
+  return user.id;
+}
+
+/** Sample inquiries + a note so the admin inbox is not empty in dev. Skips types that already have rows. */
+async function seedInquiries(adminId: string | null) {
+  const existingListing = await db.listingInquiry.count();
+  const existingContact = await db.contactInquiry.count();
+
+  if (existingListing === 0) {
+    const coffee = await db.listing.findUnique({ where: { slug: "arabica-green-coffee-bulk" } });
+    if (coffee) {
+      const inquiry = await db.listingInquiry.create({
+        data: {
+          listingId: coffee.id,
+          name: "Amara Nkusi",
+          email: "amara@example.com",
+          phone: "+250 788 000 111",
+          message:
+            "We would like to price 5 MT for shipment to Mombasa at the end of the month. Can you confirm availability and CIF terms?",
+          read: true,
+          status: "OPEN",
+          assignedToId: adminId,
+          followUpAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+        },
+      });
+      if (adminId) {
+        await db.inquiryNote.create({
+          data: {
+            inquiryType: "listing",
+            inquiryId: inquiry.id,
+            body: "Called on 5 Dec — buyer confirmed budget. Send CIF quote once warehouse confirms stock.",
+            authorId: adminId,
+          },
+        });
+      }
+    }
+
+    const kits = await db.listing.findUnique({ where: { slug: "solar-panel-kit-450w" } });
+    if (kits) {
+      await db.listingInquiry.create({
+        data: {
+          listingId: kits.id,
+          name: "Jean-Paul Habimana",
+          email: "jp@example.com",
+          message: "Do you have 20 kits ready for delivery this week? Installation support needed in Musanze.",
+          read: false,
+          status: "NEW",
+        },
+      });
+    }
+    console.log("seed: sample listing inquiries created.");
+  } else {
+    console.log(`seed: ${existingListing} listing inquiry(ies) already exist — skipped.`);
+  }
+
+  if (existingContact === 0) {
+    await db.contactInquiry.create({
+      data: {
+        name: "Grace Uwase",
+        organisation: "Kigali Ventures Ltd",
+        email: "grace@example.com",
+        category: "Strategic partnership",
+        subject: "Partnership on agri-logistics",
+        message:
+          "We are exploring a joint distribution model for agricultural inputs in the Southern Province and would like to discuss a partnership with Mountainpick Group.",
+        read: true,
+        status: "FOLLOW_UP",
+        assignedToId: adminId,
+        followUpAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    await db.contactInquiry.create({
+      data: {
+        name: "Peter Ochieng",
+        email: "peter@example.com",
+        category: "Investment-related enquiry",
+        subject: "Information on available projects",
+        message: "Please send details on projects currently available for investment, including expected ticket sizes.",
+        read: true,
+        status: "CLOSED",
+      },
+    });
+    console.log("seed: sample contact inquiries created.");
+  } else {
+    console.log(`seed: ${existingContact} contact inquiry(ies) already exist — skipped.`);
+  }
 }
 
 async function main() {
-  await ensureAdminUser();
+  const adminId = await ensureAdminUser();
+  await seedInquiries(adminId);
 
   let created = 0;
   for (const project of projects) {

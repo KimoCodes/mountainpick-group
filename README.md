@@ -50,13 +50,25 @@ is the only user source. Sign-in is rate-limited (10 per 15 min per email).
 - Image and document uploads are stored in `public/uploads/projects/` and `public/uploads/listings/`
   (gitignored — back them up with the database)
 
+## Inquiry inbox
+
+**Admin → Inquiries** merges listing-page and contact-page inquiries in one inbox:
+
+- Pipeline status per inquiry (`New → Open → Follow-up → Closed`), assignee (staff users),
+  follow-up date with overdue/due-today markers, and internal notes on the detail page
+  (`/admin/inquiries/<type>/<id>`).
+- Filters by type, status, assignee and follow-up window; the nav badge counts `New` inquiries.
+- Reading an inquiry (`read`) is separate from its pipeline status — the badge follows status.
+
 ## Contact form
 
-Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`
-(the from-address must be on a domain verified with Resend). Restart the server after editing.
-Without them the form validates but reports honestly that delivery is unavailable.
+Contact submissions are stored in the database first (visible under **Admin → Inquiries**), so the
+form works without any email configuration. When `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and
+`CONTACT_FROM_EMAIL` are set (from-address on a Resend-verified domain), a notification email is
+also sent best-effort; failures are logged and never block the submission.
+
 Rate limiting is in-memory (5 per client per 15 min, 60 overall per hour): fine for one Node process.
 Behind Nginx, forward the real client address with `proxy_set_header X-Real-IP $remote_addr;`.
 
 Enquiries opened from a project page (`/contact?project=<slug>`) are tagged with the project
-reference in the email.
+reference in the stored record and the email.

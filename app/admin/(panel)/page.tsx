@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminStats } from "@/lib/projects";
 import { getListingAdminStats } from "@/lib/listings";
+import { getInboxStats } from "@/lib/inquiries";
 import { formatPrice, LISTING_CONDITION_LABELS } from "@/lib/listing-validation";
 import { PROJECT_STATUS_LABELS, PROJECT_STATUSES, type ProjectStatus } from "@/lib/project-validation";
 
@@ -18,7 +19,11 @@ function StatCard({ label, value, hint }: { label: string; value: number; hint?:
 }
 
 export default async function AdminDashboardPage() {
-  const [stats, listingStats] = await Promise.all([getAdminStats(), getListingAdminStats()]);
+  const [stats, listingStats, inboxStats] = await Promise.all([
+    getAdminStats(),
+    getListingAdminStats(),
+    getInboxStats(),
+  ]);
   const counts = new Map(stats.byStatus.map((row) => [row.status as ProjectStatus, row._count]));
 
   return (
@@ -58,9 +63,9 @@ export default async function AdminDashboardPage() {
         <StatCard label="Sold" value={listingStats.sold} />
         <StatCard label="Listing drafts" value={listingStats.drafts} hint="Not yet published" />
         <StatCard
-          label="Unread inquiries"
-          value={listingStats.unreadInquiries}
-          hint={listingStats.unreadInquiries > 0 ? "Waiting for a reply" : "Inbox is clear"}
+          label="Open inquiries"
+          value={inboxStats.open}
+          hint={inboxStats.newCount > 0 ? `${inboxStats.newCount} new` : inboxStats.open > 0 ? "In progress" : "Inbox is clear"}
         />
       </div>
 

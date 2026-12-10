@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
 import { validateEnquiry, type ContactState } from "@/lib/contact-validation";
 import { rateLimit } from "@/lib/rate-limit";
 import { sendEnquiryEmail } from "@/lib/email";
@@ -41,21 +42,30 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
     return { status: "error", message: "Please correct the highlighted fields.", errors: result.errors, values: result.values };
   }
 
-  // 5. Delivery. Never report success unless the provider accepted the message.
-  const sent = await sendEnquiryEmail(result.data);
-  if (sent === "not_configured") {
+  // 5. Store first — the admin inbox is the delivery channel. Email is a best-effort notification.
+  try {
+    await db.contactInquiry.create({
+      data: {
+        name: result.data.name,
+        organisation: result.data.organisation || null,
+        email: result.data.email,
+        category: result.data.category,
+        subject: result.data.subject,
+        message: result.data.message,
+        projectSlug: result.data.project || null,
+      },
+    });
+  } catch {
     return {
-      status: "unavailable",
-      message: "Online enquiries cannot be delivered right now. Your message has not been sent. Please try again later.",
+      status: "error",
+      message: "Your enquiry could not be recorded because of a server problem. Please try again shortly.",
       values: { ...result.data },
     };
   }
+
+  const sent = await sendEnquiryEmail(result.data);
   if (sent === "failed") {
-    return {
-      status: "error",
-      message: "Your enquiry could not be sent because of a delivery problem. Nothing was received. Please try again shortly.",
-      values: { ...result.data },
-    };
+    console.warn("contact: enquiry stored but notification email failed", { email: result.data.email });
   }
 
   redirect("/thank-you");
