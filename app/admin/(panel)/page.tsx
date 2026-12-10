@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Dashboard" };
 function StatCard({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
     <div className="border border-navy/10 bg-white p-5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-navy/55">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-navy/70">{label}</p>
       <p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
-      {hint ? <p className="mt-1 text-sm text-navy/60">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-sm text-navy/70">{hint}</p> : null}
     </div>
   );
 }
@@ -26,7 +26,7 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
-          <p className="mt-1 text-sm text-navy/65">Portfolio and marketplace overview.</p>
+          <p className="mt-1 text-sm text-navy/70">Portfolio and marketplace overview.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -66,7 +66,7 @@ export default async function AdminDashboardPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="border border-navy/10 bg-white p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">Projects by status</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Projects by status</h2>
           <ul className="mt-4 space-y-3">
             {PROJECT_STATUSES.map((status) => (
               <li key={status} className="flex items-center justify-between border-b border-navy/10 pb-3 last:border-b-0 last:pb-0">
@@ -79,13 +79,13 @@ export default async function AdminDashboardPage() {
 
         <section className="border border-navy/10 bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">Recently updated listings</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Recently updated listings</h2>
             <Link href="/admin/listings" className="text-sm font-medium text-forest hover:underline">
               All listings
             </Link>
           </div>
           {listingStats.recent.length === 0 ? (
-            <p className="mt-4 text-sm text-navy/65">No listings yet. Create the first one.</p>
+            <p className="mt-4 text-sm text-navy/70">No listings yet. Create the first one.</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {listingStats.recent.map((listing) => (
@@ -94,14 +94,14 @@ export default async function AdminDashboardPage() {
                     <Link href={`/admin/listings/${listing.id}`} className="block truncate text-sm font-medium hover:text-forest">
                       {listing.title}
                     </Link>
-                    <p className="text-xs text-navy/55">
+                    <p className="text-xs text-navy/70">
                       {LISTING_CONDITION_LABELS[listing.condition]}
                       {" · "}
                       {formatPrice(listing.price, listing.currency) ?? "On request"}
                       {listing.published && !listing.archived ? " · Live" : listing.archived ? " · Archived" : " · Draft"}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs text-navy/50">
+                  <span className="shrink-0 text-xs text-navy/70">
                     {listing.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   </span>
                 </li>
@@ -114,13 +114,13 @@ export default async function AdminDashboardPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="border border-navy/10 bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">Recently updated projects</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Recently updated projects</h2>
             <Link href="/admin/projects" className="text-sm font-medium text-forest hover:underline">
               All projects
             </Link>
           </div>
           {stats.recent.length === 0 ? (
-            <p className="mt-4 text-sm text-navy/65">No projects yet. Create the first one.</p>
+            <p className="mt-4 text-sm text-navy/70">No projects yet. Create the first one.</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {stats.recent.map((project) => (
@@ -129,12 +129,12 @@ export default async function AdminDashboardPage() {
                     <Link href={`/admin/projects/${project.id}`} className="block truncate text-sm font-medium hover:text-forest">
                       {project.title}
                     </Link>
-                    <p className="text-xs text-navy/55">
+                    <p className="text-xs text-navy/70">
                       {PROJECT_STATUS_LABELS[project.status]}
                       {project.published && !project.archived ? " · Live" : project.archived ? " · Archived" : " · Draft"}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs text-navy/50">
+                  <span className="shrink-0 text-xs text-navy/70">
                     {project.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   </span>
                 </li>

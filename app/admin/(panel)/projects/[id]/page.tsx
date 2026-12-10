@@ -22,7 +22,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{project.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy/65">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy/70">
             <span>{PROJECT_STATUS_LABELS[project.status]}</span>
             <span aria-hidden="true">·</span>
             <span className={isLive ? "font-medium text-forest" : "font-medium text-navy/70"}>
@@ -42,7 +42,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
               View public page ↗
             </Link>
           ) : null}
-          <Link href="/admin/projects" className="text-sm text-navy/65 underline-offset-4 hover:underline">
+          <Link href="/admin/projects" className="text-sm text-navy/70 underline-offset-4 hover:underline">
             All projects
           </Link>
         </div>

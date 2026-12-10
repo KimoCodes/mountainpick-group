@@ -23,7 +23,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{listing.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy/65">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy/70">
             <span>{LISTING_CONDITION_LABELS[listing.condition]}</span>
             <span aria-hidden="true">·</span>
             <span>{LISTING_STATUS_LABELS[listing.status]}</span>
@@ -47,7 +47,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
               View public page ↗
             </Link>
           ) : null}
-          <Link href="/admin/listings" className="text-sm text-navy/65 underline-offset-4 hover:underline">
+          <Link href="/admin/listings" className="text-sm text-navy/70 underline-offset-4 hover:underline">
             All listings
           </Link>
         </div>
@@ -83,7 +83,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
       {listing.inquiries.length > 0 ? (
         <div className="mt-14 border border-navy/10 bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">
               Inquiries ({listing.inquiries.length})
             </h2>
             <Link href="/admin/inquiries" className="text-sm font-medium text-forest hover:underline">
@@ -96,11 +96,11 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-medium">
                     {inquiry.name}{" "}
-                    <a href={`mailto:${inquiry.email}`} className="font-normal text-navy/60 underline-offset-2 hover:underline">
+                    <a href={`mailto:${inquiry.email}`} className="font-normal text-navy/70 underline-offset-2 hover:underline">
                       {inquiry.email}
                     </a>
                   </span>
-                  <span className="text-xs text-navy/50">
+                  <span className="text-xs text-navy/70">
                     {inquiry.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                     {!inquiry.read ? <span className="ml-2 font-semibold text-forest">New</span> : null}
                   </span>

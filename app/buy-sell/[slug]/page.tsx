@@ -60,7 +60,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           </Link>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <ConditionBadge condition={listing.condition} />
+            <ConditionBadge condition={listing.condition} onDark />
             {listing.status === "SOLD" ? (
               <span className="bg-navy text-ivory border border-ivory/40 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide">
                 {LISTING_STATUS_LABELS.SOLD}
@@ -151,7 +151,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
 
           <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
             <div className="border border-navy/10 bg-white p-6">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/55">Condition</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Condition</h2>
               <div className="mt-3">
                 <ConditionBadge condition={listing.condition} />
               </div>
@@ -159,38 +159,38 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <div className="border border-navy/10 bg-white p-6">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/55">Details</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Details</h2>
               <dl className="mt-3 space-y-3 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Price</dt>
+                  <dt className="text-navy/70">Price</dt>
                   <dd className="text-right font-medium text-navy">{price ?? "On request"}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Category</dt>
+                  <dt className="text-navy/70">Category</dt>
                   <dd className="text-right font-medium text-navy">{listing.category}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Condition</dt>
+                  <dt className="text-navy/70">Condition</dt>
                   <dd className="text-right font-medium text-navy">{listing.condition.replace("_", " ")}</dd>
                 </div>
                 {listing.quantity ? (
                   <div className="flex justify-between gap-4">
-                    <dt className="text-navy/60">Quantity</dt>
+                    <dt className="text-navy/70">Quantity</dt>
                     <dd className="text-right font-medium text-navy">{listing.quantity}</dd>
                   </div>
                 ) : null}
                 {listing.location ? (
                   <div className="flex justify-between gap-4">
-                    <dt className="text-navy/60">Location</dt>
+                    <dt className="text-navy/70">Location</dt>
                     <dd className="text-right font-medium text-navy">{listing.location}</dd>
                   </div>
                 ) : null}
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Availability</dt>
+                  <dt className="text-navy/70">Availability</dt>
                   <dd className="text-right font-medium text-navy">{LISTING_STATUS_LABELS[listing.status]}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Last updated</dt>
+                  <dt className="text-navy/70">Last updated</dt>
                   <dd className="text-right font-medium text-navy">
                     {listing.updatedAt.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
                   </dd>

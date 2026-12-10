@@ -41,7 +41,7 @@ export function ProjectCard({ project }: { project: ProjectWithImages }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <StatusBadge status={project.status} />
-          <span className="text-xs font-medium uppercase tracking-wide text-navy/55">{project.category}</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-navy/70">{project.category}</span>
         </div>
         <h2 className="mt-3 text-lg font-semibold leading-snug text-navy">{project.title}</h2>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/75 line-clamp-3">{project.summary}</p>

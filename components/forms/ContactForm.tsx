@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitEnquiry } from "@/app/contact/actions";
 import { enquiryCategories } from "@/lib/content";
 import type { ContactState, FieldName } from "@/lib/contact-validation";
@@ -19,12 +19,16 @@ type Props = {
 
 export function ContactForm({ projectRef, defaultCategory, defaultSubject }: Props) {
   const [state, action, pending] = useActionState(submitEnquiry, initial);
+  const [openedAt] = useState(() => Date.now());
   const startedAtRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
+  // Stamp = page-load time. Re-asserted after every render because React resets
+  // the uncontrolled form when an action completes, which would otherwise clear
+  // the field and make the next submit fail the server's timing check.
   useEffect(() => {
-    if (startedAtRef.current) startedAtRef.current.value = String(Date.now());
-  }, []);
+    if (startedAtRef.current) startedAtRef.current.value = String(openedAt);
+  });
   useEffect(() => {
     if (state.status !== "idle") summaryRef.current?.focus();
   }, [state]);

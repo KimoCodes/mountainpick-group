@@ -17,7 +17,7 @@ function FlagButton({ id, flag, active, label }: { id: string; flag: string; act
         className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
           active
             ? "border-forest/40 bg-forest/10 text-forest hover:bg-forest/20"
-            : "border-navy/20 bg-white text-navy/60 hover:border-navy/40 hover:text-navy"
+            : "border-navy/20 bg-white text-navy/70 hover:border-navy/40 hover:text-navy"
         }`}
         title={`${active ? "Turn off" : "Turn on"} ${label.toLowerCase()}`}
       >
@@ -35,7 +35,7 @@ export default async function AdminProjectsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Projects</h1>
-          <p className="mt-1 text-sm text-navy/65">
+          <p className="mt-1 text-sm text-navy/70">
             {projects.length} {projects.length === 1 ? "project" : "projects"} in total.
           </p>
         </div>
@@ -51,7 +51,7 @@ export default async function AdminProjectsPage() {
       {projects.length === 0 ? (
         <div className="mt-8 border border-navy/10 bg-white px-6 py-14 text-center">
           <p className="text-lg font-medium">No projects yet.</p>
-          <p className="mt-2 text-sm text-navy/65">Create your first project to start building the portfolio.</p>
+          <p className="mt-2 text-sm text-navy/70">Create your first project to start building the portfolio.</p>
           <Link
             href="/admin/projects/new"
             className="mt-6 inline-flex min-h-11 items-center justify-center bg-navy px-6 text-sm font-medium text-ivory hover:bg-navy-700"
@@ -63,7 +63,7 @@ export default async function AdminProjectsPage() {
         <div className="mt-8 overflow-x-auto border border-navy/10 bg-white">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="border-b border-navy/10 text-xs uppercase tracking-wider text-navy/55">
+              <tr className="border-b border-navy/10 text-xs uppercase tracking-wider text-navy/70">
                 <th scope="col" className="px-4 py-3 font-semibold">Project</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Category</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Status</th>
@@ -79,7 +79,7 @@ export default async function AdminProjectsPage() {
                     <Link href={`/admin/projects/${project.id}`} className="font-medium hover:text-forest">
                       {project.title}
                     </Link>
-                    <p className="text-xs text-navy/50">/{project.slug}</p>
+                    <p className="text-xs text-navy/70">/{project.slug}</p>
                   </td>
                   <td className="px-4 py-3 text-navy/75">{project.category}</td>
                   <td className="px-4 py-3">
@@ -92,13 +92,13 @@ export default async function AdminProjectsPage() {
                       <FlagButton id={project.id} flag="archived" active={project.archived} label="Archived" />
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-navy/55">
+                  <td className="px-4 py-3 text-xs text-navy/70">
                     {project.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-3">
                       {project.published && !project.archived ? (
-                        <Link href={`/projects/${project.slug}`} target="_blank" className="text-xs text-navy/60 hover:text-forest">
+                        <Link href={`/projects/${project.slug}`} target="_blank" className="text-xs text-navy/70 hover:text-forest">
                           View ↗
                         </Link>
                       ) : null}

@@ -14,7 +14,7 @@ function ReadButton({ id, read }: { id: string; read: boolean }) {
         type="submit"
         className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
           read
-            ? "border-navy/20 bg-white text-navy/60 hover:border-navy/40 hover:text-navy"
+            ? "border-navy/20 bg-white text-navy/70 hover:border-navy/40 hover:text-navy"
             : "border-forest/40 bg-forest/10 text-forest hover:bg-forest/20"
         }`}
         title={read ? "Mark as unread" : "Mark as read"}
@@ -33,7 +33,7 @@ export default async function AdminInquiriesPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Listing inquiries</h1>
-          <p className="mt-1 text-sm text-navy/65">
+          <p className="mt-1 text-sm text-navy/70">
             {stats.total} {stats.total === 1 ? "inquiry" : "inquiries"} in total
             {stats.unread > 0 ? (
               <span className="ml-1 font-medium text-forest">
@@ -51,7 +51,7 @@ export default async function AdminInquiriesPage() {
       {inquiries.length === 0 ? (
         <div className="mt-8 border border-navy/10 bg-white px-6 py-14 text-center">
           <p className="text-lg font-medium">No inquiries yet.</p>
-          <p className="mt-2 text-sm text-navy/65">Inquiries sent from listing pages will appear here.</p>
+          <p className="mt-2 text-sm text-navy/70">Inquiries sent from listing pages will appear here.</p>
         </div>
       ) : (
         <div className="mt-8 space-y-4">
@@ -66,17 +66,17 @@ export default async function AdminInquiriesPage() {
                     <span className="font-medium text-navy">{inquiry.name}</span>
                     <a
                       href={`mailto:${inquiry.email}?subject=${encodeURIComponent(`Re: ${inquiry.listing.title}`)}`}
-                      className="text-sm text-navy/60 underline-offset-2 hover:underline"
+                      className="text-sm text-navy/70 underline-offset-2 hover:underline"
                     >
                       {inquiry.email}
                     </a>
                     {inquiry.phone ? (
-                      <a href={`tel:${inquiry.phone}`} className="text-sm text-navy/60 underline-offset-2 hover:underline">
+                      <a href={`tel:${inquiry.phone}`} className="text-sm text-navy/70 underline-offset-2 hover:underline">
                         {inquiry.phone}
                       </a>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-sm text-navy/55">
+                  <p className="mt-1 text-sm text-navy/70">
                     Re:{" "}
                     <Link href={`/admin/listings/${inquiry.listingId}`} className="font-medium text-forest underline-offset-2 hover:underline">
                       {inquiry.listing.title}
@@ -84,7 +84,7 @@ export default async function AdminInquiriesPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-xs text-navy/50">
+                  <span className="text-xs text-navy/70">
                     {inquiry.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                     {" · "}
                     {inquiry.createdAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}

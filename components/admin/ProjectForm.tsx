@@ -126,7 +126,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
             Project address (URL) *
           </label>
           <div className="flex items-center">
-            <span className="inline-flex items-center border border-r-0 border-navy/30 bg-ivory-200 px-3 py-2.5 text-sm text-navy/60">
+            <span className="inline-flex items-center border border-r-0 border-navy/30 bg-ivory-200 px-3 py-2.5 text-sm text-navy/70">
               /projects/
             </span>
             <input
@@ -145,7 +145,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
             />
           </div>
           {err("slug")}
-          <p className="mt-1.5 text-xs text-navy/60">Leave empty to generate one from the title.</p>
+          <p className="mt-1.5 text-xs text-navy/70">Leave empty to generate one from the title.</p>
         </div>
 
         <div>
@@ -194,7 +194,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
 
         <div>
           <label htmlFor="location" className="text-sm font-medium">
-            Location <span className="font-normal text-navy/60">(optional)</span>
+            Location <span className="font-normal text-navy/70">(optional)</span>
           </label>
           <input
             id="location"
@@ -219,12 +219,12 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
             className={inputCls("sortOrder")}
             defaultValue={val("sortOrder", 0)}
           />
-          <p className="mt-1.5 text-xs text-navy/60">Lower numbers appear first.</p>
+          <p className="mt-1.5 text-xs text-navy/70">Lower numbers appear first.</p>
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="summary" className="text-sm font-medium">
-            Short summary * <span className="font-normal text-navy/60">(shown on cards and in search results)</span>
+            Short summary * <span className="font-normal text-navy/70">(shown on cards and in search results)</span>
           </label>
           <textarea
             id="summary"
@@ -241,7 +241,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
 
         <div className="sm:col-span-2">
           <label htmlFor="description" className="text-sm font-medium">
-            Description * <span className="font-normal text-navy/60">(blank line between paragraphs)</span>
+            Description * <span className="font-normal text-navy/70">(blank line between paragraphs)</span>
           </label>
           <textarea
             id="description"
@@ -258,7 +258,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
 
         <div className="sm:col-span-2">
           <label htmlFor="opportunities" className="text-sm font-medium">
-            Opportunities <span className="font-normal text-navy/60">(optional — investment, partnership, acquisition…)</span>
+            Opportunities <span className="font-normal text-navy/70">(optional — investment, partnership, acquisition…)</span>
           </label>
           <textarea
             id="opportunities"
@@ -301,7 +301,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
         <div className="space-y-5">
           {initial && initial.images.length > 0 ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-navy/55">Current images</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-navy/70">Current images</p>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {initial.images.map((img) => (
                   <li key={img.id} className="flex items-start gap-3 border border-navy/10 bg-ivory p-3">
@@ -328,7 +328,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/60">JPEG, PNG, WebP or AVIF, max 5 MB.</p>
+              <p className="mt-1 text-xs text-navy/70">JPEG, PNG, WebP or AVIF, max 5 MB.</p>
             </div>
             <div>
               <label htmlFor="images" className="text-sm font-medium">
@@ -342,7 +342,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/60">Select several at once, max 5 MB each.</p>
+              <p className="mt-1 text-xs text-navy/70">Select several at once, max 5 MB each.</p>
             </div>
             <div>
               <label htmlFor="documents" className="text-sm font-medium">
@@ -356,19 +356,19 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
                 accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/60">PDF, Office, CSV, TXT or ZIP, max 10 MB each.</p>
+              <p className="mt-1 text-xs text-navy/70">PDF, Office, CSV, TXT or ZIP, max 10 MB each.</p>
             </div>
           </div>
 
           {initial && initial.documents.length > 0 ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-navy/55">Current documents</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-navy/70">Current documents</p>
               <ul className="mt-3 space-y-2">
                 {initial.documents.map((doc) => (
                   <li key={doc.id} className="flex items-center gap-3 border border-navy/10 bg-ivory px-3 py-2 text-sm">
                     <a href={doc.url} download className="flex-1 truncate underline-offset-2 hover:underline">
                       {doc.title}
-                      {doc.fileType ? <span className="ml-2 text-xs uppercase text-navy/50">{doc.fileType}</span> : null}
+                      {doc.fileType ? <span className="ml-2 text-xs uppercase text-navy/70">{doc.fileType}</span> : null}
                     </a>
                     <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-navy/70">
                       <input type="checkbox" name={`removeDocument_${doc.id}`} className="h-3.5 w-3.5" />

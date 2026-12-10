@@ -47,7 +47,7 @@ export default async function ProjectsPage({
             return (
               <li key={status} className="flex items-center gap-2" title={undefined}>
                 <StatusBadge status={status} />
-                <span className="text-sm text-navy/60">
+                <span className="text-sm text-navy/70">
                   {count} {count === 1 ? "project" : "projects"}
                   <span className="sr-only"> with this status</span>
                 </span>
@@ -80,7 +80,7 @@ export default async function ProjectsPage({
                 />
                 <Search
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/50"
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/70"
                 />
               </div>
             </div>

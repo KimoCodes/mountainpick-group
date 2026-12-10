@@ -48,13 +48,13 @@ export function ListingCard({ listing }: { listing: ListingWithImages }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <ConditionBadge condition={listing.condition} />
-          <span className="text-xs font-medium uppercase tracking-wide text-navy/55">{listing.category}</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-navy/70">{listing.category}</span>
         </div>
         <h2 className="mt-3 text-lg font-semibold leading-snug text-navy">{listing.title}</h2>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/75 line-clamp-3">{listing.summary}</p>
         <div className="mt-4 flex items-end justify-between gap-3">
           <span className="text-base font-semibold text-navy">
-            {price ?? <span className="text-sm font-medium text-navy/60">Price on request</span>}
+            {price ?? <span className="text-sm font-medium text-navy/70">Price on request</span>}
           </span>
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-forest">
             View listing

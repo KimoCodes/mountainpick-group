@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitListingInquiry } from "@/app/buy-sell/actions";
 import type { ListingInquiryField, ListingInquiryState } from "@/lib/listing-validation";
 
@@ -15,12 +15,16 @@ type Props = {
 
 export function ListingInquiryForm({ listingSlug, listingTitle }: Props) {
   const [state, action, pending] = useActionState(submitListingInquiry, initial);
+  const [openedAt] = useState(() => Date.now());
   const startedAtRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
+  // Stamp = page-load time. Re-asserted after every render because React resets
+  // the uncontrolled form when an action completes, which would otherwise clear
+  // the field and make the next submit fail the server's timing check.
   useEffect(() => {
-    if (startedAtRef.current) startedAtRef.current.value = String(Date.now());
-  }, []);
+    if (startedAtRef.current) startedAtRef.current.value = String(openedAt);
+  });
   useEffect(() => {
     if (state.status !== "idle") summaryRef.current?.focus();
   }, [state]);
@@ -123,7 +127,7 @@ export function ListingInquiryForm({ listingSlug, listingTitle }: Props) {
         >
           {pending ? "Sending…" : "Send inquiry"}
         </button>
-        <p className="text-xs leading-relaxed text-navy/60">
+        <p className="text-xs leading-relaxed text-navy/70">
           Your details are used only to respond to this inquiry, in line with the{" "}
           <a href="/privacy" className="underline underline-offset-4">Privacy Policy</a>.
         </p>

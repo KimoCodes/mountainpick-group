@@ -131,7 +131,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
           <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
             <div className="border border-navy/10 bg-white p-6">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/55">Status</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Status</h2>
               <div className="mt-3">
                 <StatusBadge status={project.status} />
               </div>
@@ -139,20 +139,20 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <div className="border border-navy/10 bg-white p-6">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/55">Details</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Details</h2>
               <dl className="mt-3 space-y-3 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Category</dt>
+                  <dt className="text-navy/70">Category</dt>
                   <dd className="text-right font-medium text-navy">{project.category}</dd>
                 </div>
                 {project.location ? (
                   <div className="flex justify-between gap-4">
-                    <dt className="text-navy/60">Location</dt>
+                    <dt className="text-navy/70">Location</dt>
                     <dd className="text-right font-medium text-navy">{project.location}</dd>
                   </div>
                 ) : null}
                 <div className="flex justify-between gap-4">
-                  <dt className="text-navy/60">Last updated</dt>
+                  <dt className="text-navy/70">Last updated</dt>
                   <dd className="text-right font-medium text-navy">
                     {project.updatedAt.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
                   </dd>
@@ -162,7 +162,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
             {project.documents.length > 0 ? (
               <div className="border border-navy/10 bg-white p-6">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/55">Documentation</h2>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Documentation</h2>
                 <ul className="mt-3 space-y-2">
                   {project.documents.map((doc) => (
                     <li key={doc.id}>
@@ -174,9 +174,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                         <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-forest" />
                         <span className="flex-1">{doc.title}</span>
                         {doc.fileType ? (
-                          <span className="text-xs uppercase text-navy/50">{doc.fileType}</span>
+                          <span className="text-xs uppercase text-navy/70">{doc.fileType}</span>
                         ) : null}
-                        <Download aria-hidden="true" className="h-4 w-4 shrink-0 text-navy/50" />
+                        <Download aria-hidden="true" className="h-4 w-4 shrink-0 text-navy/70" />
                       </a>
                     </li>
                   ))}

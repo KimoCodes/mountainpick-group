@@ -15,7 +15,7 @@ export function DeleteInquiryButton({ id, name }: { id: string; name: string }) 
       <input type="hidden" name="id" value={id} />
       <button
         type="submit"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-navy/20 bg-white text-navy/50 transition-colors hover:border-red-800/40 hover:text-red-800"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-navy/20 bg-white text-navy/70 transition-colors hover:border-red-800/40 hover:text-red-800"
         title="Delete inquiry"
       >
         <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />

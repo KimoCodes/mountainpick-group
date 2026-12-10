@@ -16,17 +16,25 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <p className="mb-4 text-sm font-semibold text-ivory">Explore</p>
-          <ul className="space-y-3 text-sm">
+          <ul className="space-y-0 text-sm">
             {siteConfig.nav.map((i) => (
-              <li key={i.href}><Link href={i.href} className="hover:text-gold">{i.label}</Link></li>
+              <li key={i.href}>
+                <Link href={i.href} className="inline-flex min-h-11 min-w-11 items-center hover:text-gold">
+                  {i.label}
+                </Link>
+              </li>
             ))}
           </ul>
         </nav>
         <nav aria-label="Legal">
           <p className="mb-4 text-sm font-semibold text-ivory">Legal</p>
-          <ul className="space-y-3 text-sm">
+          <ul className="space-y-0 text-sm">
             {siteConfig.legalNav.map((i) => (
-              <li key={i.href}><Link href={i.href} className="hover:text-gold">{i.label}</Link></li>
+              <li key={i.href}>
+                <Link href={i.href} className="inline-flex min-h-11 min-w-11 items-center hover:text-gold">
+                  {i.label}
+                </Link>
+              </li>
             ))}
           </ul>
         </nav>

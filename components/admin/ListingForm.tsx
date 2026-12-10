@@ -132,7 +132,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
             Listing address (URL) *
           </label>
           <div className="flex items-center">
-            <span className="inline-flex items-center border border-r-0 border-navy/30 bg-ivory-200 px-3 py-2.5 text-sm text-navy/60">
+            <span className="inline-flex items-center border border-r-0 border-navy/30 bg-ivory-200 px-3 py-2.5 text-sm text-navy/70">
               /buy-sell/
             </span>
             <input
@@ -151,7 +151,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
             />
           </div>
           {err("slug")}
-          <p className="mt-1.5 text-xs text-navy/60">Leave empty to generate one from the title.</p>
+          <p className="mt-1.5 text-xs text-navy/70">Leave empty to generate one from the title.</p>
         </div>
 
         <div>
@@ -200,7 +200,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
 
         <div>
           <label htmlFor="price" className="text-sm font-medium">
-            Price <span className="font-normal text-navy/60">(empty = on request)</span>
+            Price <span className="font-normal text-navy/70">(empty = on request)</span>
           </label>
           <input
             id="price"
@@ -239,7 +239,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
 
         <div>
           <label htmlFor="quantity" className="text-sm font-medium">
-            Quantity / stock <span className="font-normal text-navy/60">(optional)</span>
+            Quantity / stock <span className="font-normal text-navy/70">(optional)</span>
           </label>
           <input
             id="quantity"
@@ -255,7 +255,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
 
         <div>
           <label htmlFor="location" className="text-sm font-medium">
-            Location <span className="font-normal text-navy/60">(optional)</span>
+            Location <span className="font-normal text-navy/70">(optional)</span>
           </label>
           <input
             id="location"
@@ -301,12 +301,12 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
             className={inputCls("sortOrder")}
             defaultValue={val("sortOrder", 0)}
           />
-          <p className="mt-1.5 text-xs text-navy/60">Lower numbers appear first.</p>
+          <p className="mt-1.5 text-xs text-navy/70">Lower numbers appear first.</p>
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="summary" className="text-sm font-medium">
-            Short summary * <span className="font-normal text-navy/60">(shown on cards and in search results)</span>
+            Short summary * <span className="font-normal text-navy/70">(shown on cards and in search results)</span>
           </label>
           <textarea
             id="summary"
@@ -323,7 +323,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
 
         <div className="sm:col-span-2">
           <label htmlFor="description" className="text-sm font-medium">
-            Description * <span className="font-normal text-navy/60">(blank line between paragraphs)</span>
+            Description * <span className="font-normal text-navy/70">(blank line between paragraphs)</span>
           </label>
           <textarea
             id="description"
@@ -369,7 +369,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
         <div className="space-y-5">
           {initial && initial.images.length > 0 ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-navy/55">Current images</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-navy/70">Current images</p>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {initial.images.map((img) => (
                   <li key={img.id} className="flex items-start gap-3 border border-navy/10 bg-ivory p-3">
@@ -396,7 +396,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/60">JPEG, PNG, WebP or AVIF, max 5 MB.</p>
+              <p className="mt-1 text-xs text-navy/70">JPEG, PNG, WebP or AVIF, max 5 MB.</p>
             </div>
             <div>
               <label htmlFor="images" className="text-sm font-medium">
@@ -410,7 +410,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/60">Select several at once, max 5 MB each.</p>
+              <p className="mt-1 text-xs text-navy/70">Select several at once, max 5 MB each.</p>
             </div>
           </div>
         </div>
