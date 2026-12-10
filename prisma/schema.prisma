@@ -1,5 +1,6 @@
 // Prisma 7 schema — Mountainpick Group platform.
-// Phase 1: project portfolio. Later phases add inquiries, users and partners here.
+// Phase 1: project portfolio. Phase 2: buy & sell listings with inquiries.
+// Later phases add users and partners here.
 
 generator client {
   provider = "prisma-client"
@@ -68,4 +69,73 @@ model ProjectDocument {
   createdAt DateTime @default(now())
 
   @@index([projectId])
+}
+
+/// Commercial state of a buy & sell listing.
+enum ListingStatus {
+  ACTIVE
+  SOLD
+}
+
+/// Condition of the goods being offered.
+enum ListingCondition {
+  NEW
+  LIKE_NEW
+  USED
+  REFURBISHED
+}
+
+model Listing {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  title       String
+  summary     String
+  description String
+  category    String
+  price       Decimal?         @db.Decimal(12, 2)
+  currency    String           @default("USD")
+  condition   ListingCondition @default(USED)
+  quantity    String?
+  location    String?
+  status      ListingStatus    @default(ACTIVE)
+  coverImage  String?
+  featured    Boolean          @default(false)
+  published   Boolean          @default(false)
+  archived    Boolean          @default(false)
+  sortOrder   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  images    ListingImage[]
+  inquiries ListingInquiry[]
+
+  @@index([published, archived])
+  @@index([category])
+}
+
+model ListingImage {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([listingId])
+}
+
+model ListingInquiry {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  phone     String?
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([listingId])
+  @@index([read, createdAt])
 }

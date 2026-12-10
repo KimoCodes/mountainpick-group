@@ -19,16 +19,12 @@ type Props = {
 
 export function ContactForm({ projectRef, defaultCategory, defaultSubject }: Props) {
   const [state, action, pending] = useActionState(submitEnquiry, initial);
-  const startedAt = useRef(0);
+  const startedAtRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    startedAt.current = Date.now();
+    if (startedAtRef.current) startedAtRef.current.value = String(Date.now());
   }, []);
-  const submit = (formData: FormData) => {
-    formData.set("startedAt", String(startedAt.current));
-    return action(formData);
-  };
   useEffect(() => {
     if (state.status !== "idle") summaryRef.current?.focus();
   }, [state]);
@@ -50,7 +46,9 @@ export function ContactForm({ projectRef, defaultCategory, defaultSubject }: Pro
     ) : null;
 
   return (
-    <form action={submit} noValidate>
+    <form action={action} noValidate>
+      {/* Set to the load time by JavaScript; without JS it stays empty and the server asks for a reload. */}
+      <input type="hidden" name="startedAt" ref={startedAtRef} defaultValue="" />
       {projectRef ? (
         <>
           <input type="hidden" name="project" value={projectRef.slug} />

@@ -1,0 +1,177 @@
+import { describe, expect, it } from "vitest";
+import {
+  formatPrice,
+  hasActiveFilters,
+  parseListingFilters,
+  LISTING_CONDITIONS,
+  LISTING_STATUSES,
+  slugify,
+  validateListingForm,
+  validateListingInquiry,
+} from "@/lib/listing-validation";
+
+function form(entries: Record<string, string | string[]>): FormData {
+  const fd = new FormData();
+  for (const [key, value] of Object.entries(entries)) {
+    if (Array.isArray(value)) value.forEach((v) => fd.append(key, v));
+    else fd.set(key, value);
+  }
+  return fd;
+}
+
+const validForm = () =>
+  form({
+    title: "Arabica Green Coffee",
+    slug: "",
+    category: "Agriculture",
+    status: "ACTIVE",
+    condition: "NEW",
+    price: "4200.50",
+    currency: "USD",
+    quantity: "20 MT",
+    location: "Kigali",
+    summary: "Washed Bourbon arabica green coffee in GrainPro bags.",
+    description: "A detailed description of the coffee listing with enough characters to pass validation.",
+    sortOrder: "1",
+    featured: "on",
+    published: "on",
+  });
+
+describe("slugify", () => {
+  it("lowercases and hyphenates", () => {
+    expect(slugify("Arabica Green Coffee")).toBe("arabica-green-coffee");
+  });
+
+  it("strips accents", () => {
+    expect(slugify("Café Établi")).toBe("cafe-etabli");
+  });
+
+  it("falls back for empty input", () => {
+    expect(slugify("!!!")).toBe("listing");
+  });
+});
+
+describe("validateListingForm", () => {
+  it("accepts a valid form and derives defaults", () => {
+    const r = validateListingForm(validForm());
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.slug).toBe("arabica-green-coffee");
+      expect(r.data.condition).toBe("NEW");
+      expect(r.data.currency).toBe("USD");
+      expect(r.data.featured).toBe(true);
+      expect(r.data.published).toBe(true);
+      expect(r.data.archived).toBe(false);
+      expect(r.data.sortOrder).toBe(1);
+    }
+  });
+
+  it("accepts an empty price (price on request)", () => {
+    const r = validateListingForm(form({ ...Object.fromEntries(validForm()), price: "" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.price).toBe("");
+  });
+
+  it("rejects a malformed price", () => {
+    for (const bad of ["abc", "12.345", "-5", "1e5"]) {
+      const r = validateListingForm(form({ ...Object.fromEntries(validForm()), price: bad }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.price).toBeTruthy();
+    }
+  });
+
+  it("rejects a short title and summary", () => {
+    const r = validateListingForm(form({ ...Object.fromEntries(validForm()), title: "ab", summary: "short" }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.title).toBeTruthy();
+      expect(r.errors.summary).toBeTruthy();
+    }
+  });
+
+  it("rejects an invalid condition and status", () => {
+    const r = validateListingForm(
+      form({ ...Object.fromEntries(validForm()), condition: "WHATEVER", status: "NOPE" }),
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.condition).toBeTruthy();
+      expect(r.errors.status).toBeTruthy();
+    }
+  });
+
+  it("rejects an invalid currency", () => {
+    const r = validateListingForm(form({ ...Object.fromEntries(validForm()), currency: "XYZ" }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.currency).toBeTruthy();
+  });
+
+  it("clamps sortOrder", () => {
+    const r = validateListingForm(form({ ...Object.fromEntries(validForm()), sortOrder: "-9" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.sortOrder).toBe(0);
+  });
+});
+
+describe("validateListingInquiry", () => {
+  it("accepts a valid inquiry", () => {
+    const r = validateListingInquiry(
+      form({ name: "Jane Doe", email: "jane@company.com", phone: "+250 788 000 000", message: "I would like 5 bags, please." }),
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.email).toBe("jane@company.com");
+  });
+
+  it("rejects missing name, bad email and a short message", () => {
+    const r = validateListingInquiry(form({ name: "", email: "not-an-email", message: "hi" }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.name).toBeTruthy();
+      expect(r.errors.email).toBeTruthy();
+      expect(r.errors.message).toBeTruthy();
+    }
+  });
+
+  it("treats phone as optional", () => {
+    const r = validateListingInquiry(form({ name: "Jane", email: "jane@company.com", message: "Interested in this listing." }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.phone).toBe("");
+  });
+});
+
+describe("parseListingFilters", () => {
+  it("returns empty filters for missing params", () => {
+    expect(parseListingFilters(undefined)).toEqual({ q: "", category: null, condition: null, featured: false });
+  });
+
+  it("keeps only valid conditions", () => {
+    expect(parseListingFilters({ condition: "NEW" }).condition).toBe("NEW");
+    expect(parseListingFilters({ condition: "nope" }).condition).toBeNull();
+  });
+
+  it("detects active filters", () => {
+    expect(hasActiveFilters(parseListingFilters(undefined))).toBe(false);
+    expect(hasActiveFilters(parseListingFilters({ featured: "1" }))).toBe(true);
+    expect(hasActiveFilters(parseListingFilters({ q: "coffee" }))).toBe(true);
+  });
+});
+
+describe("formatPrice", () => {
+  it("formats USD amounts", () => {
+    expect(formatPrice("4200", "USD")).toContain("4,200");
+    expect(formatPrice(690.5, "USD")).toContain("690.50");
+  });
+
+  it("returns null for missing or invalid amounts", () => {
+    expect(formatPrice(null, "USD")).toBeNull();
+    expect(formatPrice("", "USD")).toBeNull();
+    expect(formatPrice("abc", "USD")).toBeNull();
+  });
+});
+
+describe("listing constants", () => {
+  it("covers four conditions and two statuses", () => {
+    expect([...LISTING_CONDITIONS]).toEqual(["NEW", "LIKE_NEW", "USED", "REFURBISHED"]);
+    expect([...LISTING_STATUSES]).toEqual(["ACTIVE", "SOLD"]);
+  });
+});

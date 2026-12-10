@@ -1,7 +1,8 @@
 /**
- * Seed data for the project portfolio. Safe to re-run: existing slugs are skipped.
+ * Seed data for the project portfolio and buy & sell listings. Safe to re-run: existing slugs are skipped.
  * Run with: npm run db:seed
  */
+import "dotenv/config";
 import { PrismaClient } from "../lib/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -115,6 +116,129 @@ const projects = [
   },
 ];
 
+const listings = [
+  {
+    slug: "arabica-green-coffee-bulk",
+    title: "Arabica Green Coffee — Bulk Lots",
+    category: "Agriculture",
+    condition: "NEW" as const,
+    status: "ACTIVE" as const,
+    price: "4200",
+    currency: "USD",
+    quantity: "20 MT available",
+    location: "Kigali, Rwanda",
+    summary:
+      "Washed Bourbon arabica green coffee in vacuum-sealed GrainPro bags, ready for export or local roasting.",
+    description: [
+      "Specialty-grade washed Bourbon arabica from smallholder cooperatives in Rwanda's western hills, processed and cupped to a consistent 84+ score.",
+      "Lots are available in 60 kg GrainPro bags, stored in a climate-controlled warehouse in Kigali. Sample shipments can be arranged before larger orders.",
+      "Pricing is per metric tonne and varies with volume and shipment terms. Quality reports accompany every lot.",
+    ].join("\n\n"),
+    featured: true,
+    published: true,
+  },
+  {
+    slug: "solar-panel-kit-450w",
+    title: "450W Solar Panel Kits (with inverter)",
+    category: "Energy",
+    condition: "NEW" as const,
+    status: "ACTIVE" as const,
+    price: "690",
+    currency: "USD",
+    quantity: "120 kits in stock",
+    location: "Kigali, Rwanda",
+    summary:
+      "Complete off-grid kits: 450W monocrystalline panel, 1kW hybrid inverter, cabling and mounting hardware.",
+    description: [
+      "A ready-to-install kit for homes, shops and small offices: one 450W monocrystalline panel, a 1kW hybrid inverter with battery input, MC4 cabling and roof mounting rails.",
+      "Units are new, boxed and carry a 12-year product warranty. Bulk pricing applies from ten kits upward.",
+      "Installation support and commissioning can be arranged within Kigali and the surrounding provinces.",
+    ].join("\n\n"),
+    featured: true,
+    published: true,
+  },
+  {
+    slug: "toyota-hilux-double-cab",
+    title: "Toyota Hilux Double Cab — 2021",
+    category: "Vehicles",
+    condition: "USED" as const,
+    status: "SOLD" as const,
+    price: "28500",
+    currency: "USD",
+    quantity: "1 unit",
+    location: "Kigali, Rwanda",
+    summary:
+      "A 2021 Hilux double cab with 62,000 km, full service history and fresh inspection — sold to a logistics operator.",
+    description: [
+      "A single-owner 2021 Toyota Hilux double cab, 2.4 diesel, four-wheel drive, with a documented service history and a fresh technical inspection.",
+      "The vehicle was sold through Mountainpick Group's buy & sell desk to a Kigali logistics operator. It is recorded here as part of the marketplace's track record.",
+      "Similar vehicles are sourced on request — send an inquiry with your requirements and budget.",
+    ].join("\n\n"),
+    featured: false,
+    published: true,
+  },
+  {
+    slug: "office-desks-bulk",
+    title: "Office Desks & Chairs — Bulk Lot",
+    category: "Furniture",
+    condition: "LIKE_NEW" as const,
+    status: "ACTIVE" as const,
+    price: "18000",
+    currency: "RWF",
+    quantity: "40 desks, 60 chairs",
+    location: "Kigali, Rwanda",
+    summary:
+      "Ex-office furniture in excellent condition: 120x60 cm desks and ergonomic mesh chairs, sold as a lot or in parts.",
+    description: [
+      "Furniture from a single corporate office fit-out, used for under two years and sold as one lot or in smaller quantities.",
+      "Desks are 120 x 60 cm with cable ports; chairs are height-adjustable with lumbar support and mesh backs.",
+      "Collection from Kigali. Delivery within the city can be arranged for an additional fee.",
+    ].join("\n\n"),
+    featured: false,
+    published: true,
+  },
+  {
+    slug: "cold-room-container-20ft",
+    title: "20ft Refrigerated Container (reefer)",
+    category: "Equipment",
+    condition: "REFURBISHED" as const,
+    status: "ACTIVE" as const,
+    price: "11500",
+    currency: "USD",
+    quantity: "3 units",
+    location: "Mombasa port / delivery to Rwanda",
+    summary:
+      "Professionally refurbished 20ft reefer containers, −25°C capable, with new genset and remote monitoring.",
+    description: [
+      "Twenty-foot refrigerated containers refurbished by a certified workshop: new compressor unit, fresh insulation lining and remote temperature monitoring.",
+      "Each unit holds −25°C to +25°C, runs on 400V three-phase power, and is cargo-worthy certified for international transport.",
+      "Units sit at Mombasa port; delivery to Kigali or other inland destinations is quoted per order.",
+    ].join("\n\n"),
+    featured: false,
+    published: true,
+  },
+  {
+    slug: "tea-grades-sample-pack",
+    title: "Premium Tea Grades — Sample Pack",
+    category: "Agriculture",
+    condition: "NEW" as const,
+    status: "ACTIVE" as const,
+    price: null,
+    currency: "USD",
+    quantity: "500 packs",
+    location: "Kigali, Rwanda",
+    summary:
+      "Assorted premium Rwandan tea grades for buyers and blenders — sample packs shipped worldwide, price on request.",
+    description: [
+      "A curated sample pack of Rwandan black and green tea grades — PF1, FBOP, CTC and specialty purple-leaf — packed for international buyers and blenders.",
+      "Each pack ships with brewing notes, origin information and indicative pricing for volume orders.",
+      "Contact us for current lots, certifications and freight options to your market.",
+    ].join("\n\n"),
+    featured: false,
+    published: false, // draft — visible only in the admin area
+  },
+];
+
 async function main() {
   let created = 0;
   for (const project of projects) {
@@ -125,6 +249,16 @@ async function main() {
   }
   const total = await db.project.count();
   console.log(`seed: ${created} created, ${total} total project(s).`);
+
+  let createdListings = 0;
+  for (const listing of listings) {
+    const existing = await db.listing.findUnique({ where: { slug: listing.slug } });
+    if (existing) continue;
+    await db.listing.create({ data: listing });
+    createdListings++;
+  }
+  const listingTotal = await db.listing.count();
+  console.log(`seed: ${createdListings} created, ${listingTotal} total listing(s).`);
 }
 
 main()

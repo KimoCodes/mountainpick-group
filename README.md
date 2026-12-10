@@ -11,12 +11,22 @@ Edit founder name, title and photo in `lib/site-config.ts`. Place the photo in `
 PostgreSQL + Prisma. Copy `.env.example` to `.env` and set `DATABASE_URL`, then:
 
     npm run db:migrate   # create/apply migrations
-    npm run db:seed      # optional sample projects
+    npm run db:seed      # optional sample projects and listings
     npm run db:studio    # browse tables
 
 Public portfolio: `/projects` (search, status/category/featured filters) and `/projects/[slug]`
 (detail page with opportunities, documents and an enquiry CTA). Published projects also appear
 in `sitemap.xml`.
+
+## Buy & sell marketplace (Phase 2)
+
+Public marketplace at `/buy-sell` (search, category/condition/featured filters) and
+`/buy-sell/[slug]` (detail page with price, condition, quantity and a per-listing inquiry form).
+
+- Listings are created in the admin area only (public seller accounts arrive with role-based auth).
+- Inquiries are stored in the database (visible under **Admin → Inquiries**) and, when Resend is
+  configured, also emailed as a notification. The database is the delivery channel either way.
+- Listing images are stored in `public/uploads/listings/` (gitignored — back it up with the database).
 
 ## Admin area
 

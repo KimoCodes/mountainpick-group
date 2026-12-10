@@ -19,5 +19,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Static routes are still listed; detail pages are re-added on the next build with a live database.
   }
 
+  // Published buy & sell listing pages.
+  try {
+    const { listPublishedListingSlugs } = await import("@/lib/listings");
+    const listings = await listPublishedListingSlugs();
+    entries.push(
+      ...listings.map((l) => ({
+        url: `${siteConfig.url}/buy-sell/${l.slug}`,
+        lastModified: l.updatedAt,
+      })),
+    );
+  } catch {
+    // Same graceful fallback as projects.
+  }
+
   return entries;
 }

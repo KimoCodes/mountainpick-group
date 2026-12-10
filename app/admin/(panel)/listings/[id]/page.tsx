@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ListingForm } from "@/components/admin/ListingForm";
+import { DeleteListingButton } from "@/components/admin/DeleteListingButton";
+import { getListingById, listListingCategorySuggestions } from "@/lib/listings";
+import { formatPrice, LISTING_CONDITION_LABELS, LISTING_STATUS_LABELS, type Currency } from "@/lib/listing-validation";
+import { updateListing } from "../actions";
+
+export const metadata: Metadata = { title: "Edit listing" };
+
+export default async function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [listing, categorySuggestions] = await Promise.all([getListingById(id), listListingCategorySuggestions()]);
+  if (!listing) notFound();
+
+  const isLive = listing.published && !listing.archived;
+  const action = updateListing.bind(null, listing.id);
+  const price = formatPrice(listing.price, listing.currency);
+
+  return (
+    <div className="max-w-3xl">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">{listing.title}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy/65">
+            <span>{LISTING_CONDITION_LABELS[listing.condition]}</span>
+            <span aria-hidden="true">·</span>
+            <span>{LISTING_STATUS_LABELS[listing.status]}</span>
+            <span aria-hidden="true">·</span>
+            <span className={isLive ? "font-medium text-forest" : "font-medium text-navy/70"}>
+              {listing.archived ? "Archived" : listing.published ? "Live" : "Draft"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{price ?? "Price on request"}</span>
+            <span aria-hidden="true">·</span>
+            <span>/{listing.slug}</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          {isLive ? (
+            <Link
+              href={`/buy-sell/${listing.slug}`}
+              target="_blank"
+              className="text-sm font-medium text-forest underline-offset-4 hover:underline"
+            >
+              View public page ↗
+            </Link>
+          ) : null}
+          <Link href="/admin/listings" className="text-sm text-navy/65 underline-offset-4 hover:underline">
+            All listings
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-8">
+        <ListingForm
+          action={action}
+          initial={{
+            id: listing.id,
+            title: listing.title,
+            slug: listing.slug,
+            category: listing.category,
+            status: listing.status,
+            condition: listing.condition,
+            price: listing.price ? listing.price.toString() : "",
+            currency: listing.currency as Currency,
+            quantity: listing.quantity,
+            location: listing.location,
+            summary: listing.summary,
+            description: listing.description,
+            sortOrder: listing.sortOrder,
+            featured: listing.featured,
+            published: listing.published,
+            archived: listing.archived,
+            images: listing.images.map((img) => ({ id: img.id, url: img.url })),
+          }}
+          categorySuggestions={categorySuggestions}
+          submitLabel="Save changes"
+        />
+      </div>
+
+      {listing.inquiries.length > 0 ? (
+        <div className="mt-14 border border-navy/10 bg-white p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">
+              Inquiries ({listing.inquiries.length})
+            </h2>
+            <Link href="/admin/inquiries" className="text-sm font-medium text-forest hover:underline">
+              Full inbox
+            </Link>
+          </div>
+          <ul className="mt-4 space-y-3">
+            {listing.inquiries.slice(0, 5).map((inquiry) => (
+              <li key={inquiry.id} className="border-b border-navy/10 pb-3 last:border-b-0 last:pb-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-medium">
+                    {inquiry.name}{" "}
+                    <a href={`mailto:${inquiry.email}`} className="font-normal text-navy/60 underline-offset-2 hover:underline">
+                      {inquiry.email}
+                    </a>
+                  </span>
+                  <span className="text-xs text-navy/50">
+                    {inquiry.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                    {!inquiry.read ? <span className="ml-2 font-semibold text-forest">New</span> : null}
+                  </span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-sm text-navy/70">{inquiry.message}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-14 border border-red-800/25 bg-white p-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-red-900">Danger zone</h2>
+        <p className="mt-2 text-sm text-navy/70">
+          Deleting removes the listing, its images and all of its inquiries from the site. This cannot be undone.
+        </p>
+        <div className="mt-4">
+          <DeleteListingButton id={listing.id} />
+        </div>
+      </div>
+    </div>
+  );
+}

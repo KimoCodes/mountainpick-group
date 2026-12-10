@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminStats } from "@/lib/projects";
+import { getListingAdminStats } from "@/lib/listings";
+import { formatPrice, LISTING_CONDITION_LABELS } from "@/lib/listing-validation";
 import { PROJECT_STATUS_LABELS, PROJECT_STATUSES, type ProjectStatus } from "@/lib/project-validation";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -16,7 +18,7 @@ function StatCard({ label, value, hint }: { label: string; value: number; hint?:
 }
 
 export default async function AdminDashboardPage() {
-  const stats = await getAdminStats();
+  const [stats, listingStats] = await Promise.all([getAdminStats(), getListingAdminStats()]);
   const counts = new Map(stats.byStatus.map((row) => [row.status as ProjectStatus, row._count]));
 
   return (
@@ -24,14 +26,22 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
-          <p className="mt-1 text-sm text-navy/65">Portfolio overview and recent activity.</p>
+          <p className="mt-1 text-sm text-navy/65">Portfolio and marketplace overview.</p>
         </div>
-        <Link
-          href="/admin/projects/new"
-          className="inline-flex min-h-11 items-center justify-center bg-navy px-6 text-sm font-medium text-ivory transition-colors hover:bg-navy-700"
-        >
-          New project
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/admin/listings/new"
+            className="inline-flex min-h-11 items-center justify-center border border-navy/30 bg-white px-6 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-ivory"
+          >
+            New listing
+          </Link>
+          <Link
+            href="/admin/projects/new"
+            className="inline-flex min-h-11 items-center justify-center bg-navy px-6 text-sm font-medium text-ivory transition-colors hover:bg-navy-700"
+          >
+            New project
+          </Link>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -40,6 +50,18 @@ export default async function AdminDashboardPage() {
         <StatCard label="Drafts" value={stats.drafts} hint="Not yet published" />
         <StatCard label="Archived" value={stats.archived} />
         <StatCard label="Featured" value={stats.featured} />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCard label="Total listings" value={listingStats.total} />
+        <StatCard label="Live listings" value={listingStats.published} hint="Published & visible" />
+        <StatCard label="Sold" value={listingStats.sold} />
+        <StatCard label="Listing drafts" value={listingStats.drafts} hint="Not yet published" />
+        <StatCard
+          label="Unread inquiries"
+          value={listingStats.unreadInquiries}
+          hint={listingStats.unreadInquiries > 0 ? "Waiting for a reply" : "Inbox is clear"}
+        />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -57,7 +79,42 @@ export default async function AdminDashboardPage() {
 
         <section className="border border-navy/10 bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">Recently updated</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">Recently updated listings</h2>
+            <Link href="/admin/listings" className="text-sm font-medium text-forest hover:underline">
+              All listings
+            </Link>
+          </div>
+          {listingStats.recent.length === 0 ? (
+            <p className="mt-4 text-sm text-navy/65">No listings yet. Create the first one.</p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {listingStats.recent.map((listing) => (
+                <li key={listing.id} className="flex items-center justify-between gap-3 border-b border-navy/10 pb-3 last:border-b-0 last:pb-0">
+                  <div className="min-w-0">
+                    <Link href={`/admin/listings/${listing.id}`} className="block truncate text-sm font-medium hover:text-forest">
+                      {listing.title}
+                    </Link>
+                    <p className="text-xs text-navy/55">
+                      {LISTING_CONDITION_LABELS[listing.condition]}
+                      {" · "}
+                      {formatPrice(listing.price, listing.currency) ?? "On request"}
+                      {listing.published && !listing.archived ? " · Live" : listing.archived ? " · Archived" : " · Draft"}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs text-navy/50">
+                    {listing.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="border border-navy/10 bg-white p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/55">Recently updated projects</h2>
             <Link href="/admin/projects" className="text-sm font-medium text-forest hover:underline">
               All projects
             </Link>

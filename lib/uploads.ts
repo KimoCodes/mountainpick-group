@@ -1,6 +1,7 @@
 /**
- * Saves admin-uploaded files into public/uploads/projects/ so they are served
+ * Saves admin-uploaded files into public/uploads/<scope>/ so they are served
  * by Next.js from 'self' (keeps the strict CSP intact — no external URLs).
+ * Scope is "projects" by default and "listings" for buy & sell media.
  */
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -12,8 +13,8 @@ export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
 const DOCUMENT_EXTENSIONS = new Set(["pdf", "doc", "docx", "xls", "xlsx", "csv", "txt", "ppt", "pptx", "zip"]);
 
-const ROOT_DIR = path.join(process.cwd(), "public", "uploads", "projects");
-const DOC_DIR = path.join(ROOT_DIR, "docs");
+const ROOT = path.join(process.cwd(), "public", "uploads");
+const DEFAULT_SCOPE = "projects";
 
 export type UploadKind = "image" | "document";
 
@@ -29,12 +30,14 @@ function extensionOf(name: string): string {
   return ext;
 }
 
-/** Persists one uploaded file and returns its public URL (/uploads/projects/...). */
-export async function saveUpload(file: File, kind: UploadKind): Promise<SaveResult> {
+/** Persists one uploaded file and returns its public URL (/uploads/<scope>/...). */
+export async function saveUpload(file: File, kind: UploadKind, scope: string = DEFAULT_SCOPE): Promise<SaveResult> {
   if (file.size === 0) return { ok: false, error: `"${file.name || "file"}" is empty.` };
 
   const name = safeBaseName(file.name);
   const ext = extensionOf(name);
+  const safeScope = scope.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 40) || DEFAULT_SCOPE;
+  const rootDir = path.join(ROOT, safeScope);
 
   if (kind === "image") {
     if (!IMAGE_TYPES.has(file.type)) {
@@ -53,7 +56,7 @@ export async function saveUpload(file: File, kind: UploadKind): Promise<SaveResu
   }
 
   const unique = `${Date.now().toString(36)}-${randomBytes(4).toString("hex")}-${name}`;
-  const dir = kind === "document" ? DOC_DIR : ROOT_DIR;
+  const dir = kind === "document" ? path.join(rootDir, "docs") : rootDir;
   const target = path.join(dir, unique);
 
   try {
@@ -63,7 +66,8 @@ export async function saveUpload(file: File, kind: UploadKind): Promise<SaveResu
     return { ok: false, error: `"${name}" could not be saved. Please try again.` };
   }
 
-  const url = kind === "document" ? `/uploads/projects/docs/${unique}` : `/uploads/projects/${unique}`;
+  const base = `/uploads/${safeScope}`;
+  const url = kind === "document" ? `${base}/docs/${unique}` : `${base}/${unique}`;
   return { ok: true, url };
 }
 

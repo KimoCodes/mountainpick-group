@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/admin-auth";
+import { countUnreadInquiries } from "@/lib/listings";
 import { Container } from "@/components/layout/Container";
 
 export const metadata: Metadata = {
@@ -9,15 +10,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const nav = [
-  { label: "Dashboard", href: "/admin" },
-  { label: "Projects", href: "/admin/projects" },
-  // Later phases: Inquiries, Partners, Users
-];
-
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Security: gate every admin page here AND re-check inside every server action.
   await requireAdmin();
+  const unread = await countUnreadInquiries();
+
+  const nav = [
+    { label: "Dashboard", href: "/admin", badge: 0 },
+    { label: "Projects", href: "/admin/projects", badge: 0 },
+    { label: "Listings", href: "/admin/listings", badge: 0 },
+    { label: "Inquiries", href: "/admin/inquiries", badge: unread },
+    // Later phases: Partners, Users
+  ];
 
   return (
     <div className="min-h-screen bg-[#f5f5f3] text-navy">
@@ -31,6 +35,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} className="text-sm font-medium text-navy/70 hover:text-forest">
                   {item.label}
+                  {item.badge > 0 ? (
+                    <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-forest px-1.5 text-[0.65rem] font-semibold text-ivory">
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               ))}
             </nav>
