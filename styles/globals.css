@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ivory text-navy font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-heading tracking-tight; }
+  :focus-visible { outline: 2px solid #D0B783; outline-offset: 3px; }
+  .on-light :focus-visible { outline-color: #315B49; }
+}
+
+/* One orchestrated entrance: the hero only. Transform only, so text is never hidden and LCP is not delayed. */
+@keyframes hero-in { from { transform: translateY(8px); } to { transform: none; } }
+.hero-in { animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-in-delay { animation-delay: 140ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-in { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
