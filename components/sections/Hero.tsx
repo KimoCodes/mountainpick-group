@@ -19,6 +19,7 @@ export function Hero() {
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row">
             <ButtonLink href="/about" variant="gold">Discover Mountainpick</ButtonLink>
+            <ButtonLink href="/founder" variant="outline-light">Meet the Founder</ButtonLink>
             <ButtonLink href="/contact" variant="outline-light">Get in Touch</ButtonLink>
           </div>
         </div>

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = ["/", ...siteConfig.nav.map((n) => n.href), ...siteConfig.legalNav.map((n) => n.href)];
+  const paths = ["/", "/founder", ...siteConfig.nav.map((n) => n.href), ...siteConfig.legalNav.map((n) => n.href)];
   const entries: MetadataRoute.Sitemap = paths.map((p) => ({ url: `${siteConfig.url}${p === "/" ? "" : p}` }));
 
   // Published project detail pages (graceful when the database is unreachable at build time).

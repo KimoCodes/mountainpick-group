@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 import { LogoMark } from "@/components/brand/Logo";
 
@@ -39,6 +40,12 @@ export function FounderPortrait() {
       <figcaption className="mt-6 border-l-2 border-gold pl-4">
         <p className="font-heading text-lg font-semibold text-ivory">{name ?? "Founder name to be confirmed"}</p>
         <p className="text-sm text-ivory/70">{title ?? "Corporate title to be confirmed"}</p>
+        <Link
+          href="/founder"
+          className="mt-3 inline-flex text-sm font-medium text-gold underline underline-offset-4 hover:text-ivory"
+        >
+          View founder profile
+        </Link>
       </figcaption>
     </figure>
   );
