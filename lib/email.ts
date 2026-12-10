@@ -14,6 +14,7 @@ export async function sendEnquiryEmail(e: CleanEnquiry): Promise<SendResult> {
     `Organisation: ${e.organisation || "(not provided)"}`,
     `Email: ${e.email}`,
     `Category: ${e.category}`,
+    ...(e.project ? [`Project: /projects/${e.project}`] : []),
     `Subject: ${e.subject}`,
     "",
     e.message,

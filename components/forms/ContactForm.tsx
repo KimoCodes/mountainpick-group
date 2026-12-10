@@ -10,7 +10,14 @@ const initial: ContactState = { status: "idle" };
 
 const inputBase = "mt-2 block w-full border bg-white px-4 py-3 text-base text-navy";
 
-export function ContactForm() {
+type Props = {
+  /** Set when the visitor arrived from a project detail page (?project=slug). */
+  projectRef?: { slug: string; title: string };
+  defaultCategory?: string;
+  defaultSubject?: string;
+};
+
+export function ContactForm({ projectRef, defaultCategory, defaultSubject }: Props) {
   const [state, action, pending] = useActionState(submitEnquiry, initial);
   const startedAt = useRef(0);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -44,6 +51,15 @@ export function ContactForm() {
 
   return (
     <form action={submit} noValidate>
+      {projectRef ? (
+        <>
+          <input type="hidden" name="project" value={projectRef.slug} />
+          <div className="mb-6 border-l-4 border-gold bg-ivory-200 px-5 py-4">
+            <p className="text-sm font-medium text-navy">Enquiry about a project: {projectRef.title}</p>
+            <p className="mt-1 text-sm text-navy/70">This reference will be attached to your message.</p>
+          </div>
+        </>
+      ) : null}
       <div ref={summaryRef} tabIndex={-1} role={state.status === "idle" ? undefined : "alert"} className="outline-none">
         {state.status !== "idle" && state.message ? (
           <div className="mb-8 border-l-4 border-red-700 bg-white px-5 py-4">
@@ -78,7 +94,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="category" className="font-medium">Enquiry category</label>
-          <select {...fieldProps("category")} required defaultValue={values.category ?? ""}>
+          <select {...fieldProps("category")} required defaultValue={values.category ?? defaultCategory ?? ""}>
             <option value="" disabled>Select a category</option>
             {enquiryCategories.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -88,7 +104,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="subject" className="font-medium">Subject</label>
-          <input {...fieldProps("subject")} type="text" required defaultValue={values.subject ?? ""} maxLength={150} />
+          <input {...fieldProps("subject")} type="text" required defaultValue={values.subject ?? defaultSubject ?? ""} maxLength={150} />
           {err("subject")}
         </div>
         <div>

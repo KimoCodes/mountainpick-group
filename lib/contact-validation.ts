@@ -16,6 +16,8 @@ export type CleanEnquiry = {
   category: string;
   subject: string;
   message: string;
+  /** Optional project reference (slug) when the enquiry came from a project page. */
+  project: string;
 };
 
 const LIMITS = { name: 100, organisation: 120, email: 254, subject: 150, message: 5000 } as const;
@@ -31,10 +33,12 @@ export function clean(value: FormDataEntryValue | null, max: number, multiline =
 }
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validateEnquiry(
   form: FormData,
 ): { ok: true; data: CleanEnquiry } | { ok: false; errors: Partial<Record<FieldName, string>>; values: Partial<Record<FieldName, string>> } {
+  const projectRaw = clean(form.get("project"), 100).toLowerCase();
   const data: CleanEnquiry = {
     name: clean(form.get("name"), LIMITS.name),
     organisation: clean(form.get("organisation"), LIMITS.organisation),
@@ -42,6 +46,8 @@ export function validateEnquiry(
     category: clean(form.get("category"), 60),
     subject: clean(form.get("subject"), LIMITS.subject),
     message: clean(form.get("message"), LIMITS.message, true),
+    // Not a user-visible field: silently drop anything that is not a plausible slug.
+    project: SLUG_RE.test(projectRaw) ? projectRaw : "",
   };
   const errors: Partial<Record<FieldName, string>> = {};
 

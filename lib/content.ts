@@ -84,6 +84,7 @@ export const governancePrinciples = [
 
 export const enquiryCategories = [
   "General enquiry",
+  "Project enquiry",
   "Strategic partnership",
   "Business proposal",
   "Investment-related enquiry",

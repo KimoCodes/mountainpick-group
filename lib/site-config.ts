@@ -22,6 +22,7 @@ export const siteConfig = {
     { label: "Our Approach", href: "/approach" },
     { label: "Business Interests", href: "/business-interests" },
     { label: "Governance", href: "/governance" },
+    { label: "Projects", href: "/projects" },
     { label: "Contact", href: "/contact" },
   ],
   legalNav: [

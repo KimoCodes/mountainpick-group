@@ -1,0 +1,18 @@
+# Local development database only. Run: docker compose --env-file .env.docker up -d
+services:
+  db:
+    image: postgres:17
+    container_name: mountainpick-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mountainpick_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env.docker}
+      POSTGRES_DB: mountainpick
+      APP_DB_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env.docker}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - mountainpick_pg:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+volumes:
+  mountainpick_pg: {}
