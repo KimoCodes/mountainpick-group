@@ -5,6 +5,9 @@ import { login, type LoginState } from "@/app/admin/actions";
 
 const initial: LoginState = { status: "idle" };
 
+const field =
+  "mt-2 block w-full border border-navy/30 bg-white px-4 py-3 text-base text-navy focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy";
+
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, initial);
 
@@ -15,7 +18,19 @@ export function LoginForm() {
           {state.message}
         </div>
       ) : null}
-      <label htmlFor="password" className="text-sm font-medium">
+      <label htmlFor="email" className="text-sm font-medium">
+        Email
+      </label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        required
+        autoFocus
+        className={field}
+      />
+      <label htmlFor="password" className="mt-4 block text-sm font-medium">
         Password
       </label>
       <input
@@ -24,8 +39,7 @@ export function LoginForm() {
         type="password"
         autoComplete="current-password"
         required
-        autoFocus
-        className="mt-2 block w-full border border-navy/30 bg-white px-4 py-3 text-base text-navy focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy"
+        className={field}
       />
       <button
         type="submit"

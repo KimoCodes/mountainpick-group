@@ -1,73 +1,45 @@
 /**
- * Temporary admin gate: HMAC-signed session cookie checked with ADMIN_PASSWORD.
- * Full role-based auth (Better Auth) replaces this in a later phase; the
- * requireAdmin() call sites stay the same.
+ * Better Auth-backed staff gate (Phase 3). The requireStaff() call sites are
+ * the same places the temporary HMAC gate protected; requireAdmin() is
+ * reserved for future admin-only areas (user management, settings).
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-const COOKIE_NAME = "mp_admin";
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
+export type StaffRole = "admin" | "editor";
 
-function sessionSecret(): string | null {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  return secret && secret.length >= 16 ? secret : null;
-}
-
-function sign(payload: string): string {
-  return createHmac("sha256", sessionSecret()!).update(payload).digest("hex");
-}
-
-function safeEqual(a: string | Buffer, b: string | Buffer): boolean {
-  const bufA = Buffer.isBuffer(a) ? a : Buffer.from(a);
-  const bufB = Buffer.isBuffer(b) ? b : Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
-}
-
-/** True when admin access is fully configured in the environment. */
+/** True when Better Auth is configured in the environment. */
 export function adminConfigured(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD) && Boolean(sessionSecret());
+  return Boolean(process.env.BETTER_AUTH_SECRET);
 }
 
-export async function createAdminSession(): Promise<void> {
-  const secret = sessionSecret();
-  if (!secret || !process.env.ADMIN_PASSWORD) return;
-  const expiresAt = Date.now() + SESSION_TTL_MS;
-  const payload = String(expiresAt);
-  (await cookies()).set(COOKIE_NAME, `${payload}.${sign(payload)}`, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: Math.floor(SESSION_TTL_MS / 1000),
-  });
+/** Current Better Auth session, or null. */
+export async function getSession(): Promise<Session | null> {
+  return auth.api.getSession({ headers: await headers() });
 }
 
-export async function deleteAdminSession(): Promise<void> {
-  (await cookies()).delete(COOKIE_NAME);
+function isStaff(session: Session | null): session is Session {
+  const role = session?.user.role;
+  return role === "admin" || role === "editor";
 }
 
+/** True when an admin- or editor-role session exists. */
 export async function isAdmin(): Promise<boolean> {
-  if (!sessionSecret()) return false;
-  const raw = (await cookies()).get(COOKIE_NAME)?.value;
-  if (!raw) return false;
-  const [payload, signature] = raw.split(".");
-  if (!payload || !signature) return false;
-  if (!safeEqual(signature, sign(payload))) return false;
-  const expiresAt = Number(payload);
-  return Number.isFinite(expiresAt) && expiresAt > Date.now();
+  return isStaff(await getSession());
 }
 
-/** Redirects to the login page when there is no valid admin session. */
-export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+/** Redirects to the login page unless an admin or editor is signed in. Returns the session for display. */
+export async function requireStaff(): Promise<Session> {
+  const session = await getSession();
+  if (!isStaff(session)) redirect("/admin/login");
+  return session;
 }
 
-/** Constant-time password check against ADMIN_PASSWORD. */
-export async function verifyAdminPassword(password: string): Promise<boolean> {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || !sessionSecret()) return false;
-  return safeEqual(password, expected);
+/** Redirects to the login page unless an admin-role session exists. */
+export async function requireAdmin(): Promise<Session> {
+  const session = await getSession();
+  if (!session || session.user.role !== "admin") redirect("/admin/login");
+  return session;
 }

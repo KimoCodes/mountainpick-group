@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/app/admin/actions";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { countUnreadInquiries } from "@/lib/listings";
 import { Container } from "@/components/layout/Container";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Security: gate every admin page here AND re-check inside every server action.
-  await requireAdmin();
+  const session = await requireStaff();
   const unread = await countUnreadInquiries();
 
   const nav = [
@@ -45,6 +45,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </nav>
           </div>
           <div className="flex items-center gap-4">
+            <span className="hidden text-xs text-navy/70 sm:inline">
+              {session.user.email}
+              <span className="ml-2 inline-flex items-center rounded-full border border-navy/20 bg-ivory px-2 py-0.5 font-semibold uppercase tracking-wide">
+                {session.user.role}
+              </span>
+            </span>
             <Link href="/" target="_blank" rel="noopener" className="text-sm text-navy/70 hover:text-forest">
               View site ↗
             </Link>

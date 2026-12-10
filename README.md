@@ -1,4 +1,4 @@
-# Mountainpick Group website (Phase 1)
+# Mountainpick Group website
 
     npm install
     npm run dev        # http://localhost:3000
@@ -23,21 +23,34 @@ in `sitemap.xml`.
 Public marketplace at `/buy-sell` (search, category/condition/featured filters) and
 `/buy-sell/[slug]` (detail page with price, condition, quantity and a per-listing inquiry form).
 
-- Listings are created in the admin area only (public seller accounts arrive with role-based auth).
+- Listings are created in the admin area only (there are no public seller accounts).
 - Inquiries are stored in the database (visible under **Admin → Inquiries**) and, when Resend is
   configured, also emailed as a notification. The database is the delivery channel either way.
 - Listing images are stored in `public/uploads/listings/` (gitignored — back it up with the database).
 
-## Admin area
+## Admin area (Better Auth)
 
-`/admin` — password gate (temporary; full role-based auth arrives in a later phase).
-Set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` in the environment, then sign in at `/admin/login`.
+`/admin` requires a session. Sign in at `/admin/login` with email + password (credentials come from
+`ADMIN_EMAIL` / `ADMIN_PASSWORD`, provisioned by `npm run db:seed`). Authentication is handled by
+Better Auth (`lib/auth.ts`, adapter on Prisma, cookie `better-auth.session_token`).
+
+Environment (`.env`):
+
+    ADMIN_EMAIL=...              # admin login email (seed creates this user)
+    ADMIN_PASSWORD=...           # admin login password (seed hashes it)
+    BETTER_AUTH_SECRET=...       # required in production; generate with: openssl rand -base64 32
+    BETTER_AUTH_URL=http://localhost:3000   # set to the public https origin in production
+
+Roles: `admin` and `editor` (both may manage content; `admin` is reserved for admin-only areas).
+Public self-sign-up is disabled — the `/api/auth/sign-up/email` endpoint returns 403 and the seed
+is the only user source. Sign-in is rate-limited (10 per 15 min per email).
 
 - Dashboard with portfolio stats
-- Create / edit / publish / archive / feature / delete projects
-- Image and document uploads are stored in `public/uploads/projects/` (gitignored — back it up with the database)
+- Create / edit / publish / archive / feature / delete projects, listings; reply to inquiries
+- Image and document uploads are stored in `public/uploads/projects/` and `public/uploads/listings/`
+  (gitignored — back them up with the database)
 
-## Contact form (Phase 3)
+## Contact form
 
 Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`
 (the from-address must be on a domain verified with Resend). Restart the server after editing.

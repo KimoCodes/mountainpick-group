@@ -3,6 +3,7 @@
  * Run with: npm run db:seed
  */
 import "dotenv/config";
+import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "../lib/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -239,7 +240,43 @@ const listings = [
   },
 ];
 
+/** Creates the admin staff account for Better Auth (Phase 3) if missing. */
+async function ensureAdminUser() {
+  const email = (process.env.ADMIN_EMAIL ?? "admin@mountainpick.space").toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) {
+    console.warn("seed: ADMIN_PASSWORD not set — skipping admin user.");
+    return;
+  }
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing) {
+    console.log(`seed: admin user ${email} already exists.`);
+    return;
+  }
+  const user = await db.user.create({
+    data: {
+      id: crypto.randomUUID(),
+      name: "Mountainpick Admin",
+      email,
+      emailVerified: true,
+      role: "admin",
+    },
+  });
+  await db.account.create({
+    data: {
+      id: crypto.randomUUID(),
+      accountId: user.id,
+      providerId: "credential",
+      userId: user.id,
+      password: await hashPassword(password),
+    },
+  });
+  console.log(`seed: admin user ${email} created.`);
+}
+
 async function main() {
+  await ensureAdminUser();
+
   let created = 0;
   for (const project of projects) {
     const existing = await db.project.findUnique({ where: { slug: project.slug } });

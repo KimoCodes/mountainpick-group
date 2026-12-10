@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getProjectById, slugExists } from "@/lib/projects";
 import { validateProjectForm, type ProjectFormErrors, type ProjectFormValues } from "@/lib/project-validation";
@@ -67,7 +67,7 @@ async function handleUploads(
 }
 
 export async function createProject(_prev: AdminProjectState, form: FormData): Promise<AdminProjectState> {
-  await requireAdmin();
+  await requireStaff();
 
   const result = validateProjectForm(form);
   if (!result.ok) {
@@ -101,7 +101,7 @@ export async function createProject(_prev: AdminProjectState, form: FormData): P
 }
 
 export async function updateProject(id: string, _prev: AdminProjectState, form: FormData): Promise<AdminProjectState> {
-  await requireAdmin();
+  await requireStaff();
 
   const existing = await getProjectById(id);
   if (!existing) return { status: "error", message: "This project no longer exists." };
@@ -168,7 +168,7 @@ const TOGGLE_FLAGS = ["published", "archived", "featured"] as const;
 type ToggleFlag = (typeof TOGGLE_FLAGS)[number];
 
 export async function toggleProjectFlag(form: FormData): Promise<void> {
-  await requireAdmin();
+  await requireStaff();
 
   const id = String(form.get("id") ?? "");
   const flag = String(form.get("flag") ?? "") as ToggleFlag;
@@ -182,7 +182,7 @@ export async function toggleProjectFlag(form: FormData): Promise<void> {
 }
 
 export async function deleteProject(form: FormData): Promise<void> {
-  await requireAdmin();
+  await requireStaff();
 
   const id = String(form.get("id") ?? "");
   if (!id) return;

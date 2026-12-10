@@ -26,8 +26,9 @@ export default function AdminLoginPage() {
             <LoginForm />
           ) : (
             <div className="border-l-4 border-red-700 bg-white px-5 py-4 text-sm text-red-900">
-              Admin access is not configured. Set <code className="font-mono">ADMIN_PASSWORD</code> and{" "}
-              <code className="font-mono">ADMIN_SESSION_SECRET</code> in the environment and restart the server.
+              Admin access is not configured. Set <code className="font-mono">BETTER_AUTH_SECRET</code> in the
+              environment, seed the admin user (<code className="font-mono">npm run db:seed</code>) and restart the
+              server.
             </div>
           )}
         </div>

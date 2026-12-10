@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getListingById, listingSlugExists } from "@/lib/listings";
 import { validateListingForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
@@ -53,7 +53,7 @@ async function handleUploads(
 }
 
 export async function createListing(_prev: AdminListingState, form: FormData): Promise<AdminListingState> {
-  await requireAdmin();
+  await requireStaff();
 
   const result = validateListingForm(form);
   if (!result.ok) {
@@ -87,7 +87,7 @@ export async function createListing(_prev: AdminListingState, form: FormData): P
 }
 
 export async function updateListing(id: string, _prev: AdminListingState, form: FormData): Promise<AdminListingState> {
-  await requireAdmin();
+  await requireStaff();
 
   const existing = await getListingById(id);
   if (!existing) return { status: "error", message: "This listing no longer exists." };
@@ -144,7 +144,7 @@ const TOGGLE_FLAGS = ["published", "archived", "featured"] as const;
 type ToggleFlag = (typeof TOGGLE_FLAGS)[number];
 
 export async function toggleListingFlag(form: FormData): Promise<void> {
-  await requireAdmin();
+  await requireStaff();
 
   const id = String(form.get("id") ?? "");
   const flag = String(form.get("flag") ?? "") as ToggleFlag;
@@ -158,7 +158,7 @@ export async function toggleListingFlag(form: FormData): Promise<void> {
 }
 
 export async function deleteListing(form: FormData): Promise<void> {
-  await requireAdmin();
+  await requireStaff();
 
   const id = String(form.get("id") ?? "");
   if (!id) return;
