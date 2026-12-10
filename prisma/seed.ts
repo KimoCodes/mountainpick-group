@@ -361,9 +361,75 @@ async function seedInquiries(adminId: string | null) {
   }
 }
 
+async function seedSubmissions() {
+  const existing = await db.sellerSubmission.count();
+  if (existing > 0) {
+    console.log(`seed: ${existing} seller submission(s) already exist — skipped.`);
+    return;
+  }
+
+  await db.sellerSubmission.createMany({
+    data: [
+      {
+        reference: "MP-A1B2C3D4",
+        name: "Aline Mukamana",
+        email: "aline@example.com",
+        phone: "+250 788 222 333",
+        organisation: "Mukamana Dairy Coop",
+        title: "Smallholder dairy collection centre",
+        category: "Agriculture",
+        description:
+          "A functioning milk collection centre in Musanze district with cold storage, a churn fleet and standing contracts with 140 farmers. Selling to focus on our processing line.",
+        condition: "USED",
+        quantity: "1 facility",
+        location: "Musanze",
+        price: "42000",
+        currency: "USD",
+        status: "RECEIVED",
+        adminNote: null,
+      },
+      {
+        reference: "MP-E5F60718",
+        name: "Samuel Niyonzima",
+        email: "samuel@example.com",
+        organisation: "Kigali Hauliers",
+        title: "Six-tonne flatbed truck (2019)",
+        category: "Vehicles",
+        description:
+          "2019 flatbed truck, 6 tonne, well maintained with full service history. Odometer 118,000 km. Available for inspection in Kigali.",
+        condition: "USED",
+        quantity: "1 unit",
+        location: "Kigali",
+        price: "38500",
+        currency: "USD",
+        status: "UNDER_REVIEW",
+        adminNote: "Requested the service book and a fresh inspection report before listing.",
+      },
+      {
+        reference: "MP-9A8B7C6D",
+        name: "Grace Ingabire",
+        email: "grace.i@example.com",
+        title: "Rwandan coffee lot — washed Bourbon",
+        category: "Agriculture",
+        description:
+          "12 MT of washed Bourbon green coffee, screen 15+, cup score 86. Warehouse in Kigali, ready for export documentation.",
+        condition: "NEW",
+        quantity: "12 MT",
+        location: "Kigali",
+        price: null,
+        currency: "USD",
+        status: "REJECTED",
+        adminNote: "Lot already sold through another channel — advised resubmitting next harvest.",
+      },
+    ],
+  });
+  console.log("seed: 3 sample seller submissions created.");
+}
+
 async function main() {
   const adminId = await ensureAdminUser();
   await seedInquiries(adminId);
+  await seedSubmissions();
 
   let created = 0;
   for (const project of projects) {

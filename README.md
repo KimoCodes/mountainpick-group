@@ -63,12 +63,41 @@ is the only user source. Sign-in is rate-limited (10 per 15 min per email).
 ## Contact form
 
 Contact submissions are stored in the database first (visible under **Admin → Inquiries**), so the
-form works without any email configuration. When `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and
-`CONTACT_FROM_EMAIL` are set (from-address on a Resend-verified domain), a notification email is
-also sent best-effort; failures are logged and never block the submission.
+form works without any email configuration. Notification emails (contact + listing inquiries) go
+to `CONTACT_TO_EMAIL` through the first configured provider:
+
+1. **SMTP** — set `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`
+   (used by Brevo: `smtp-relay.brevo.com`).
+2. **Resend** — set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` (from-address on a Resend-verified
+   domain).
+
+Failures are logged and never block the submission.
 
 Rate limiting is in-memory (5 per client per 15 min, 60 overall per hour): fine for one Node process.
 Behind Nginx, forward the real client address with `proxy_set_header X-Real-IP $remote_addr;`.
 
 Enquiries opened from a project page (`/contact?project=<slug>`) are tagged with the project
 reference in the stored record and the email.
+
+## Seller submissions
+
+**Public → `/sell`**: sellers submit a project or item (description, category, condition, optional
+price and up to 5 documents). Each submission gets a tracking code (`MP-XXXXXXXX`, unique index,
+shown on the success panel) and is stored as `SellerSubmission` + `SellerDocument`. Documents are
+saved to `public/uploads/submissions/` (gitignored, served under the same origin).
+
+- **`/sell/status`** looks a submission up by tracking code + email address (the email acts as the
+  lookup secret) and shows the status, dates and a link to the listing once it is live.
+- **Admin → Submissions** (`/admin/submissions`): review queue with a status filter; the nav badge
+  counts `RECEIVED`. The detail page sets status, holds an internal note and shows the documents.
+- **`Approved` is only reachable through “Approve & create draft listing”**, which creates a
+  `draft` listing (slugified from the title, `published: false`) and links it back to the submission.
+  Publish it from **Admin → Listings** after review.
+- Anti-spam on the public form: honeypot field (silent success, no code issued), minimum fill time
+  (`MIN_FILL_MS`, stamped at page load) and rate limits (`sell-ip` 5 / 15 min, `sell-global` 60 / h).
+- Seed: `npm run db:seed` adds three sample submissions (Received, Under review, Rejected) when the
+  table is empty.
+
+Validation lives in `lib/seller-validation.ts` (pure, unit-tested in `tests/seller-validation.test.ts`);
+queries in `lib/submissions.ts`; the submit/track actions in `app/sell/actions.ts`; admin actions in
+`app/admin/(panel)/submissions/actions.ts`.

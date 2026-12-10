@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/ui/Section";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ConditionBadge } from "@/components/listings/ConditionBadge";
@@ -39,6 +40,19 @@ export default async function BuySellPage({
         title="Buy & Sell"
         lead="Goods, equipment and assets offered by Mountainpick Group and its ventures — with clear condition, pricing and location details."
       />
+      <div className="border-b border-navy/10 bg-ivory">
+        <Container className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <p className="text-sm text-navy/80">
+            Something of your own to sell? Submit a project or item for review and we will take it to our buyers.
+          </p>
+          <Link
+            href="/sell"
+            className="inline-flex min-h-11 items-center justify-center bg-navy px-6 text-sm font-medium text-ivory transition-colors hover:bg-navy-700"
+          >
+            Submit a project to sell
+          </Link>
+        </Container>
+      </div>
       <Section>
         {/* Condition legend */}
         <ul className="mb-10 flex flex-wrap gap-3" aria-label="Item conditions">

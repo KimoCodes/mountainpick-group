@@ -3,6 +3,7 @@ import Link from "next/link";
 import { logout } from "@/app/admin/actions";
 import { requireStaff } from "@/lib/admin-auth";
 import { countNewInquiries } from "@/lib/inquiries";
+import { countNewSubmissions } from "@/lib/submissions";
 import { Container } from "@/components/layout/Container";
 
 export const metadata: Metadata = {
@@ -13,13 +14,17 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Security: gate every admin page here AND re-check inside every server action.
   const session = await requireStaff();
-  const newInquiries = await countNewInquiries();
+  const [newInquiries, newSubmissions] = await Promise.all([
+    countNewInquiries(),
+    countNewSubmissions(),
+  ]);
 
   const nav = [
     { label: "Dashboard", href: "/admin", badge: 0 },
     { label: "Projects", href: "/admin/projects", badge: 0 },
     { label: "Listings", href: "/admin/listings", badge: 0 },
     { label: "Inquiries", href: "/admin/inquiries", badge: newInquiries },
+    { label: "Submissions", href: "/admin/submissions", badge: newSubmissions },
     // Later phases: Partners, Users
   ];
 
