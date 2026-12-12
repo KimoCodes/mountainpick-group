@@ -1,12 +1,53 @@
+
 #!/usr/bin/env bash
-# Usage: BACKUP_DATABASE_URL=postgres://... ./scripts/db-backup.sh
-set -euo pipefail
-: "${BACKUP_DATABASE_URL:?Set BACKUP_DATABASE_URL (owner or read-only role)}"
+
+set -Eeuo pipefail
+
+: "${BACKUP_DATABASE_URL:?Set BACKUP_DATABASE_URL}"
+
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
+
 umask 077
 mkdir -p "$BACKUP_DIR"
-FILE="$BACKUP_DIR/mountainpick-$(date -u +%Y%m%dT%H%M%SZ).dump"
-pg_dump --format=custom --no-owner --no-privileges --file "$FILE" "$BACKUP_DATABASE_URL"
-find "$BACKUP_DIR" -name 'mountainpick-*.dump' -mtime +"$RETENTION_DAYS" -delete
-echo "Backup written: $FILE"
+
+TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+FILE="$BACKUP_DIR/mountainpick-${TIMESTAMP}.dump"
+TEMP_FILE="${FILE}.tmp"
+
+cleanup() {
+    rm -f "$TEMP_FILE"
+}
+
+trap cleanup EXIT
+
+if [[ -e "$FILE" || -e "$TEMP_FILE" ]]; then
+    echo "Backup filename already exists. Aborting." >&2
+    exit 1
+fi
+
+echo "Starting MountainPick database backup..."
+
+pg_dump \
+    --format=custom \
+    --no-owner \
+    --no-privileges \
+    --file="$TEMP_FILE" \
+    "$BACKUP_DATABASE_URL"
+
+if [[ ! -s "$TEMP_FILE" ]]; then
+    echo "Backup failed: empty archive." >&2
+    exit 1
+fi
+
+pg_restore --list "$TEMP_FILE" >/dev/null
+
+mv "$TEMP_FILE" "$FILE"
+
+find "$BACKUP_DIR" \
+    -type f \
+    -name 'mountainpick-*.dump' \
+    -mtime +"$RETENTION_DAYS" \
+    -delete
+
+echo "Backup verified successfully: $FILE"
