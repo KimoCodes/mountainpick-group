@@ -342,7 +342,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/70">Select several at once, max 5 MB each.</p>
+              <p className="mt-1 text-xs text-navy/70">Up to 8 images in total (cover included), max 5 MB each.</p>
             </div>
             <div>
               <label htmlFor="documents" className="text-sm font-medium">
@@ -356,7 +356,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
                 accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/70">PDF, Office, CSV, TXT or ZIP, max 10 MB each.</p>
+              <p className="mt-1 text-xs text-navy/70">Up to 5 files, max 10 MB each (PDF, Office, CSV, TXT or ZIP).</p>
             </div>
           </div>
 

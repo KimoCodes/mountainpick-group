@@ -6,7 +6,7 @@ import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getProjectById, slugExists } from "@/lib/projects";
 import { validateProjectForm, type ProjectFormErrors, type ProjectFormValues } from "@/lib/project-validation";
-import { collectFiles, saveUpload } from "@/lib/uploads";
+import { collectFiles, MAX_DOCUMENT_FILES, MAX_IMAGE_FILES, saveUpload } from "@/lib/uploads";
 
 export type AdminProjectState = {
   status: "idle" | "error" | "success";
@@ -35,6 +35,15 @@ async function handleUploads(
   const documents: { title: string; url: string; fileType: string | null; sortOrder: number }[] = [];
 
   const cover = collectFiles(form, "cover")[0];
+  const gallery = collectFiles(form, "images");
+  if ((cover ? 1 : 0) + gallery.length > MAX_IMAGE_FILES) {
+    return { ok: false, error: `A project can include at most ${MAX_IMAGE_FILES} images (cover included).` };
+  }
+  const docs = collectFiles(form, "documents");
+  if (docs.length > MAX_DOCUMENT_FILES) {
+    return { ok: false, error: `A project can include at most ${MAX_DOCUMENT_FILES} documents.` };
+  }
+
   let coverImage: string | null = null;
   if (cover) {
     const saved = await saveUpload(cover, "image");
@@ -44,14 +53,14 @@ async function handleUploads(
   }
 
   let sortOrder = existingImageCount + (cover ? 1 : 0);
-  for (const file of collectFiles(form, "images")) {
+  for (const file of gallery) {
     const saved = await saveUpload(file, "image");
     if (!saved.ok) return { ok: false, error: saved.error };
     images.push({ url: saved.url, alt: `${title} image`, sortOrder: sortOrder++ });
   }
 
   sortOrder = 0;
-  for (const file of collectFiles(form, "documents")) {
+  for (const file of docs) {
     const saved = await saveUpload(file, "document");
     if (!saved.ok) return { ok: false, error: saved.error };
     const dot = file.name.lastIndexOf(".");

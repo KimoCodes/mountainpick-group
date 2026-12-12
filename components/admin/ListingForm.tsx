@@ -389,7 +389,7 @@ export function ListingForm({ action, initial, submitLabel }: Props) {
                 accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                 className="mt-1.5 block w-full text-sm text-navy/70 file:mr-3 file:border file:border-navy/20 file:bg-ivory file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy hover:file:bg-ivory-200"
               />
-              <p className="mt-1 text-xs text-navy/70">Select several at once, max 5 MB each.</p>
+              <p className="mt-1 text-xs text-navy/70">Up to 8 images in total (cover included), max 5 MB each.</p>
             </div>
           </div>
         </div>

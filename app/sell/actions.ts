@@ -4,12 +4,11 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
-import { collectFiles, saveUpload } from "@/lib/uploads";
+import { collectFiles, MAX_DOCUMENT_FILES, saveUpload } from "@/lib/uploads";
 import { normalizeReference, validateSellerForm, type SellerSubmitState } from "@/lib/seller-validation";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
-const MAX_DOCUMENTS = 5;
 
 /** MP-XXXXXXXX — matches REFERENCE_RE in lib/seller-validation. */
 function newReference(): string {
@@ -64,10 +63,10 @@ export async function submitSellerSubmission(
 
   // 5. Supporting documents — saved to public/uploads/submissions/docs/ (gitignored).
   const files = collectFiles(form, "documents");
-  if (files.length > MAX_DOCUMENTS) {
+  if (files.length > MAX_DOCUMENT_FILES) {
     return {
       status: "error",
-      message: `Please attach at most ${MAX_DOCUMENTS} documents.`,
+      message: `Please attach at most ${MAX_DOCUMENT_FILES} documents.`,
       values: result.data,
     };
   }

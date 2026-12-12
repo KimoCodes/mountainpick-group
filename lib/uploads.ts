@@ -9,6 +9,9 @@ import path from "node:path";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+/** Per-form file counts — together with the byte caps above they bound a server-action body under the 100 MB limit in next.config.mjs. */
+export const MAX_IMAGE_FILES = 8;
+export const MAX_DOCUMENT_FILES = 5;
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
 const DOCUMENT_EXTENSIONS = new Set(["pdf", "doc", "docx", "xls", "xlsx", "csv", "txt", "ppt", "pptx", "zip"]);

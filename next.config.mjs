@@ -28,6 +28,11 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
+  experimental: {
+    // Upload forms (8 images x 5 MB + 5 documents x 10 MB = 90 MB worst case;
+    // lib/uploads.ts enforces the per-form counts that keep us under this).
+    serverActions: { bodySizeLimit: "100mb" },
+  },
   async rewrites() {
     // Legacy browsers request /favicon.ico directly; the site ships an SVG icon.
     return [{ source: "/favicon.ico", destination: "/icon.svg" }];
