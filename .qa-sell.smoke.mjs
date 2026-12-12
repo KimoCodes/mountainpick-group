@@ -33,17 +33,19 @@ try {
   console.log("1. Public form /sell");
   await page.goto(`${BASE}/sell`, { waitUntil: "networkidle" });
   check("page renders with form", await page.locator('form input[name="title"]').count() === 1);
-  check("condition select present", await page.locator('select[name="condition"]').count() === 1);
+  check("category select present", await page.locator('select[name="category"]').count() === 1);
   check("documents input present", await page.locator('input[name="documents"]').count() === 1);
   check("consent checkbox present", await page.locator('input[name="consent"]').count() === 1);
+  check("ownership consent checkbox present", await page.locator('input[name="ownershipConsent"]').count() === 1);
   check("nav has Sell link", await page.locator('header a[href="/sell"]').count() > 0);
 
   await page.fill('input[name="name"]', "E2E Seller");
   await page.fill('input[name="email"]', "e2e-seller@example.com");
   await page.fill('input[name="title"]', "E2E test item for submission smoke");
-  await page.fill('input[name="category"]', "Equipment");
+  await page.selectOption('select[name="category"]', "Businesses and projects");
   await page.fill('textarea[name="description"]', "Created by the Playwright smoke test. Safe to convert or ignore.");
   await page.check('input[name="consent"]');
+  await page.check('input[name="ownershipConsent"]');
   await page.waitForTimeout(3200); // server rejects fills faster than MIN_FILL_MS
   await page.click('button[type="submit"]');
   await page.waitForSelector('p:has-text("Submission received")', { timeout: 15000 });
@@ -107,7 +109,10 @@ try {
 
   await page.goto(`${BASE}${detailHref}`, { waitUntil: "networkidle" });
   check("detail shows reference", (await page.locator("main").last().textContent())?.includes("MP-A1B2C3D4"));
-  check("convert button present", await page.locator('button:has-text("Approve & create draft listing")').count() === 1);
+  check(
+    "non-listing category blocks conversion",
+    await page.locator('p:has-text("category that is no longer allowed")').count() === 1,
+  );
 
   await page.selectOption('select[name="status"]', "UNDER_REVIEW");
   await page.click('button:has-text("Save status")');
