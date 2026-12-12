@@ -73,11 +73,31 @@ to `CONTACT_TO_EMAIL` through the first configured provider:
 
 Failures are logged and never block the submission.
 
+Every stored enquiry also gets a confirmation email to the sender with their tracking code
+(`MP-XXXXXXXX`) and a link to `/track` (best-effort — same provider path, never blocks the form).
+
 Rate limiting is in-memory (5 per client per 15 min, 60 overall per hour): fine for one Node process.
 Behind Nginx, forward the real client address with `proxy_set_header X-Real-IP $remote_addr;`.
 
 Enquiries opened from a project page (`/contact?project=<slug>`) are tagged with the project
 reference in the stored record and the email.
+
+## Buyer-side inquiry tracking
+
+Both inquiry types get a tracking code (`MP-XXXXXXXX`, unique index on `ListingInquiry.reference`
+and `ContactInquiry.reference`) when they are stored:
+
+- **Listing inquiries** show the code on the success panel with a “Check inquiry status” link;
+  **contact enquiries** redirect to `/thank-you?ref=MP-XXXXXXXX`, which displays the code.
+- **`/track`** looks an inquiry up by tracking code + email address (the email acts as the lookup
+  secret, case-insensitive) and shows the pipeline status (`New → Open → Follow-up → Closed`),
+  submitted/updated dates and a link back to the listing for listing inquiries. Wrong email →
+  generic “no match” message; rate-limited (`track-inquiry-ip`, 10 per 15 min per client).
+- The footer links to `/track`; lost codes fall back to `/contact`.
+- Confirmation emails with the code are best-effort: SMTP/Resend failures are logged and never
+  affect the stored inquiry or the success panel.
+- Codes for pre-existing dev rows were backfilled by migration
+  `20261212203000_add_inquiry_references`; the seed uses `MP-SEEDL001/002` and `MP-SEEDC001/002`.
 
 ## Seller submissions
 
@@ -88,6 +108,8 @@ saved to `public/uploads/submissions/` (gitignored, served under the same origin
 
 - **`/sell/status`** looks a submission up by tracking code + email address (the email acts as the
   lookup secret) and shows the status, dates and a link to the listing once it is live.
+- A confirmation email with the tracking code and the `/sell/status` link is sent to the seller on
+  submit (best-effort — the success panel remains the primary channel).
 - **Admin → Submissions** (`/admin/submissions`): review queue with a status filter; the nav badge
   counts `RECEIVED`. The detail page sets status, holds an internal note and shows the documents.
 - **`Approved` is only reachable through “Approve & create draft listing”**, which creates a

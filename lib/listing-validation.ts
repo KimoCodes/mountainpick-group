@@ -210,6 +210,8 @@ export type ListingInquiryField = "name" | "email" | "phone" | "message";
 export type ListingInquiryState = {
   status: "idle" | "error" | "success" | "unavailable";
   message?: string;
+  /** Tracking code shown to the buyer on success (absent for honeypot hits). */
+  reference?: string;
   errors?: Partial<Record<ListingInquiryField, string>>;
   values?: Partial<Record<ListingInquiryField, string>>;
 };

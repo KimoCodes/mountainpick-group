@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitListingInquiry } from "@/app/buy-sell/actions";
 import type { ListingInquiryField, ListingInquiryState } from "@/lib/listing-validation";
@@ -33,8 +34,23 @@ export function ListingInquiryForm({ listingSlug, listingTitle }: Props) {
     return (
       <div className="border border-forest/40 bg-forest/10 px-6 py-6" role="status">
         <p className="font-medium text-forest">{state.message}</p>
-        <p className="mt-2 text-sm text-navy/70">
-          Your inquiry is also visible in our admin inbox. Keep browsing other listings while you wait for a reply.
+        {state.reference ? (
+          <>
+            <p className="mt-4 text-sm text-navy/70">
+              Your tracking code — save it. Use it with your email address to check the status at any time:
+            </p>
+            <p className="mt-3 inline-block border border-navy/20 bg-ivory px-5 py-3 font-mono text-xl font-semibold tracking-widest text-navy">
+              {state.reference}
+            </p>
+            <p className="mt-4">
+              <Link href="/track" className="font-medium text-forest underline-offset-4 hover:underline">
+                Check inquiry status →
+              </Link>
+            </p>
+          </>
+        ) : null}
+        <p className="mt-4 text-sm text-navy/70">
+          Keep browsing other listings while you wait for a reply — we will email you at the address you provided.
         </p>
       </div>
     );

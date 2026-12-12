@@ -2,9 +2,10 @@
 
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
-import { sendListingInquiryEmail } from "@/lib/email";
+import { sendListingInquiryEmail, sendTrackingConfirmationEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { validateListingInquiry, type ListingInquiryState } from "@/lib/listing-validation";
+import { newReference } from "@/lib/seller-validation";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
@@ -52,9 +53,11 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
   }
 
   // 6. Store first — the admin inbox is the delivery channel. Email is a best-effort notification.
+  const reference = newReference();
   try {
     await db.listingInquiry.create({
       data: {
+        reference,
         listingId: listing.id,
         name: result.data.name,
         email: result.data.email,
@@ -71,9 +74,20 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
   }
 
   await sendListingInquiryEmail(result.data, { title: listing.title, slug: listing.slug });
+  const confirmation = await sendTrackingConfirmationEmail({
+    to: result.data.email,
+    name: result.data.name,
+    reference,
+    received: `your inquiry about "${listing.title}"`,
+    trackPath: "/track",
+  });
+  if (confirmation === "failed") {
+    console.warn("listing inquiry: stored but confirmation email failed"); // no personal data logged
+  }
 
   return {
     status: "success",
+    reference,
     message: `Thank you — your inquiry about "${listing.title}" has been received. We will reply to ${result.data.email}.`,
   };
 }

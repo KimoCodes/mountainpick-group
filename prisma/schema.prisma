@@ -175,6 +175,8 @@ model ListingImage {
 
 model ListingInquiry {
   id           String        @id @default(cuid())
+  /// Tracking code (MP-XXXXXXXX) issued to the buyer on submit; the email acts as the lookup secret.
+  reference    String        @unique
   listingId    String
   listing      Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
   name         String
@@ -198,6 +200,8 @@ model ListingInquiry {
 
 model ContactInquiry {
   id           String        @id @default(cuid())
+  /// Tracking code (MP-XXXXXXXX) issued to the sender on submit; the email acts as the lookup secret.
+  reference    String        @unique
   name         String
   organisation String?
   email        String

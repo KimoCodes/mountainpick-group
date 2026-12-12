@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { validateEnquiry, type ContactState } from "@/lib/contact-validation";
 import { rateLimit } from "@/lib/rate-limit";
-import { sendEnquiryEmail } from "@/lib/email";
+import { sendEnquiryEmail, sendTrackingConfirmationEmail } from "@/lib/email";
+import { newReference } from "@/lib/seller-validation";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
@@ -43,9 +44,11 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
   }
 
   // 5. Store first — the admin inbox is the delivery channel. Email is a best-effort notification.
+  const reference = newReference();
   try {
     await db.contactInquiry.create({
       data: {
+        reference,
         name: result.data.name,
         organisation: result.data.organisation || null,
         email: result.data.email,
@@ -67,6 +70,16 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
   if (sent === "failed") {
     console.warn("contact: enquiry stored but notification email failed", { email: result.data.email });
   }
+  const confirmation = await sendTrackingConfirmationEmail({
+    to: result.data.email,
+    name: result.data.name,
+    reference,
+    received: `your enquiry "${result.data.subject}"`,
+    trackPath: "/track",
+  });
+  if (confirmation === "failed") {
+    console.warn("contact: enquiry stored but confirmation email failed"); // no personal data logged
+  }
 
-  redirect("/thank-you");
+  redirect(`/thank-you?ref=${reference}`);
 }

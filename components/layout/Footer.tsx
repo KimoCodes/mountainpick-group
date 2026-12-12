@@ -24,6 +24,11 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/track" className="inline-flex min-h-11 min-w-11 items-center hover:text-gold">
+                Track an inquiry
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label="Legal">

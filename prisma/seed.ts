@@ -185,6 +185,7 @@ async function seedInquiries(adminId: string | null) {
     if (program) {
       const inquiry = await db.listingInquiry.create({
         data: {
+          reference: "MP-SEEDL001",
           listingId: program.id,
           name: "Amara Nkusi",
           email: "amara@example.com",
@@ -212,6 +213,7 @@ async function seedInquiries(adminId: string | null) {
     if (program) {
       await db.listingInquiry.create({
         data: {
+          reference: "MP-SEEDL002",
           listingId: program.id,
           name: "Jean-Paul Habimana",
           email: "jp@example.com",
@@ -229,6 +231,7 @@ async function seedInquiries(adminId: string | null) {
   if (existingContact === 0) {
     await db.contactInquiry.create({
       data: {
+        reference: "MP-SEEDC001",
         name: "Grace Uwase",
         organisation: "Kigali Ventures Ltd",
         email: "grace@example.com",
@@ -245,6 +248,7 @@ async function seedInquiries(adminId: string | null) {
 
     await db.contactInquiry.create({
       data: {
+        reference: "MP-SEEDC002",
         name: "Peter Ochieng",
         email: "peter@example.com",
         category: "Investment-related enquiry",

@@ -5,9 +5,10 @@ import type { CleanListingInquiry } from "@/lib/listing-validation";
 export type SendResult = "sent" | "not_configured" | "failed";
 
 type Delivery = {
+  to: string;
   subject: string;
   text: string;
-  replyTo: string;
+  replyTo?: string;
 };
 
 function smtpConfigured(): boolean {
@@ -15,7 +16,7 @@ function smtpConfigured(): boolean {
 }
 
 function resendConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL && process.env.CONTACT_FROM_EMAIL);
+  return Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL);
 }
 
 /** True when any delivery provider (SMTP or Resend) is configured. */
@@ -24,11 +25,10 @@ export function emailConfigured(): boolean {
 }
 
 /**
- * Single delivery path used by both inquiry emails. Order: SMTP (Brevo et al.) first,
+ * Single delivery path used by all platform emails. Order: SMTP (Brevo et al.) first,
  * then the Resend REST API. Credentials come only from server environment variables.
  */
-async function deliver({ subject, text, replyTo }: Delivery): Promise<SendResult> {
-  const to = process.env.CONTACT_TO_EMAIL;
+async function deliver({ to, subject, text, replyTo }: Delivery): Promise<SendResult> {
   if (!to) return "not_configured";
 
   if (smtpConfigured()) {
@@ -44,9 +44,9 @@ async function deliver({ subject, text, replyTo }: Delivery): Promise<SendResult
     });
     try {
       await transport.sendMail({
-        from: process.env.SMTP_FROM || process.env.EMAIL_FROM || to,
+        from: process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.CONTACT_TO_EMAIL || to,
         to,
-        replyTo,
+        ...(replyTo ? { replyTo } : {}),
         subject,
         text,
       });
@@ -65,7 +65,7 @@ async function deliver({ subject, text, replyTo }: Delivery): Promise<SendResult
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text }),
+        body: JSON.stringify({ from, to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject, text }),
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) {
@@ -96,6 +96,7 @@ export async function sendEnquiryEmail(e: CleanEnquiry): Promise<SendResult> {
   ].join("\n");
 
   return deliver({
+    to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Mountainpick Africa enquiry] ${e.category}: ${e.subject}`.slice(0, 200),
     text,
     replyTo: e.email,
@@ -119,8 +120,48 @@ export async function sendListingInquiryEmail(
   ].join("\n");
 
   return deliver({
+    to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Mountainpick Africa listing inquiry] ${listing.title}`.slice(0, 200),
     text,
     replyTo: inquiry.email,
+  });
+}
+
+/**
+ * Confirmation sent to the submitter with their tracking code (best-effort — callers
+ * must not fail the submission when this returns "failed" or "not_configured").
+ */
+export async function sendTrackingConfirmationEmail(opts: {
+  /** Recipient — the address the submitter entered on the form. */
+  to: string;
+  name: string;
+  reference: string;
+  /** One line describing what was received, e.g. `your inquiry about "IM system"`. */
+  received: string;
+  /** Path of the lookup page, e.g. "/track" or "/sell/status". */
+  trackPath: string;
+}): Promise<SendResult> {
+  const base = (process.env.BETTER_AUTH_URL || "").replace(/\/+$/, "");
+  const text = [
+    `Hello ${opts.name},`,
+    "",
+    `We have received ${opts.received}.`,
+    "",
+    `Your tracking code: ${opts.reference}`,
+    "",
+    "Check the status any time at:",
+    `${base}${opts.trackPath}`,
+    "",
+    "Enter the tracking code together with this email address. We will reply to this",
+    "address when there is an update.",
+    "",
+    "— Mountainpick Africa",
+  ].join("\n");
+
+  return deliver({
+    to: opts.to,
+    subject: `[Mountainpick Africa] Received — tracking code ${opts.reference}`.slice(0, 200),
+    text,
+    replyTo: process.env.CONTACT_TO_EMAIL || undefined,
   });
 }

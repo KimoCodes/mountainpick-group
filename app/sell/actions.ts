@@ -1,19 +1,14 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { collectFiles, MAX_DOCUMENT_FILES, saveUpload } from "@/lib/uploads";
-import { normalizeReference, validateSellerForm, type SellerSubmitState } from "@/lib/seller-validation";
+import { sendTrackingConfirmationEmail } from "@/lib/email";
+import { newReference, normalizeReference, validateSellerForm, type SellerSubmitState } from "@/lib/seller-validation";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
-
-/** MP-XXXXXXXX — matches REFERENCE_RE in lib/seller-validation. */
-function newReference(): string {
-  return `MP-${randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
-}
 
 export async function submitSellerSubmission(
   _prev: SellerSubmitState,
@@ -99,6 +94,16 @@ export async function submitSellerSubmission(
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const submission = await db.sellerSubmission.create({ data: { ...data, reference: newReference() } });
+      const confirmation = await sendTrackingConfirmationEmail({
+        to: submission.email,
+        name: submission.name,
+        reference: submission.reference,
+        received: `your submission "${submission.title}"`,
+        trackPath: "/sell/status",
+      });
+      if (confirmation === "failed") {
+        console.warn("sell: submission stored but confirmation email failed"); // no personal data logged
+      }
       return {
         status: "success",
         reference: submission.reference,

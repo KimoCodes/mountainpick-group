@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isSubmissionStatus,
+  newReference,
   normalizeReference,
   parseSubmissionFilters,
   REFERENCE_RE,
@@ -122,6 +123,14 @@ describe("reference codes", () => {
     expect(normalizeReference("MP-7F3K9QZ2")).toBe("MP-7F3K9QZ2");
     expect(normalizeReference("garbage")).toBe("");
     expect(normalizeReference("")).toBe("");
+  });
+
+  it("issues codes that match the format and round-trip", () => {
+    const a = newReference();
+    const b = newReference();
+    expect(REFERENCE_RE.test(a)).toBe(true);
+    expect(normalizeReference(a)).toBe(a);
+    expect(a).not.toBe(b);
   });
 });
 

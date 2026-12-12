@@ -2,6 +2,7 @@
  * Seller submission terms, form validation and admin filters.
  * Pure module (no DB, no Next imports) so it stays unit-testable.
  */
+import { randomUUID } from "node:crypto";
 import {
   CURRENCIES,
   isListingCategory,
@@ -26,13 +27,18 @@ export function isSubmissionStatus(value: string): value is SubmissionStatus {
 /** Statuses an admin may set directly — APPROVED only happens via convert-to-listing. */
 export const DIRECT_SUBMISSION_STATUSES = ["RECEIVED", "UNDER_REVIEW", "REJECTED"] as const;
 
-/** Tracking codes look like MP-7F3K9QZ2 (issued on submit, shown to the seller). */
+/** Tracking codes look like MP-7F3K9QZ2 (issued on submit, shown to the submitter). */
 export const REFERENCE_RE = /^MP-[A-Z0-9]{8}$/;
 
 /** Normalises user input to the canonical reference form, or "" when it cannot match. */
 export function normalizeReference(raw: string): string {
   const value = raw.trim().toUpperCase().replace(/\s+/g, "");
   return REFERENCE_RE.test(value) ? value : "";
+}
+
+/** Issues a new tracking code — matches REFERENCE_RE. Pure (crypto only), unit-tested. */
+export function newReference(): string {
+  return `MP-${randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
 export type SellerFormValues = {
