@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { uniqueListingSlug } from "@/lib/listings";
-import { slugify } from "@/lib/listing-validation";
+import { isListingCategory, slugify } from "@/lib/listing-validation";
 import { DIRECT_SUBMISSION_STATUSES, isSubmissionStatus, type SubmissionStatus } from "@/lib/seller-validation";
 
 /** Statuses an admin may set directly — APPROVED only happens via convertToListing. */
@@ -80,6 +80,8 @@ export async function convertToListing(form: FormData): Promise<void> {
     revalidateSubmission(id);
     redirect(`/admin/listings/${submission.listingId}`);
   }
+
+  if (!isListingCategory(submission.category)) return;
 
   const slug = await uniqueListingSlug(slugify(submission.title));
   const summary = submission.description.replace(/\s+/g, " ").trim().slice(0, 300);

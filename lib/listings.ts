@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
-import type { ListingFilters, ListingCondition, ListingStatus } from "@/lib/listing-validation";
+import { LISTING_CATEGORIES, type ListingFilters, type ListingStatus } from "@/lib/listing-validation";
 
 const imageOrder = { orderBy: { sortOrder: "asc" as const } };
 
@@ -10,9 +10,7 @@ export const listPublishedListings = cache(async (filters: ListingFilters) => {
     where: {
       published: true,
       archived: false,
-      ...(filters.category ? { category: filters.category } : {}),
-      ...(filters.condition ? { condition: filters.condition } : {}),
-      ...(filters.featured ? { featured: true } : {}),
+      category: filters.category ?? { in: [...LISTING_CATEGORIES] },
       ...(filters.q
         ? {
             OR: [
@@ -32,26 +30,14 @@ export const listPublishedListings = cache(async (filters: ListingFilters) => {
 
 export const getPublishedListing = cache(async (slug: string) => {
   return db.listing.findFirst({
-    where: { slug, published: true, archived: false },
+    where: { slug, published: true, archived: false, category: { in: [...LISTING_CATEGORIES] } },
     include: { images: imageOrder },
   });
 });
 
-/** Distinct categories and per-condition counts across live listings (for filters and legends). */
-export const getListingsFacets = cache(async () => {
-  const rows = await db.listing.findMany({
-    where: { published: true, archived: false },
-    select: { category: true, condition: true },
-  });
-  const categories = [...new Set(rows.map((r) => r.category))].sort((a, b) => a.localeCompare(b));
-  const conditionCounts = new Map<ListingCondition, number>();
-  for (const row of rows) conditionCounts.set(row.condition, (conditionCounts.get(row.condition) ?? 0) + 1);
-  return { categories, conditionCounts, total: rows.length };
-});
-
 export async function listPublishedListingSlugs(): Promise<{ slug: string; updatedAt: Date }[]> {
   return db.listing.findMany({
-    where: { published: true, archived: false },
+    where: { published: true, archived: false, category: { in: [...LISTING_CATEGORIES] } },
     select: { slug: true, updatedAt: true },
     orderBy: { updatedAt: "desc" },
   });
@@ -105,11 +91,6 @@ export async function uniqueListingSlug(base: string, excludeId?: string): Promi
     if (!(await listingSlugExists(candidate, excludeId))) return candidate;
   }
   return `${base}-${Date.now()}`;
-}
-
-export async function listListingCategorySuggestions(): Promise<string[]> {
-  const rows = await db.listing.findMany({ select: { category: true }, distinct: ["category"] });
-  return rows.map((r) => r.category).sort((a, b) => a.localeCompare(b));
 }
 
 // Inquiry inbox queries live in lib/inquiries.ts (they span listing + contact inquiries).

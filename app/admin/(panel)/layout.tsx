@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const nav = [
     { label: "Dashboard", href: "/admin", badge: 0 },
     { label: "Projects", href: "/admin/projects", badge: 0 },
+    { label: "Partners", href: "/admin/partners", badge: 0 },
     { label: "Listings", href: "/admin/listings", badge: 0 },
     { label: "Inquiries", href: "/admin/inquiries", badge: newInquiries },
     { label: "Submissions", href: "/admin/submissions", badge: newSubmissions },
@@ -34,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Container className="flex h-14 flex-wrap items-center justify-between gap-2 py-2">
           <div className="flex items-center gap-6">
             <Link href="/admin" className="text-sm font-semibold uppercase tracking-wide">
-              Mountainpick Admin
+              Mountainpick Africa Admin
             </Link>
             <nav aria-label="Admin" className="flex items-center gap-4">
               {nav.map((item) => (

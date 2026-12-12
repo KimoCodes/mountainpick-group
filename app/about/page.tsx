@@ -6,7 +6,7 @@ import { ClosingCta } from "@/components/sections/ClosingCta";
 
 export const metadata = pageMetadata({
   title: "About Us",
-  description: "Who Mountainpick Group is, why it is being established, and the vision behind the group.",
+  description: "Who Mountainpick Africa is, why it is being established, and the vision behind the group.",
   path: "/about",
 });
 
@@ -14,14 +14,14 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
-        title="About Mountainpick Group"
+        title="About Mountainpick Africa"
         lead="An independent holding group being established to create, own and develop businesses over the long term."
       />
       <Section>
         <Prose>
           <ProseBlock title="Who we are">
             <p>
-              Mountainpick Group is a privately owned holding group that is currently being established, with company
+              Mountainpick Africa is a privately owned holding group that is currently being established, with company
               registration in progress. It is designed as a parent organisation rather than a single operating
               business: its role is to originate, own and oversee enterprises across industries it considers
               promising.
@@ -30,7 +30,7 @@ export default function AboutPage() {
           <ProseBlock title="Why the group is being established">
             <p>
               Strong businesses are rarely accidents. They come from careful choices about opportunity, structure,
-              people and governance, made before and after launch. Mountainpick Group is being established to bring
+              people and governance, made before and after launch. Mountainpick Africa is being established to bring
               that discipline to enterprise creation, with ownership that is patient and accountable.
             </p>
           </ProseBlock>
@@ -48,7 +48,7 @@ export default function AboutPage() {
           </ProseBlock>
           <ProseBlock title="Ownership philosophy">
             <p>
-              Mountainpick Group is privately owned and founder-controlled. That independence allows the group to
+              Mountainpick Africa is privately owned and founder-controlled. That independence allows the group to
               take a long view, to commit to decisions that pay off over years rather than quarters, and to hold
               itself to its own standards of accountability.
             </p>

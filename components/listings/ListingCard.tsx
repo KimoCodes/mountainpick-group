@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { ConditionBadge } from "./ConditionBadge";
 import { formatPrice, LISTING_STATUS_LABELS } from "@/lib/listing-validation";
 import type { Listing, ListingImage } from "@/lib/generated/prisma/client";
 
@@ -47,7 +46,6 @@ export function ListingCard({ listing }: { listing: ListingWithImages }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <ConditionBadge condition={listing.condition} />
           <span className="text-xs font-medium uppercase tracking-wide text-navy/70">{listing.category}</span>
         </div>
         <h2 className="mt-3 text-lg font-semibold leading-snug text-navy">{listing.title}</h2>

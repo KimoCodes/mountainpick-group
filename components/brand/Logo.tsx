@@ -20,7 +20,7 @@ export function Logo({ className = "" }: { className?: string }) {
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <LogoMark />
       <span className="font-heading text-lg font-semibold leading-none tracking-[0.04em]">
-        Mountainpick <span className="font-normal opacity-75">Group</span>
+        Mountainpick Africa
       </span>
     </span>
   );

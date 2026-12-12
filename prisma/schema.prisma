@@ -1,6 +1,7 @@
 // Prisma 7 schema — Mountainpick Group platform.
 // Phase 1: project portfolio. Phase 2: buy & sell listings with inquiries.
 // Phase 3: Better Auth. Inquiry workflow: status tracking, assignment, follow-ups, notes.
+// Partners: public showcase with admin-managed profiles and joint projects.
 
 generator client {
   provider = "prisma-client"
@@ -41,6 +42,7 @@ model Project {
 
   images    ProjectImage[]
   documents ProjectDocument[]
+  partners  Partner[]
 
   @@index([published, archived])
   @@index([status])
@@ -70,6 +72,30 @@ model ProjectDocument {
   createdAt DateTime @default(now())
 
   @@index([projectId])
+}
+
+/// A company, organisation or institution partnering or collaborating with Mountainpick.
+
+model Partner {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  name              String
+  logoUrl           String?
+  website           String?
+  category          String
+  collaborationType String?
+  description       String
+  sortOrder         Int      @default(0)
+  featured          Boolean  @default(false)
+  published         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  /// Joint projects and shared collaborations (implicit many-to-many).
+  projects Project[]
+
+  @@index([published, sortOrder])
+  @@index([category])
 }
 
 /// Commercial state of a buy & sell listing.

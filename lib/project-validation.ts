@@ -16,7 +16,7 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 
 /** What each status means to visitors, shown as a legend and on detail pages. */
 export const PROJECT_STATUS_MEANINGS: Record<ProjectStatus, string> = {
-  ONGOING: "Currently being executed or managed by Mountainpick.",
+  ONGOING: "Currently being executed or managed by Mountainpick Africa.",
   IN_PROGRESS: "Under development, implementation or another stage of execution.",
   AVAILABLE: "Available for purchase, investment or acquisition.",
   SOLD: "Successfully sold or transferred.",

@@ -14,11 +14,11 @@ export function Hero() {
             Creating Lasting Value.
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-ivory/80">
-            Mountainpick Group is an independent holding company being established with a long-term vision of
+            Mountainpick Africa is an independent holding company being established with a long-term vision of
             creating, owning and developing businesses across promising industries.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <ButtonLink href="/about" variant="gold">Discover Mountainpick</ButtonLink>
+            <ButtonLink href="/about" variant="gold">Discover Mountainpick Africa</ButtonLink>
             <ButtonLink href="/founder" variant="outline-light">Meet the Founder</ButtonLink>
             <ButtonLink href="/contact" variant="outline-light">Get in Touch</ButtonLink>
           </div>

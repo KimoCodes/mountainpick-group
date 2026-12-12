@@ -3,15 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/admin/ListingForm";
 import { DeleteListingButton } from "@/components/admin/DeleteListingButton";
-import { getListingById, listListingCategorySuggestions } from "@/lib/listings";
-import { formatPrice, LISTING_CONDITION_LABELS, LISTING_STATUS_LABELS, type Currency } from "@/lib/listing-validation";
+import { getListingById } from "@/lib/listings";
+import { formatPrice, isListingCategory, LISTING_STATUS_LABELS, type Currency } from "@/lib/listing-validation";
 import { updateListing } from "../actions";
 
 export const metadata: Metadata = { title: "Edit listing" };
 
 export default async function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [listing, categorySuggestions] = await Promise.all([getListingById(id), listListingCategorySuggestions()]);
+  const listing = await getListingById(id);
   if (!listing) notFound();
 
   const isLive = listing.published && !listing.archived;
@@ -24,8 +24,6 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
         <div>
           <h1 className="text-2xl font-semibold">{listing.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy/70">
-            <span>{LISTING_CONDITION_LABELS[listing.condition]}</span>
-            <span aria-hidden="true">·</span>
             <span>{LISTING_STATUS_LABELS[listing.status]}</span>
             <span aria-hidden="true">·</span>
             <span className={isLive ? "font-medium text-forest" : "font-medium text-navy/70"}>
@@ -53,6 +51,12 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
+      {!isListingCategory(listing.category) ? (
+        <p role="note" className="mt-6 border-l-2 border-gold bg-ivory-200 px-5 py-4 text-sm leading-relaxed">
+          This listing is hidden because its category is no longer allowed. Select one of the permitted categories and save before publishing it again.
+        </p>
+      ) : null}
+
       <div className="mt-8">
         <ListingForm
           action={action}
@@ -62,7 +66,6 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
             slug: listing.slug,
             category: listing.category,
             status: listing.status,
-            condition: listing.condition,
             price: listing.price ? listing.price.toString() : "",
             currency: listing.currency as Currency,
             quantity: listing.quantity,
@@ -75,7 +78,6 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
             archived: listing.archived,
             images: listing.images.map((img) => ({ id: img.id, url: img.url })),
           }}
-          categorySuggestions={categorySuggestions}
           submitLabel="Save changes"
         />
       </div>

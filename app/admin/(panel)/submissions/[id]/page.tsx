@@ -5,6 +5,7 @@ import { ConvertToListingButton } from "@/components/admin/ConvertToListingButto
 import { SubmissionStatusChip } from "@/components/admin/SubmissionStatusChip";
 import { requireStaff } from "@/lib/admin-auth";
 import { getSubmission } from "@/lib/submissions";
+import { isListingCategory } from "@/lib/listing-validation";
 import { DIRECT_SUBMISSION_STATUSES, SUBMISSION_STATUS_LABELS } from "@/lib/seller-validation";
 import { convertToListing, saveSubmissionNote, setSubmissionStatus } from "../actions";
 
@@ -144,10 +145,12 @@ export default async function SubmissionDetailPage({
               action={convertToListing}
               id={submission.id}
               title={submission.title}
-              disabled={Boolean(submission.listing)}
+              disabled={Boolean(submission.listing) || !isListingCategory(submission.category)}
             />
             <p className="mt-2 text-xs text-navy/70">
-              APPROVED is set automatically by this conversion — the status list only offers the manual states.
+              {!isListingCategory(submission.category)
+                ? "This submission has a category that is no longer allowed and cannot be converted into a listing."
+                : "APPROVED is set automatically by this conversion — the status list only offers the manual states."}
             </p>
           </div>
         </div>

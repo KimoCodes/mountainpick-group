@@ -13,8 +13,8 @@ Run against a production build: `npm run build && npm run start`.
 ## Navigation and CTAs
 - [x] Header: every link opens the right page; current page is highlighted (`aria-current`)
 - [x] Footer: every link works (crawl: 41 unique internal URLs, all 200)
-- [x] Hero: "Discover Mountainpick" -> /about, "Get in Touch" -> /contact
-- [x] Home: "About Mountainpick Group", "Explore business interests", "Start a Conversation", "Contact Mountainpick Group"
+- [x] Hero: "Discover Mountainpick Africa" -> /about, "Get in Touch" -> /contact
+- [x] Home: "About Mountainpick Africa", "Explore business interests", "Start a Conversation", "Contact Mountainpick Africa"
 - [x] /thank-you: "Return to the homepage"
 
 ## Contact form (no email credentials)

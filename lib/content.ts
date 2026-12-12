@@ -51,7 +51,7 @@ export const interests = [
 ] as const;
 
 export const interestsDisclaimer =
-  "These are areas of strategic interest. Mountainpick Group has not yet established operating businesses in any of them, and the order shown does not imply priority.";
+  "These are areas of strategic interest. Mountainpick Africa has not yet established operating businesses in any of them, and the order shown does not imply priority.";
 
 export const values = [
   { title: "Integrity", text: "We act honestly and keep our commitments." },

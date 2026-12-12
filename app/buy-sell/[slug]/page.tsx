@@ -2,16 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Package } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/ui/Section";
-import { ConditionBadge } from "@/components/listings/ConditionBadge";
 import { ListingInquiryForm } from "@/components/forms/ListingInquiryForm";
 import { getPublishedListing } from "@/lib/listings";
 import {
   formatPrice,
-  LISTING_CONDITION_MEANINGS,
   LISTING_STATUS_LABELS,
 } from "@/lib/listing-validation";
 
@@ -25,7 +23,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const listing = await getPublishedListing(slug);
   if (!listing) {
-    return pageMetadata({ title: "Buy & Sell", description: "Listings from Mountainpick Group.", path: "/buy-sell" });
+    return pageMetadata({ title: "Buy & Sell", description: "Listings from Mountainpick Africa.", path: "/buy-sell" });
   }
   return pageMetadata({ title: listing.title, description: listing.summary, path: `/buy-sell/${listing.slug}` });
 }
@@ -60,7 +58,6 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           </Link>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <ConditionBadge condition={listing.condition} onDark />
             {listing.status === "SOLD" ? (
               <span className="bg-navy text-ivory border border-ivory/40 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide">
                 {LISTING_STATUS_LABELS.SOLD}
@@ -84,12 +81,6 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               <p className="flex items-center gap-1.5 text-sm text-ivory/60">
                 <MapPin aria-hidden="true" className="h-4 w-4" />
                 {listing.location}
-              </p>
-            ) : null}
-            {listing.quantity ? (
-              <p className="flex items-center gap-1.5 text-sm text-ivory/60">
-                <Package aria-hidden="true" className="h-4 w-4" />
-                {listing.quantity}
               </p>
             ) : null}
           </div>
@@ -142,22 +133,14 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-xl font-semibold text-navy">How to buy</h2>
               <div className="mt-4 space-y-4 text-[1.02rem] leading-[1.7] text-navy/85">
                 <p>
-                  Send an inquiry with the quantity you need and your location. We will confirm availability,
-                  pricing for your volume, and the collection or delivery arrangement.
+                  Send an inquiry to request more information about this opportunity. We will follow up with the
+                  relevant details and next steps.
                 </p>
               </div>
             </div>
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-            <div className="border border-navy/10 bg-white p-6">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Condition</h2>
-              <div className="mt-3">
-                <ConditionBadge condition={listing.condition} />
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-navy/75">{LISTING_CONDITION_MEANINGS[listing.condition]}</p>
-            </div>
-
             <div className="border border-navy/10 bg-white p-6">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-navy/70">Details</h2>
               <dl className="mt-3 space-y-3 text-sm">
@@ -169,16 +152,6 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   <dt className="text-navy/70">Category</dt>
                   <dd className="text-right font-medium text-navy">{listing.category}</dd>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-navy/70">Condition</dt>
-                  <dd className="text-right font-medium text-navy">{listing.condition.replace("_", " ")}</dd>
-                </div>
-                {listing.quantity ? (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-navy/70">Quantity</dt>
-                    <dd className="text-right font-medium text-navy">{listing.quantity}</dd>
-                  </div>
-                ) : null}
                 {listing.location ? (
                   <div className="flex justify-between gap-4">
                     <dt className="text-navy/70">Location</dt>
@@ -201,7 +174,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             <div className="bg-navy p-6 text-ivory">
               <h2 className="text-lg font-semibold">Interested in this listing?</h2>
               <p className="mt-2 text-sm leading-relaxed text-ivory/75">
-                Tell us the quantity you need and where you are. We will confirm availability and the next steps.
+                Tell us what information you need and we will follow up with the next steps.
               </p>
               <div className="mt-5">
                 <ListingInquiryForm listingSlug={listing.slug} listingTitle={listing.title} />

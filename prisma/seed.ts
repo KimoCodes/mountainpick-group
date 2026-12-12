@@ -20,7 +20,7 @@ const projects = [
     summary:
       "A mixed-use processing and storage hub designed to add value to coffee, tea and horticulture produce from surrounding districts.",
     description: [
-      "Mountainpick Group is developing an agricultural processing hub that will provide shared storage, grading and packing capacity for producers in the Southern Province.",
+      "Mountainpick Africa is developing an agricultural processing hub that will provide shared storage, grading and packing capacity for producers in the Southern Province.",
       "The facility is designed around the group's long-term view of ownership: infrastructure that multiple enterprises can rely on, operated with transparent standards and patient capital.",
       "Early works cover site preparation, utility connections and the first processing hall, with additional halls added as offtake agreements are confirmed.",
     ].join("\n\n"),
@@ -40,7 +40,7 @@ const projects = [
     description: [
       "This project brings together commercial and residential space in a single, well-located site, designed for long-term operation rather than quick disposal.",
       "Design and permitting are complete for the first phase; construction of the retail podium and upper floors is scheduled in stages as pre-lets are secured.",
-      "The development follows Mountainpick Group's governance standards for reporting, contractor oversight and stakeholder communication.",
+      "The development follows Mountainpick Africa's governance standards for reporting, contractor oversight and stakeholder communication.",
     ].join("\n\n"),
     opportunities: "Retail tenants and office occupiers can register interest in phase-one spaces before they are released publicly.",
     featured: false,
@@ -57,7 +57,7 @@ const projects = [
     description: [
       "A complete specialty coffee operation is available for acquisition or investment: washing stations, drying beds, a quality lab, storage and an export desk with active buyer relationships.",
       "The business has a proven track record of consistent cup scores and reliable shipment schedules, with room to expand farmer outreach in neighbouring districts.",
-      "Mountainpick Group is assisting the owners with a structured sale process and can share the full information memorandum under NDA.",
+      "Mountainpick Africa is assisting the owners with a structured sale process and can share the full information memorandum under NDA.",
     ].join("\n\n"),
     opportunities:
       "Open to acquisition, joint venture or growth investment. A full information memorandum, audited accounts and site visits are available to qualified parties.",
@@ -73,7 +73,7 @@ const projects = [
     summary:
       "A city-wide last-mile delivery operation sold to a regional logistics group seeking a foothold in Rwanda.",
     description: [
-      "Mountainpick Group originated, structured and managed the sale of this last-mile delivery network, which connected e-commerce sellers with riders across Kigali.",
+      "Mountainpick Africa originated, structured and managed the sale of this last-mile delivery network, which connected e-commerce sellers with riders across Kigali.",
       "The transaction transferred the fleet, dispatch systems and rider relationships to a regional logistics group, with a transition period agreed for operational continuity.",
       "The sale is recorded here as part of the group's track record in preparing and completing business transfers.",
     ].join("\n\n"),
@@ -92,7 +92,7 @@ const projects = [
     description: [
       "This project delivered a solar mini-grid with battery storage, serving households, schools and small businesses in a community previously dependent on kerosene and diesel.",
       "Construction, metering and customer onboarding are complete, and the asset now operates under a long-term service agreement.",
-      "It stands as a reference for how Mountainpick Group structures projects with clear milestones, local employment and accountable operations.",
+      "It stands as a reference for how Mountainpick Africa structures projects with clear milestones, local employment and accountable operations.",
     ].join("\n\n"),
     opportunities: "",
     featured: false,
@@ -107,7 +107,7 @@ const projects = [
     summary:
       "A feasibility study for a garment manufacturing facility targeting export markets under the AGOA and EAC frameworks.",
     description: [
-      "Mountainpick Group is assessing the viability of a garment manufacturing facility in the Kigali Special Economic Zone, covering machinery, skills, raw material supply and offtake.",
+      "Mountainpick Africa is assessing the viability of a garment manufacturing facility in the Kigali Special Economic Zone, covering machinery, skills, raw material supply and offtake.",
       "The study includes supplier interviews, workforce planning and a phased capital plan. Findings will determine whether the project proceeds to implementation.",
       "This listing remains a draft until the study concludes and a decision is recorded.",
     ].join("\n\n"),
@@ -119,124 +119,24 @@ const projects = [
 
 const listings = [
   {
-    slug: "arabica-green-coffee-bulk",
-    title: "Arabica Green Coffee — Bulk Lots",
-    category: "Agriculture",
-    condition: "NEW" as const,
-    status: "ACTIVE" as const,
-    price: "4200",
-    currency: "USD",
-    quantity: "20 MT available",
-    location: "Kigali, Rwanda",
-    summary:
-      "Washed Bourbon arabica green coffee in vacuum-sealed GrainPro bags, ready for export or local roasting.",
-    description: [
-      "Specialty-grade washed Bourbon arabica from smallholder cooperatives in Rwanda's western hills, processed and cupped to a consistent 84+ score.",
-      "Lots are available in 60 kg GrainPro bags, stored in a climate-controlled warehouse in Kigali. Sample shipments can be arranged before larger orders.",
-      "Pricing is per metric tonne and varies with volume and shipment terms. Quality reports accompany every lot.",
-    ].join("\n\n"),
-    featured: true,
-    published: true,
-  },
-  {
-    slug: "solar-panel-kit-450w",
-    title: "450W Solar Panel Kits (with inverter)",
-    category: "Energy",
-    condition: "NEW" as const,
-    status: "ACTIVE" as const,
-    price: "690",
-    currency: "USD",
-    quantity: "120 kits in stock",
-    location: "Kigali, Rwanda",
-    summary:
-      "Complete off-grid kits: 450W monocrystalline panel, 1kW hybrid inverter, cabling and mounting hardware.",
-    description: [
-      "A ready-to-install kit for homes, shops and small offices: one 450W monocrystalline panel, a 1kW hybrid inverter with battery input, MC4 cabling and roof mounting rails.",
-      "Units are new, boxed and carry a 12-year product warranty. Bulk pricing applies from ten kits upward.",
-      "Installation support and commissioning can be arranged within Kigali and the surrounding provinces.",
-    ].join("\n\n"),
-    featured: true,
-    published: true,
-  },
-  {
-    slug: "toyota-hilux-double-cab",
-    title: "Toyota Hilux Double Cab — 2021",
-    category: "Vehicles",
+    slug: "regional-logistics-management-software",
+    title: "Regional Logistics Management Software",
+    category: "Software and programs",
     condition: "USED" as const,
-    status: "SOLD" as const,
-    price: "28500",
-    currency: "USD",
-    quantity: "1 unit",
-    location: "Kigali, Rwanda",
-    summary:
-      "A 2021 Hilux double cab with 62,000 km, full service history and fresh inspection — sold to a logistics operator.",
-    description: [
-      "A single-owner 2021 Toyota Hilux double cab, 2.4 diesel, four-wheel drive, with a documented service history and a fresh technical inspection.",
-      "The vehicle was sold through Mountainpick Group's buy & sell desk to a Kigali logistics operator. It is recorded here as part of the marketplace's track record.",
-      "Similar vehicles are sourced on request — send an inquiry with your requirements and budget.",
-    ].join("\n\n"),
-    featured: false,
-    published: true,
-  },
-  {
-    slug: "office-desks-bulk",
-    title: "Office Desks & Chairs — Bulk Lot",
-    category: "Furniture",
-    condition: "LIKE_NEW" as const,
-    status: "ACTIVE" as const,
-    price: "18000",
-    currency: "RWF",
-    quantity: "40 desks, 60 chairs",
-    location: "Kigali, Rwanda",
-    summary:
-      "Ex-office furniture in excellent condition: 120x60 cm desks and ergonomic mesh chairs, sold as a lot or in parts.",
-    description: [
-      "Furniture from a single corporate office fit-out, used for under two years and sold as one lot or in smaller quantities.",
-      "Desks are 120 x 60 cm with cable ports; chairs are height-adjustable with lumbar support and mesh backs.",
-      "Collection from Kigali. Delivery within the city can be arranged for an additional fee.",
-    ].join("\n\n"),
-    featured: false,
-    published: true,
-  },
-  {
-    slug: "cold-room-container-20ft",
-    title: "20ft Refrigerated Container (reefer)",
-    category: "Equipment",
-    condition: "REFURBISHED" as const,
-    status: "ACTIVE" as const,
-    price: "11500",
-    currency: "USD",
-    quantity: "3 units",
-    location: "Mombasa port / delivery to Rwanda",
-    summary:
-      "Professionally refurbished 20ft reefer containers, −25°C capable, with new genset and remote monitoring.",
-    description: [
-      "Twenty-foot refrigerated containers refurbished by a certified workshop: new compressor unit, fresh insulation lining and remote temperature monitoring.",
-      "Each unit holds −25°C to +25°C, runs on 400V three-phase power, and is cargo-worthy certified for international transport.",
-      "Units sit at Mombasa port; delivery to Kigali or other inland destinations is quoted per order.",
-    ].join("\n\n"),
-    featured: false,
-    published: true,
-  },
-  {
-    slug: "tea-grades-sample-pack",
-    title: "Premium Tea Grades — Sample Pack",
-    category: "Agriculture",
-    condition: "NEW" as const,
     status: "ACTIVE" as const,
     price: null,
     currency: "USD",
-    quantity: "500 packs",
-    location: "Kigali, Rwanda",
+    quantity: "Available for transfer with documentation",
+    location: "Rwanda",
     summary:
-      "Assorted premium Rwandan tea grades for buyers and blenders — sample packs shipped worldwide, price on request.",
+      "A logistics operations program available for transfer to a buyer seeking dispatch and delivery management software.",
     description: [
-      "A curated sample pack of Rwandan black and green tea grades — PF1, FBOP, CTC and specialty purple-leaf — packed for international buyers and blenders.",
-      "Each pack ships with brewing notes, origin information and indicative pricing for volume orders.",
-      "Contact us for current lots, certifications and freight options to your market.",
+      "This software program supports dispatch planning, delivery tracking and operations reporting for a regional logistics business.",
+      "The listing represents an eligible software and program category. Buyers may request further information about functionality, documentation and transfer arrangements.",
+      "Any transfer is subject to verification of ownership and the seller's right to transfer the software and related rights.",
     ].join("\n\n"),
     featured: false,
-    published: false, // draft — visible only in the admin area
+    published: true,
   },
 ];
 
@@ -256,7 +156,7 @@ async function ensureAdminUser(): Promise<string | null> {
   const user = await db.user.create({
     data: {
       id: crypto.randomUUID(),
-      name: "Mountainpick Admin",
+      name: "Mountainpick Africa Admin",
       email,
       emailVerified: true,
       role: "admin",
@@ -281,16 +181,16 @@ async function seedInquiries(adminId: string | null) {
   const existingContact = await db.contactInquiry.count();
 
   if (existingListing === 0) {
-    const coffee = await db.listing.findUnique({ where: { slug: "arabica-green-coffee-bulk" } });
-    if (coffee) {
+    const program = await db.listing.findUnique({ where: { slug: "regional-logistics-management-software" } });
+    if (program) {
       const inquiry = await db.listingInquiry.create({
         data: {
-          listingId: coffee.id,
+          listingId: program.id,
           name: "Amara Nkusi",
           email: "amara@example.com",
           phone: "+250 788 000 111",
           message:
-            "We would like to price 5 MT for shipment to Mombasa at the end of the month. Can you confirm availability and CIF terms?",
+            "We are interested in the software program. Can you share details about its features, documentation and transfer arrangements?",
           read: true,
           status: "OPEN",
           assignedToId: adminId,
@@ -302,21 +202,20 @@ async function seedInquiries(adminId: string | null) {
           data: {
             inquiryType: "listing",
             inquiryId: inquiry.id,
-            body: "Called on 5 Dec — buyer confirmed budget. Send CIF quote once warehouse confirms stock.",
+            body: "Buyer requested product documentation and confirmation of transfer rights.",
             authorId: adminId,
           },
         });
       }
     }
 
-    const kits = await db.listing.findUnique({ where: { slug: "solar-panel-kit-450w" } });
-    if (kits) {
+    if (program) {
       await db.listingInquiry.create({
         data: {
-          listingId: kits.id,
+          listingId: program.id,
           name: "Jean-Paul Habimana",
           email: "jp@example.com",
-          message: "Do you have 20 kits ready for delivery this week? Installation support needed in Musanze.",
+          message: "Can you provide a demonstration and explain the software transfer process?",
           read: false,
           status: "NEW",
         },
@@ -336,7 +235,7 @@ async function seedInquiries(adminId: string | null) {
         category: "Strategic partnership",
         subject: "Partnership on agri-logistics",
         message:
-          "We are exploring a joint distribution model for agricultural inputs in the Southern Province and would like to discuss a partnership with Mountainpick Group.",
+          "We are exploring a joint distribution model for agricultural inputs in the Southern Province and would like to discuss a partnership with Mountainpick Africa.",
         read: true,
         status: "FOLLOW_UP",
         assignedToId: adminId,
@@ -377,7 +276,7 @@ async function seedSubmissions() {
         phone: "+250 788 222 333",
         organisation: "Mukamana Dairy Coop",
         title: "Smallholder dairy collection centre",
-        category: "Agriculture",
+        category: "Businesses and projects",
         description:
           "A functioning milk collection centre in Musanze district with cold storage, a churn fleet and standing contracts with 140 farmers. Selling to focus on our processing line.",
         condition: "USED",
@@ -393,12 +292,12 @@ async function seedSubmissions() {
         name: "Samuel Niyonzima",
         email: "samuel@example.com",
         organisation: "Kigali Hauliers",
-        title: "Six-tonne flatbed truck (2019)",
-        category: "Vehicles",
+        title: "Kigali Hauliers Transport Business",
+        category: "Businesses and projects",
         description:
-          "2019 flatbed truck, 6 tonne, well maintained with full service history. Odometer 118,000 km. Available for inspection in Kigali.",
+          "A transport business operating in Kigali with an established customer base and six-tonne flatbed capacity. The owner is exploring a sale of the business and its operations.",
         condition: "USED",
-        quantity: "1 unit",
+        quantity: "Six-tonne delivery capacity",
         location: "Kigali",
         price: "38500",
         currency: "USD",
@@ -409,12 +308,12 @@ async function seedSubmissions() {
         reference: "MP-9A8B7C6D",
         name: "Grace Ingabire",
         email: "grace.i@example.com",
-        title: "Rwandan coffee lot — washed Bourbon",
-        category: "Agriculture",
+        title: "Rwandan Coffee Export Platform Business",
+        category: "Businesses and projects",
         description:
-          "12 MT of washed Bourbon green coffee, screen 15+, cup score 86. Warehouse in Kigali, ready for export documentation.",
+          "A coffee export business sourcing washed Bourbon from Rwandan cooperatives, with buyer relationships and export operations based in Kigali.",
         condition: "NEW",
-        quantity: "12 MT",
+        quantity: "Operating business",
         location: "Kigali",
         price: null,
         currency: "USD",
@@ -424,6 +323,61 @@ async function seedSubmissions() {
     ],
   });
   console.log("seed: 3 sample seller submissions created.");
+}
+
+async function seedPartners() {
+  const existing = await db.partner.count();
+  if (existing > 0) {
+    console.log(`seed: ${existing} partner(s) already exist — skipped.`);
+    return;
+  }
+
+  const jointProject = await db.project.findFirst({ select: { id: true } });
+
+  await db.partner.create({
+    data: {
+      slug: "east-africa-logistics",
+      name: "East Africa Logistics",
+      category: "Strategic partner",
+      collaborationType: "Distribution",
+      website: "https://example.com",
+      description:
+        "A regional freight and warehousing operator running bonded corridors between Kigali, Kampala and the coast. Mountainpick works with them on distribution terms for produce and equipment moving through the corridor.",
+      featured: true,
+      published: true,
+      sortOrder: 1,
+      ...(jointProject ? { projects: { connect: [{ id: jointProject.id }] } } : {}),
+    },
+  });
+
+  await db.partner.create({
+    data: {
+      slug: "kigali-innovation-hub",
+      name: "Kigali Innovation Hub",
+      category: "Institutional",
+      collaborationType: "Research",
+      website: "https://example.org",
+      description:
+        "An incubator and applied-research centre supporting early-stage ventures in Rwanda. We co-run feasibility studies and mentorship sessions for projects in the Mountainpick pipeline.",
+      published: true,
+      sortOrder: 2,
+    },
+  });
+
+  await db.partner.create({
+    data: {
+      slug: "savanna-finance",
+      name: "Savanna Finance",
+      category: "Financial partner",
+      collaborationType: "Co-investment",
+      description:
+        "A regional debt and advisory firm evaluating co-investment opportunities alongside Mountainpick. Draft profile — not yet published.",
+      published: false,
+      sortOrder: 3,
+    },
+  });
+
+  console.log("seed: 3 sample partners created.");
 }
 
 async function main() {
@@ -450,6 +404,8 @@ async function main() {
   }
   const listingTotal = await db.listing.count();
   console.log(`seed: ${createdListings} created, ${listingTotal} total listing(s).`);
+
+  await seedPartners();
 }
 
 main()

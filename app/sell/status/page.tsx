@@ -7,7 +7,7 @@ import { TrackSubmissionForm } from "@/components/forms/TrackSubmissionForm";
 
 export const metadata: Metadata = pageMetadata({
   title: "Check submission status",
-  description: "Look up the review status of a project you submitted to Mountainpick Group using your tracking code.",
+  description: "Look up the review status of a business, project, software or program you submitted to Mountainpick Africa.",
   path: "/sell/status",
 });
 

@@ -6,6 +6,16 @@
 export const LISTING_CONDITIONS = ["NEW", "LIKE_NEW", "USED", "REFURBISHED"] as const;
 export type ListingCondition = (typeof LISTING_CONDITIONS)[number];
 
+export const LISTING_CATEGORIES = ["Businesses and projects", "Software and programs"] as const;
+export type ListingCategory = (typeof LISTING_CATEGORIES)[number];
+
+export const LISTING_POLICY_NOTICE =
+  "Only businesses, projects, software and programs may be sold on this platform. All other listings will be removed.";
+
+export function isListingCategory(value: string): value is ListingCategory {
+  return (LISTING_CATEGORIES as readonly string[]).includes(value);
+}
+
 export const LISTING_CONDITION_LABELS: Record<ListingCondition, string> = {
   NEW: "New",
   LIKE_NEW: "Like new",
@@ -72,7 +82,6 @@ export type ListingFormResult =
 const LIMITS = { title: 120, slug: 80, category: 60, quantity: 80, location: 120, summary: 300, description: 20_000, price: 18 } as const;
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const CATEGORY_RE = /^[\p{L}\p{N}][\p{L}\p{N} &+()'-]*$/u;
 const PRICE_RE = /^\d{1,9}(\.\d{1,2})?$/;
 
 /** URL-safe slug: accents stripped, punctuation collapsed, capped length. */
@@ -105,7 +114,8 @@ export function validateListingForm(form: FormData): ListingFormResult {
   const title = clean(form.get("title"), LIMITS.title);
   const rawSlug = clean(form.get("slug"), LIMITS.slug).toLowerCase();
   const slug = rawSlug || slugify(title);
-  const category = clean(form.get("category"), LIMITS.category);
+  const categoryRaw = clean(form.get("category"), LIMITS.category);
+  const category = categoryRaw;
   const statusRaw = clean(form.get("status"), 30);
   const conditionRaw = clean(form.get("condition"), 30);
   const price = clean(form.get("price"), LIMITS.price).replace(/,/g, "");
@@ -138,10 +148,8 @@ export function validateListingForm(form: FormData): ListingFormResult {
   const errors: ListingFormErrors = {};
   if (title.length < 3) errors.title = "Enter a title of at least 3 characters.";
   if (!SLUG_RE.test(slug)) errors.slug = "Use lowercase letters, numbers and single hyphens only (for example, arabica-green-coffee).";
-  if (category.length < 2) errors.category = "Enter a category.";
-  else if (!CATEGORY_RE.test(category)) errors.category = "Use letters, numbers, spaces and basic punctuation only.";
+  if (!isListingCategory(categoryRaw)) errors.category = "Choose businesses and projects or software and programs.";
   if (!isListingStatus(statusRaw)) errors.status = "Select a listing status.";
-  if (!isListingCondition(conditionRaw)) errors.condition = "Select the item's condition.";
   if (!isCurrency(currencyRaw)) errors.currency = "Select a currency.";
   if (price !== "" && !PRICE_RE.test(price)) errors.price = "Enter a price like 1500 or 1500.50, or leave it empty for 'price on request'.";
   if (summary.length < 10) errors.summary = "Enter a short summary of at least 10 characters.";
@@ -154,11 +162,9 @@ export function validateListingForm(form: FormData): ListingFormResult {
 export type ListingFilters = {
   q: string;
   category: string | null;
-  condition: ListingCondition | null;
-  featured: boolean;
 };
 
-const EMPTY_FILTERS: ListingFilters = { q: "", category: null, condition: null, featured: false };
+const EMPTY_FILTERS: ListingFilters = { q: "", category: null };
 
 function first(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
@@ -168,18 +174,15 @@ function first(value: string | string[] | undefined): string {
 export function parseListingFilters(sp: Record<string, string | string[] | undefined> | undefined): ListingFilters {
   if (!sp) return { ...EMPTY_FILTERS };
   const q = first(sp.q).trim().slice(0, 100);
-  const category = first(sp.category).trim().slice(0, LIMITS.category);
-  const conditionRaw = first(sp.condition).trim();
+  const categoryRaw = first(sp.category).trim().slice(0, LIMITS.category);
   return {
     q,
-    category: category || null,
-    condition: isListingCondition(conditionRaw) ? conditionRaw : null,
-    featured: first(sp.featured) === "1",
+    category: isListingCategory(categoryRaw) ? categoryRaw : null,
   };
 }
 
 export function hasActiveFilters(filters: ListingFilters): boolean {
-  return Boolean(filters.q || filters.category || filters.condition || filters.featured);
+  return Boolean(filters.q || filters.category);
 }
 
 /** Formats an amount for display, e.g. "$1,500.00". Returns null when there is no price. */

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getListingById, listingSlugExists } from "@/lib/listings";
-import { validateListingForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
+import { isListingCategory, validateListingForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
 import { collectFiles, saveUpload } from "@/lib/uploads";
 
 export type AdminListingState = {
@@ -150,8 +150,9 @@ export async function toggleListingFlag(form: FormData): Promise<void> {
   const flag = String(form.get("flag") ?? "") as ToggleFlag;
   if (!id || !TOGGLE_FLAGS.includes(flag)) return;
 
-  const listing = await db.listing.findUnique({ where: { id }, select: { id: true, slug: true, published: true, archived: true, featured: true } });
+  const listing = await db.listing.findUnique({ where: { id }, select: { id: true, slug: true, category: true, published: true, archived: true, featured: true } });
   if (!listing) return;
+  if (flag === "published" && !listing.published && !isListingCategory(listing.category)) return;
 
   await db.listing.update({ where: { id }, data: { [flag]: !listing[flag] } });
   revalidateListingPages(listing.slug);

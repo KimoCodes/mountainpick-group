@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitSellerSubmission } from "@/app/sell/actions";
-import { LISTING_CONDITION_LABELS } from "@/lib/listing-validation";
+import { LISTING_CATEGORIES, LISTING_POLICY_NOTICE } from "@/lib/listing-validation";
 import {
   CURRENCIES,
-  LISTING_CONDITIONS,
   type SellerFormValues,
   type SellerSubmitState,
 } from "@/lib/seller-validation";
@@ -123,32 +122,31 @@ export function SellerSubmissionForm() {
       </fieldset>
 
       <fieldset className="mt-10 space-y-6 border-0 p-0">
-        <legend className="text-sm font-semibold uppercase tracking-wider text-navy/70">The project or item</legend>
+        <legend className="text-sm font-semibold uppercase tracking-wider text-navy/70">The business, project, software or program</legend>
+        <p role="note" className="border-l-2 border-gold bg-ivory-200 px-5 py-4 text-sm leading-relaxed">
+          {LISTING_POLICY_NOTICE}
+        </p>
         <div>
           <label htmlFor="title" className="font-medium">Title</label>
-          <input {...fieldProps("title")} type="text" required defaultValue={values.title ?? ""} maxLength={120} placeholder="e.g. Coffee washing station, Kigali warehouse lease" />
+          <input {...fieldProps("title")} type="text" required defaultValue={values.title ?? ""} maxLength={120} placeholder="e.g. Logistics company, inventory management software" />
           {err("title")}
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className="font-medium">Category</label>
-            <input {...fieldProps("category")} type="text" required defaultValue={values.category ?? ""} maxLength={60} placeholder="e.g. Agriculture, Vehicles, Equipment" />
+            <select {...fieldProps("category")} required defaultValue={values.category ?? ""}>
+              <option value="">Choose a category</option>
+              {LISTING_CATEGORIES.map((category) => (
+                <option key={category} value={category}>{category}</option>
+              ))}
+            </select>
             {err("category")}
           </div>
           <div>
-            <label htmlFor="condition" className="font-medium">Condition</label>
-            <select {...fieldProps("condition")} defaultValue={values.condition ?? "USED"}>
-              {LISTING_CONDITIONS.map((c) => (
-                <option key={c} value={c}>{LISTING_CONDITION_LABELS[c]}</option>
-              ))}
-            </select>
-            {err("condition")}
-          </div>
-          <div>
             <label htmlFor="quantity" className="font-medium">
-              Quantity <span className="font-normal text-navy/75">(optional)</span>
+              Size or scale <span className="font-normal text-navy/75">(optional)</span>
             </label>
-            <input {...fieldProps("quantity")} type="text" defaultValue={values.quantity ?? ""} maxLength={80} placeholder="e.g. 3 units, 20 MT" />
+            <input {...fieldProps("quantity")} type="text" defaultValue={values.quantity ?? ""} maxLength={80} placeholder="e.g. 10 employees, 500 software users" />
           </div>
           <div>
             <label htmlFor="location" className="font-medium">
@@ -215,13 +213,30 @@ export function SellerSubmissionForm() {
           consent to my details being used to respond to this submission.
         </label>
       </div>
+      {errors.consent ? <p id="consent-error" className="mt-2 text-sm font-medium text-red-800">{errors.consent}</p> : null}
+
+      <div className="mt-6">
+        <label htmlFor="ownershipConsent" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+          <input
+            id="ownershipConsent"
+            name="ownershipConsent"
+            type="checkbox"
+            required
+            aria-invalid={errors.ownershipConsent ? true : undefined}
+            aria-describedby={errors.ownershipConsent ? "ownershipConsent-error" : undefined}
+            className="mt-1.5 h-4 w-4"
+          />
+          <span>I confirm that I own this business, project, software or program, or have authority to sell it.</span>
+        </label>
+        {errors.ownershipConsent ? <p id="ownershipConsent-error" className="mt-2 text-sm font-medium text-red-800">{errors.ownershipConsent}</p> : null}
+      </div>
 
       <button
         type="submit"
         disabled={pending}
         className="mt-6 inline-flex min-h-12 items-center justify-center bg-navy px-8 font-medium text-ivory transition-colors hover:bg-navy-700 disabled:cursor-wait disabled:opacity-60"
       >
-        {pending ? "Sending…" : "Submit project"}
+        {pending ? "Sending…" : "Submit for review"}
       </button>
     </form>
   );

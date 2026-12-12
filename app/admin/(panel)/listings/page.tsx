@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Pencil, Plus } from "lucide-react";
 import { listAllListings } from "@/lib/listings";
-import { formatPrice, LISTING_CONDITION_LABELS } from "@/lib/listing-validation";
+import { formatPrice } from "@/lib/listing-validation";
 import { toggleListingFlag } from "./actions";
 
 export const metadata: Metadata = { title: "Listings" };
@@ -67,7 +67,6 @@ export default async function AdminListingsPage() {
                 <th scope="col" className="px-4 py-3 font-semibold">Listing</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Price</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Category</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Condition</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Flags</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Inq.</th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
@@ -89,7 +88,6 @@ export default async function AdminListingsPage() {
                     {formatPrice(listing.price, listing.currency) ?? <span className="text-navy/70">On request</span>}
                   </td>
                   <td className="px-4 py-3 text-navy/75">{listing.category}</td>
-                  <td className="px-4 py-3 text-navy/80">{LISTING_CONDITION_LABELS[listing.condition]}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1.5">
                       <FlagButton id={listing.id} flag="published" active={listing.published} label="Live" />

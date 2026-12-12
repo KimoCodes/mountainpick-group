@@ -13,7 +13,7 @@ export default function ThankYouPage() {
       <div className="max-w-xl">
         <h1 className="text-4xl font-semibold sm:text-5xl">Thank you for your enquiry</h1>
         <p className="mt-6 text-lg leading-relaxed text-navy/80">
-          Your message has been received by Mountainpick Group and will be reviewed. Where a reply is appropriate,
+          Your message has been received by Mountainpick Africa and will be reviewed. Where a reply is appropriate,
           it will be sent to the email address you provided.
         </p>
         <div className="mt-10">

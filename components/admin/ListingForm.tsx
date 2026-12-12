@@ -6,13 +6,12 @@ import Image from "next/image";
 import type { AdminListingState } from "@/app/admin/(panel)/listings/actions";
 import {
   CURRENCIES,
-  LISTING_CONDITIONS,
-  LISTING_CONDITION_LABELS,
+  LISTING_CATEGORIES,
+  LISTING_POLICY_NOTICE,
   LISTING_STATUSES,
   LISTING_STATUS_LABELS,
   slugify,
   type ListingFormErrors,
-  type ListingCondition,
   type ListingStatus,
   type Currency,
 } from "@/lib/listing-validation";
@@ -25,7 +24,6 @@ export type ListingFormInitial = {
   slug: string;
   category: string;
   status: ListingStatus;
-  condition: ListingCondition;
   price: string;
   currency: Currency;
   quantity: string | null;
@@ -42,13 +40,12 @@ export type ListingFormInitial = {
 type Props = {
   action: (prev: AdminListingState, form: FormData) => Promise<AdminListingState>;
   initial?: ListingFormInitial;
-  categorySuggestions: string[];
   submitLabel: string;
 };
 
 const inputBase = "mt-1.5 block w-full border bg-white px-4 py-2.5 text-base text-navy focus:outline-none focus:ring-1 focus:ring-navy";
 
-export function ListingForm({ action, initial, categorySuggestions, submitLabel }: Props) {
+export function ListingForm({ action, initial, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, { status: "idle" as const });
   const slugRef = useRef<HTMLInputElement>(null);
   const slugTouched = useRef(Boolean(initial));
@@ -105,6 +102,10 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
         </div>
       ) : null}
 
+      <p role="note" className="border-l-2 border-gold bg-ivory-200 px-5 py-4 text-sm leading-relaxed">
+        {LISTING_POLICY_NOTICE}
+      </p>
+
       {/* Core fields */}
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -141,7 +142,7 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
               name="slug"
               type="text"
               maxLength={80}
-              placeholder="arabica-green-coffee"
+              placeholder="regional-logistics-business"
               className={`${inputCls("slug")} rounded-none`}
               defaultValue={val("slug", "")}
               onChange={() => {
@@ -158,44 +159,22 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
           <label htmlFor="category" className="text-sm font-medium">
             Category *
           </label>
-          <input
+          <select
             id="category"
             name="category"
-            type="text"
-            list="category-suggestions"
             required
-            maxLength={60}
             className={inputCls("category")}
             defaultValue={val("category", "")}
             {...fieldAria("category")}
-          />
-          <datalist id="category-suggestions">
-            {categorySuggestions.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-          {err("category")}
-        </div>
-
-        <div>
-          <label htmlFor="condition" className="text-sm font-medium">
-            Condition *
-          </label>
-          <select
-            id="condition"
-            name="condition"
-            required
-            className={inputCls("condition")}
-            defaultValue={val("condition", "USED")}
-            {...fieldAria("condition")}
           >
-            {LISTING_CONDITIONS.map((c) => (
-              <option key={c} value={c}>
-                {LISTING_CONDITION_LABELS[c]}
+            <option value="">Choose a category</option>
+            {LISTING_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {category}
               </option>
             ))}
           </select>
-          {err("condition")}
+          {err("category")}
         </div>
 
         <div>
@@ -239,14 +218,14 @@ export function ListingForm({ action, initial, categorySuggestions, submitLabel 
 
         <div>
           <label htmlFor="quantity" className="text-sm font-medium">
-            Quantity / stock <span className="font-normal text-navy/70">(optional)</span>
+            Size or scale <span className="font-normal text-navy/70">(optional)</span>
           </label>
           <input
             id="quantity"
             name="quantity"
             type="text"
             maxLength={80}
-            placeholder="500 bags"
+            placeholder="10 employees, 500 software users"
             className={inputCls("quantity")}
             defaultValue={val("quantity", "") ?? ""}
             {...fieldAria("quantity")}

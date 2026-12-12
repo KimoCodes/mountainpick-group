@@ -1,4 +1,4 @@
-# Mountainpick Group website
+# Mountainpick Africa website
 
     npm install
     npm run dev        # http://localhost:3000
@@ -101,3 +101,22 @@ saved to `public/uploads/submissions/` (gitignored, served under the same origin
 Validation lives in `lib/seller-validation.ts` (pure, unit-tested in `tests/seller-validation.test.ts`);
 queries in `lib/submissions.ts`; the submit/track actions in `app/sell/actions.ts`; admin actions in
 `app/admin/(panel)/submissions/actions.ts`.
+
+## Partners
+
+**Public → `/partners`**: showcase of partner companies, organisations and institutions — logo,
+partnership category, collaboration type, profile description and optional website. Cards link to
+`/partners/<slug>` with the full profile and a **Joint projects** section (implicit many-to-many
+with `Project`; only published, non-archived projects are shown). Filters: search, category and
+featured-only, as a plain GET form.
+
+- **Admin → Partners** (`/admin/partners`): table with Live/Featured flag toggles, joint-project
+  count and edit links. The form (`components/admin/PartnerForm.tsx`) covers name, auto-generated
+  slug, website, category (with suggestions), collaboration type, description, logo upload
+  (`public/uploads/partners/`), a multi-select of joint projects and visibility flags.
+- Logos are optional — cards and profiles fall back to the partner's initial.
+- Seed: `npm run db:seed` adds three sample partners (featured, plain, draft) when the table is
+  empty; the first is linked to an existing project as a joint project.
+
+Validation lives in `lib/partner-validation.ts` (pure, unit-tested in `tests/partner-validation.test.ts`);
+queries in `lib/partners.ts`; admin actions in `app/admin/(panel)/partners/actions.ts`.

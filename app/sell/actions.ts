@@ -89,7 +89,7 @@ export async function submitSellerSubmission(
     title: result.data.title,
     category: result.data.category,
     description: result.data.description,
-    condition: result.data.condition,
+    condition: "USED" as const,
     quantity: result.data.quantity || null,
     location: result.data.location || null,
     price: result.data.price === "" ? null : result.data.price,

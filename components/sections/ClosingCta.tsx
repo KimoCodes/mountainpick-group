@@ -9,11 +9,11 @@ export function ClosingCta() {
           The Foundation of Tomorrow Starts Today.
         </h2>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory/80">
-          Mountainpick Group is building the foundations for a new generation of businesses shaped by ambition,
+          Mountainpick Africa is building the foundations for a new generation of businesses shaped by ambition,
           discipline and long-term thinking.
         </p>
         <div className="mt-10">
-          <ButtonLink href="/contact" variant="gold">Contact Mountainpick Group</ButtonLink>
+          <ButtonLink href="/contact" variant="gold">Contact Mountainpick Africa</ButtonLink>
         </div>
       </div>
     </Section>

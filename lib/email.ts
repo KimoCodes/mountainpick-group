@@ -96,7 +96,7 @@ export async function sendEnquiryEmail(e: CleanEnquiry): Promise<SendResult> {
   ].join("\n");
 
   return deliver({
-    subject: `[Mountainpick enquiry] ${e.category}: ${e.subject}`.slice(0, 200),
+    subject: `[Mountainpick Africa enquiry] ${e.category}: ${e.subject}`.slice(0, 200),
     text,
     replyTo: e.email,
   });
@@ -119,7 +119,7 @@ export async function sendListingInquiryEmail(
   ].join("\n");
 
   return deliver({
-    subject: `[Mountainpick listing inquiry] ${listing.title}`.slice(0, 200),
+    subject: `[Mountainpick Africa listing inquiry] ${listing.title}`.slice(0, 200),
     text,
     replyTo: inquiry.email,
   });

@@ -4,11 +4,9 @@
  */
 import {
   CURRENCIES,
+  isListingCategory,
   isCurrency,
-  isListingCondition,
-  LISTING_CONDITIONS,
   type Currency,
-  type ListingCondition,
 } from "@/lib/listing-validation";
 
 export const SUBMISSION_STATUSES = ["RECEIVED", "UNDER_REVIEW", "APPROVED", "REJECTED"] as const;
@@ -45,7 +43,6 @@ export type SellerFormValues = {
   title: string;
   category: string;
   description: string;
-  condition: ListingCondition;
   quantity: string;
   location: string;
   /** Raw amount as typed. Empty string = no price (on request). */
@@ -53,7 +50,7 @@ export type SellerFormValues = {
   currency: Currency;
 };
 
-export type SellerFormErrors = Partial<Record<keyof SellerFormValues | "consent", string>>;
+export type SellerFormErrors = Partial<Record<keyof SellerFormValues | "consent" | "ownershipConsent", string>>;
 
 export type SellerFormResult =
   | { ok: true; data: SellerFormValues }
@@ -73,7 +70,6 @@ const LIMITS = {
 } as const;
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
-const CATEGORY_RE = /^[\p{L}\p{N}][\p{L}\p{N} &+()'-]*$/u;
 const PRICE_RE = /^\d{1,9}(\.\d{1,2})?$/;
 
 function clean(value: FormDataEntryValue | null, max: number, multiline = false): string {
@@ -86,7 +82,6 @@ function clean(value: FormDataEntryValue | null, max: number, multiline = false)
 }
 
 export function validateSellerForm(form: FormData): SellerFormResult {
-  const conditionRaw = clean(form.get("condition"), 30);
   const currencyRaw = clean(form.get("currency"), 10);
   const values: SellerFormValues = {
     name: clean(form.get("name"), LIMITS.name),
@@ -96,7 +91,6 @@ export function validateSellerForm(form: FormData): SellerFormResult {
     title: clean(form.get("title"), LIMITS.title),
     category: clean(form.get("category"), LIMITS.category),
     description: clean(form.get("description"), LIMITS.description, true),
-    condition: isListingCondition(conditionRaw) ? conditionRaw : "USED",
     quantity: clean(form.get("quantity"), LIMITS.quantity),
     location: clean(form.get("location"), LIMITS.location),
     price: clean(form.get("price"), LIMITS.price).replace(/,/g, ""),
@@ -107,16 +101,15 @@ export function validateSellerForm(form: FormData): SellerFormResult {
   if (values.name.length < 2) errors.name = "Enter your full name.";
   if (!values.email) errors.email = "Enter your email address.";
   else if (!EMAIL_RE.test(values.email)) errors.email = "Enter a valid email address, for example name@company.com.";
-  if (values.title.length < 3) errors.title = "Enter a project title of at least 3 characters.";
-  if (values.category.length < 2) errors.category = "Enter a category.";
-  else if (!CATEGORY_RE.test(values.category)) errors.category = "Use letters, numbers, spaces and basic punctuation only.";
-  if (values.description.length < 50) errors.description = "Describe the project in at least 50 characters.";
-  if (!isListingCondition(conditionRaw)) errors.condition = "Select the item's condition.";
+  if (values.title.length < 3) errors.title = "Enter a title of at least 3 characters.";
+  if (!isListingCategory(values.category)) errors.category = "Choose businesses and projects or software and programs.";
+  if (values.description.length < 50) errors.description = "Describe the business, project, software or program in at least 50 characters.";
   if (!isCurrency(currencyRaw)) errors.currency = "Select a currency.";
   if (values.price !== "" && !PRICE_RE.test(values.price)) {
     errors.price = "Enter a price like 1500 or 1500.50, or leave it empty for 'price on request'.";
   }
   if (form.get("consent") !== "on") errors.consent = "Confirm that you have read the Privacy Policy.";
+  if (form.get("ownershipConsent") !== "on") errors.ownershipConsent = "Confirm that you own this or have authority to sell it.";
 
   if (Object.keys(errors).length > 0) return { ok: false, errors, values };
   return { ok: true, data: values };
@@ -150,4 +143,4 @@ export function parseSubmissionFilters(
   return { status: isSubmissionStatus(status) ? status : null };
 }
 
-export { CURRENCIES, LISTING_CONDITIONS };
+export { CURRENCIES };

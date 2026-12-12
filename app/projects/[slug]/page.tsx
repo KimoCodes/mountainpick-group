@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getPublishedProject(slug);
   if (!project) {
-    return pageMetadata({ title: "Projects", description: "Project portfolio of Mountainpick Group.", path: "/projects" });
+    return pageMetadata({ title: "Projects", description: "Project portfolio of Mountainpick Africa.", path: "/projects" });
   }
   return pageMetadata({ title: project.title, description: project.summary, path: `/projects/${project.slug}` });
 }

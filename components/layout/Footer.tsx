@@ -11,7 +11,7 @@ export function Footer() {
           <Logo className="text-ivory" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed">{siteConfig.tagline}</p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-ivory/70">
-            Mountainpick Group is being established. {siteConfig.status}
+            Mountainpick Africa is being established. {siteConfig.status}
           </p>
         </div>
         <nav aria-label="Footer">
@@ -41,7 +41,7 @@ export function Footer() {
       </Container>
       <div className="border-t border-ivory/10">
         <Container className="py-6 text-xs text-ivory/60">
-          © {new Date().getFullYear()} Mountainpick Group. All rights reserved.
+          © {new Date().getFullYear()} Mountainpick Africa. All rights reserved.
         </Container>
       </div>
     </footer>

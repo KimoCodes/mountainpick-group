@@ -10,7 +10,7 @@ export function Introduction() {
         </h2>
         <div className="max-w-xl space-y-5 text-[1.05rem] leading-[1.75] text-navy/85">
           <p>
-            Mountainpick Group is being established as a parent holding company rather than a single operating
+            Mountainpick Africa is being established as a parent holding company rather than a single operating
             business. Its purpose is to identify promising opportunities, establish commercially viable enterprises,
             and provide the ownership, discipline and oversight those enterprises need to endure.
           </p>
@@ -21,7 +21,7 @@ export function Introduction() {
           </p>
           <p>
             <Link href="/about" className="font-medium text-forest underline underline-offset-4 hover:text-navy">
-              About Mountainpick Group
+              About Mountainpick Africa
             </Link>
           </p>
         </div>

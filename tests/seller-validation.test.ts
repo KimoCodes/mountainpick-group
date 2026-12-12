@@ -21,14 +21,14 @@ const VALID = {
   phone: "+250 788 111 222",
   organisation: "Hillside Farms",
   title: "Coffee washing station",
-  category: "Agriculture",
+  category: "Businesses and projects",
   description: "An established washing station with drying beds, storage and offtake relationships available for acquisition.",
-  condition: "USED",
   quantity: "1 unit",
   location: "Western Province",
   price: "85000",
   currency: "USD",
   consent: "on",
+  ownershipConsent: "on",
 };
 
 describe("validateSellerForm", () => {
@@ -38,23 +38,29 @@ describe("validateSellerForm", () => {
     if (result.ok) {
       expect(result.data.email).toBe("grace@example.com");
       expect(result.data.price).toBe("85000");
-      expect(result.data.condition).toBe("USED");
+      expect(result.data.category).toBe("Businesses and projects");
     }
   });
 
   it("allows an empty price (on request)", () => {
     const result = validateSellerForm(form({ ...VALID, price: "" }));
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.data.price).toBe("");
-      expect(result.data.condition).toBe("USED");
-    }
+    if (result.ok) expect(result.data.price).toBe("");
   });
 
-  it("requires a valid condition", () => {
-    const result = validateSellerForm(form({ ...VALID, condition: "" }));
+  it("only accepts the platform's listing categories", () => {
+    const rejected = validateSellerForm(form({ ...VALID, category: "Agriculture" }));
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) expect(rejected.errors.category).toBeTruthy();
+
+    const accepted = validateSellerForm(form({ ...VALID, category: "Software and programs" }));
+    expect(accepted.ok).toBe(true);
+  });
+
+  it("requires ownership consent", () => {
+    const result = validateSellerForm(form({ ...VALID, ownershipConsent: "off" }));
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.condition).toBeTruthy();
+    if (!result.ok) expect(result.errors.ownershipConsent).toBeTruthy();
   });
 
   it("requires privacy consent", () => {

@@ -6,11 +6,10 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/ui/Section";
 import { ListingCard } from "@/components/listings/ListingCard";
-import { ConditionBadge } from "@/components/listings/ConditionBadge";
-import { listPublishedListings, getListingsFacets } from "@/lib/listings";
+import { listPublishedListings } from "@/lib/listings";
 import {
-  LISTING_CONDITIONS,
-  LISTING_CONDITION_LABELS,
+  LISTING_CATEGORIES,
+  LISTING_POLICY_NOTICE,
   parseListingFilters,
   hasActiveFilters,
 } from "@/lib/listing-validation";
@@ -18,7 +17,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Buy & Sell",
   description:
-    "Browse goods and assets available from Mountainpick Group: equipment, produce, vehicles and more, with clear condition, pricing and location details.",
+    "Explore businesses, projects, software and programs available for sale through Mountainpick Africa.",
   path: "/buy-sell",
 });
 
@@ -31,46 +30,27 @@ export default async function BuySellPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const filters = parseListingFilters(await searchParams);
-  const [listings, facets] = await Promise.all([listPublishedListings(filters), getListingsFacets()]);
+  const listings = await listPublishedListings(filters);
   const filtering = hasActiveFilters(filters);
 
   return (
     <>
       <PageHeader
         title="Buy & Sell"
-        lead="Goods, equipment and assets offered by Mountainpick Group and its ventures — with clear condition, pricing and location details."
+        lead="Explore businesses and projects, software and programs available for sale."
       />
       <div className="border-b border-navy/10 bg-ivory">
         <Container className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <p className="text-sm text-navy/80">
-            Something of your own to sell? Submit a project or item for review and we will take it to our buyers.
-          </p>
+          <p role="note" className="max-w-3xl text-sm text-navy/80">{LISTING_POLICY_NOTICE}</p>
           <Link
             href="/sell"
             className="inline-flex min-h-11 items-center justify-center bg-navy px-6 text-sm font-medium text-ivory transition-colors hover:bg-navy-700"
           >
-            Submit a project to sell
+            Submit for review
           </Link>
         </Container>
       </div>
       <Section>
-        {/* Condition legend */}
-        <ul className="mb-10 flex flex-wrap gap-3" aria-label="Item conditions">
-          {LISTING_CONDITIONS.map((condition) => {
-            const count = facets.conditionCounts.get(condition) ?? 0;
-            if (count === 0) return null;
-            return (
-              <li key={condition} className="flex items-center gap-2">
-                <ConditionBadge condition={condition} />
-                <span className="text-sm text-navy/70">
-                  {count} {count === 1 ? "listing" : "listings"}
-                  <span className="sr-only"> with this condition</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-
         {/* Filters — plain GET form, works without JavaScript */}
         <form
           method="get"
@@ -78,7 +58,7 @@ export default async function BuySellPage({
           className="mb-10 border border-navy/10 bg-white p-5 sm:p-6"
           aria-label="Filter listings"
         >
-          <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
+          <div className="grid gap-4 md:grid-cols-[2fr_1fr_auto] md:items-end">
             <div>
               <label htmlFor="q" className="text-sm font-medium text-navy">
                 Search
@@ -105,22 +85,9 @@ export default async function BuySellPage({
               </label>
               <select id="category" name="category" defaultValue={filters.category ?? ""} className={inputBase}>
                 <option value="">All categories</option>
-                {facets.categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="condition" className="text-sm font-medium text-navy">
-                Condition
-              </label>
-              <select id="condition" name="condition" defaultValue={filters.condition ?? ""} className={inputBase}>
-                <option value="">All conditions</option>
-                {LISTING_CONDITIONS.map((c) => (
-                  <option key={c} value={c}>
-                    {LISTING_CONDITION_LABELS[c]}
+                {LISTING_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
                   </option>
                 ))}
               </select>
@@ -134,29 +101,19 @@ export default async function BuySellPage({
               </button>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-navy/80">
-              <input
-                type="checkbox"
-                name="featured"
-                value="1"
-                defaultChecked={filters.featured}
-                className="h-4 w-4 border-navy/30"
-              />
-              Featured listings only
-            </label>
-            {filtering ? (
+          {filtering ? (
+            <div className="mt-4 flex justify-end">
               <Link href="/buy-sell" className="text-sm font-medium text-forest underline underline-offset-4">
                 Clear filters
               </Link>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </form>
 
         {listings.length === 0 ? (
           <div className="border border-navy/10 bg-white px-6 py-14 text-center">
             <p className="text-lg font-medium text-navy">No listings match your filters.</p>
-            <p className="mt-2 text-navy/70">Try a different search term, category or condition.</p>
+            <p className="mt-2 text-navy/70">Try a different search term or category.</p>
             <Link
               href="/buy-sell"
               className="mt-6 inline-flex min-h-11 items-center justify-center bg-navy px-6 text-sm font-medium text-ivory transition-colors hover:bg-navy-700"

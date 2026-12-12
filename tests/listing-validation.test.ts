@@ -23,7 +23,7 @@ const validForm = () =>
   form({
     title: "Arabica Green Coffee",
     slug: "",
-    category: "Agriculture",
+    category: "Businesses and projects",
     status: "ACTIVE",
     condition: "NEW",
     price: "4200.50",
@@ -89,15 +89,27 @@ describe("validateListingForm", () => {
     }
   });
 
-  it("rejects an invalid condition and status", () => {
-    const r = validateListingForm(
+  it("rejects an invalid status and defaults an unknown condition", () => {
+    const badStatus = validateListingForm(
       form({ ...Object.fromEntries(validForm()), condition: "WHATEVER", status: "NOPE" }),
     );
-    expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.errors.condition).toBeTruthy();
-      expect(r.errors.status).toBeTruthy();
-    }
+    expect(badStatus.ok).toBe(false);
+    if (!badStatus.ok) expect(badStatus.errors.status).toBeTruthy();
+
+    const badCondition = validateListingForm(form({ ...Object.fromEntries(validForm()), condition: "WHATEVER" }));
+    expect(badCondition.ok).toBe(true);
+    if (badCondition.ok) expect(badCondition.data.condition).toBe("USED");
+  });
+
+  it("only accepts the platform's listing categories", () => {
+    const rejected = validateListingForm(form({ ...Object.fromEntries(validForm()), category: "Agriculture" }));
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) expect(rejected.errors.category).toBeTruthy();
+
+    const accepted = validateListingForm(
+      form({ ...Object.fromEntries(validForm()), category: "Software and programs" }),
+    );
+    expect(accepted.ok).toBe(true);
   });
 
   it("rejects an invalid currency", () => {
@@ -141,17 +153,17 @@ describe("validateListingInquiry", () => {
 
 describe("parseListingFilters", () => {
   it("returns empty filters for missing params", () => {
-    expect(parseListingFilters(undefined)).toEqual({ q: "", category: null, condition: null, featured: false });
+    expect(parseListingFilters(undefined)).toEqual({ q: "", category: null });
   });
 
-  it("keeps only valid conditions", () => {
-    expect(parseListingFilters({ condition: "NEW" }).condition).toBe("NEW");
-    expect(parseListingFilters({ condition: "nope" }).condition).toBeNull();
+  it("keeps only valid categories", () => {
+    expect(parseListingFilters({ category: "Businesses and projects" }).category).toBe("Businesses and projects");
+    expect(parseListingFilters({ category: "Agriculture" }).category).toBeNull();
   });
 
   it("detects active filters", () => {
     expect(hasActiveFilters(parseListingFilters(undefined))).toBe(false);
-    expect(hasActiveFilters(parseListingFilters({ featured: "1" }))).toBe(true);
+    expect(hasActiveFilters(parseListingFilters({ category: "Software and programs" }))).toBe(true);
     expect(hasActiveFilters(parseListingFilters({ q: "coffee" }))).toBe(true);
   });
 });

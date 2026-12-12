@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Projects",
   description:
-    "Explore Mountainpick Group's portfolio: ongoing, in-progress, available, sold and completed projects across our areas of interest.",
+    "Explore Mountainpick Africa's portfolio: ongoing, in-progress, available, sold and completed projects across our areas of interest.",
   path: "/projects",
 });
 
@@ -37,7 +37,7 @@ export default async function ProjectsPage({
     <>
       <PageHeader
         title="Projects"
-        lead="A portfolio of projects Mountainpick Group is executing, developing, making available for investment or acquisition, and has delivered."
+        lead="A portfolio of projects Mountainpick Africa is executing, developing, making available for investment or acquisition, and has delivered."
       />
       <Section>
         {/* Status legend */}

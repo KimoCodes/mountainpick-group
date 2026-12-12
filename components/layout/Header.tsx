@@ -24,7 +24,7 @@ export function Header() {
   return (
     <header className="on-light sticky top-0 z-40 border-b border-navy/10 bg-ivory/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between lg:h-20">
-        <Link href="/" aria-label="Mountainpick Group home" className="text-navy" onClick={() => setOpen(false)}>
+        <Link href="/" aria-label="Mountainpick Africa home" className="text-navy" onClick={() => setOpen(false)}>
           <Logo />
         </Link>
 

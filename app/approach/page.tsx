@@ -6,7 +6,7 @@ import { approachSteps } from "@/lib/content";
 
 export const metadata = pageMetadata({
   title: "Our Approach",
-  description: "The enterprise development approach Mountainpick Group intends to follow, from opportunity to growth.",
+  description: "The enterprise development approach Mountainpick Africa intends to follow, from opportunity to growth.",
   path: "/approach",
 });
 
@@ -15,7 +15,7 @@ export default function ApproachPage() {
     <>
       <PageHeader
         title="Our Approach"
-        lead="How Mountainpick Group intends to turn opportunities into well-run, well-governed enterprises."
+        lead="How Mountainpick Africa intends to turn opportunities into well-run, well-governed enterprises."
       />
       <Section>
         <p className="mb-12 max-w-2xl leading-relaxed text-navy/75">

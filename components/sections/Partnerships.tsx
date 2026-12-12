@@ -10,7 +10,7 @@ export function Partnerships() {
             Building Meaningful Partnerships
           </h2>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-navy/80">
-            Mountainpick Group welcomes relevant engagement with potential strategic partners, institutions,
+            Mountainpick Africa welcomes relevant engagement with potential strategic partners, institutions,
             collaborators and business stakeholders who share its long-term outlook.
           </p>
         </div>

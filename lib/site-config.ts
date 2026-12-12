@@ -3,18 +3,18 @@
  * Anything set to null is unconfirmed and renders as a clearly labelled placeholder.
  */
 export const siteConfig = {
-  name: "Mountainpick Group",
+  name: "Mountainpick Africa",
   tagline: "Building Beyond Boundaries.",
   url: "https://mountainpick.space",
   description:
-    "Mountainpick Group is an independent holding company being established with a long-term vision of creating, owning and developing businesses across promising industries.",
+    "Mountainpick Africa is an independent holding company being established with a long-term vision of creating, owning and developing businesses across promising industries.",
   status: "Company registration in progress.",
 
   founder: {
     name: "Batsinda Keynes Benoit" as string | null,
     title: "Founder & Owner" as string | null,
     photo: "/images/founder.jpg" as string | null, // 4:5 portrait, 720x900
-    photoAlt: "Portrait of Batsinda Keynes Benoit, founder of Mountainpick Group",
+    photoAlt: "Portrait of Batsinda Keynes Benoit, founder of Mountainpick Africa",
     profile: {
       intro:
         "I am a Software Engineering student at African Leadership University, an aspiring founder, and a technology enthusiast passionate about building solutions that address real-world challenges.",
@@ -111,7 +111,7 @@ export const siteConfig = {
         "Developed and deployed NOMICA, a fitness platform currently serving real clients.",
         "Built BakeItMyWay, a food-service marketplace with customer requests, quotations, payments, and fulfilment functionality.",
         "Developed the Bingoo Cabs transportation business concept.",
-        "Established Mountainpick Group as a proposed holding company.",
+        "Established Mountainpick Africa as a proposed holding company.",
         "Built practical experience in business management, financial responsibilities, and hospitality.",
       ],
       links: [
@@ -126,7 +126,7 @@ export const siteConfig = {
           description: "Deployed fitness platform",
         },
         {
-          label: "Mountainpick Group",
+          label: "Mountainpick Africa",
           href: "https://mountainpick.space",
           description: "Proposed holding company website",
         },
@@ -140,6 +140,7 @@ export const siteConfig = {
     { label: "Business Interests", href: "/business-interests" },
     { label: "Governance", href: "/governance" },
     { label: "Projects", href: "/projects" },
+    { label: "Partners", href: "/partners" },
     { label: "Buy & Sell", href: "/buy-sell" },
     { label: "Sell", href: "/sell" },
     { label: "Contact", href: "/contact" },
