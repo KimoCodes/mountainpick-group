@@ -2,6 +2,8 @@
 // Phase 1: project portfolio. Phase 2: buy & sell listings with inquiries.
 // Phase 3: Better Auth. Inquiry workflow: status tracking, assignment, follow-ups, notes.
 // Partners: public showcase with admin-managed profiles and joint projects.
+// Phase 0 (platform): roles (admin/staff/client/developer/buyer/investor), self-signup,
+// notifications. See lib/roles.ts for the canonical role model.
 
 generator client {
   provider = "prisma-client"
@@ -286,16 +288,35 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  role          String?   @default("editor")
+  /// One of lib/roles.ts ROLES. Default "client" (self-signup); staff/admin are assigned by an admin.
+  role          String?   @default("client")
   sessions      Session[]
   accounts      Account[]
 
   assignedListingInquiries ListingInquiry[] @relation("InquiryAssignee")
   assignedContactInquiries ContactInquiry[] @relation("ContactInquiryAssignee")
   inquiryNotes             InquiryNote[]
+  notifications            Notification[]
 
   @@unique([email])
   @@map("user")
+}
+
+/// In-app notification for a signed-in user (requests, replies, messages, system).
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Coarse category: "system" | "request" | "reply" | "message" | "collaboration".
+  type      String   @default("system")
+  title     String
+  body      String?
+  /// Internal path to open when the notification is clicked, e.g. "/dashboard".
+  href      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
 }
 
 model Session {

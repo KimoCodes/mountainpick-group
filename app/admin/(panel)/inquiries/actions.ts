@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
+import { STAFF_ROLES } from "@/lib/roles";
 import { isInquiryStatus, isInquiryType, type InquiryStatus, type InquiryType } from "@/lib/inquiry-workflow";
 
 // Prisma model delegates of different models cannot be called through a union type,
@@ -87,7 +88,7 @@ export async function assignInquiry(form: FormData): Promise<void> {
   if (assigneeId) {
     // Only existing staff members can be assigned.
     const assignee = await db.user.findFirst({
-      where: { id: assigneeId, role: { in: ["admin", "editor"] } },
+      where: { id: assigneeId, role: { in: [...STAFF_ROLES] } },
       select: { id: true },
     });
     if (!assignee) return;

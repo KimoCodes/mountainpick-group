@@ -165,3 +165,32 @@ export async function sendTrackingConfirmationEmail(opts: {
     replyTo: process.env.CONTACT_TO_EMAIL || undefined,
   });
 }
+
+/**
+ * Better Auth email-verification link (best-effort — Better Auth already swallows
+ * delivery errors; this only supplies the message body).
+ */
+export async function sendVerificationEmail(opts: {
+  to: string;
+  name: string;
+  url: string;
+}): Promise<SendResult> {
+  const text = [
+    `Hello ${opts.name},`,
+    "",
+    "Confirm your email address to finish setting up your Tensorafrica account:",
+    "",
+    opts.url,
+    "",
+    "If you did not create this account, you can ignore this message.",
+    "",
+    "— Tensorafrica",
+  ].join("\n");
+
+  return deliver({
+    to: opts.to,
+    subject: "[Tensorafrica] Verify your email address".slice(0, 200),
+    text,
+    replyTo: process.env.CONTACT_TO_EMAIL || undefined,
+  });
+}

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { Prisma } from "@/lib/generated/prisma/client";
+import { STAFF_ROLES } from "@/lib/roles";
 import type { InboxFilters, InquiryStatus, InquiryType } from "@/lib/inquiry-workflow";
 
 // ---------------------------------------------------------------------------
@@ -232,7 +233,7 @@ export async function getInboxInquiry(type: InquiryType, id: string): Promise<In
 /** Staff users available as inquiry assignees. */
 export async function listStaffMembers() {
   return db.user.findMany({
-    where: { role: { in: ["admin", "editor"] } },
+    where: { role: { in: [...STAFF_ROLES] } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
     select: { id: true, name: true, email: true, role: true },
   });
