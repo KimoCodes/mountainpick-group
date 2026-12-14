@@ -20,7 +20,7 @@ const projects = [
     summary:
       "A mixed-use processing and storage hub designed to add value to coffee, tea and horticulture produce from surrounding districts.",
     description: [
-      "Mountainpick Africa is developing an agricultural processing hub that will provide shared storage, grading and packing capacity for producers in the Southern Province.",
+      "Tensorafrica is developing an agricultural processing hub that will provide shared storage, grading and packing capacity for producers in the Southern Province.",
       "The facility is designed around the group's long-term view of ownership: infrastructure that multiple enterprises can rely on, operated with transparent standards and patient capital.",
       "Early works cover site preparation, utility connections and the first processing hall, with additional halls added as offtake agreements are confirmed.",
     ].join("\n\n"),
@@ -40,7 +40,7 @@ const projects = [
     description: [
       "This project brings together commercial and residential space in a single, well-located site, designed for long-term operation rather than quick disposal.",
       "Design and permitting are complete for the first phase; construction of the retail podium and upper floors is scheduled in stages as pre-lets are secured.",
-      "The development follows Mountainpick Africa's governance standards for reporting, contractor oversight and stakeholder communication.",
+      "The development follows Tensorafrica's governance standards for reporting, contractor oversight and stakeholder communication.",
     ].join("\n\n"),
     opportunities: "Retail tenants and office occupiers can register interest in phase-one spaces before they are released publicly.",
     featured: false,
@@ -57,7 +57,7 @@ const projects = [
     description: [
       "A complete specialty coffee operation is available for acquisition or investment: washing stations, drying beds, a quality lab, storage and an export desk with active buyer relationships.",
       "The business has a proven track record of consistent cup scores and reliable shipment schedules, with room to expand farmer outreach in neighbouring districts.",
-      "Mountainpick Africa is assisting the owners with a structured sale process and can share the full information memorandum under NDA.",
+      "Tensorafrica is assisting the owners with a structured sale process and can share the full information memorandum under NDA.",
     ].join("\n\n"),
     opportunities:
       "Open to acquisition, joint venture or growth investment. A full information memorandum, audited accounts and site visits are available to qualified parties.",
@@ -73,7 +73,7 @@ const projects = [
     summary:
       "A city-wide last-mile delivery operation sold to a regional logistics group seeking a foothold in Rwanda.",
     description: [
-      "Mountainpick Africa originated, structured and managed the sale of this last-mile delivery network, which connected e-commerce sellers with riders across Kigali.",
+      "Tensorafrica originated, structured and managed the sale of this last-mile delivery network, which connected e-commerce sellers with riders across Kigali.",
       "The transaction transferred the fleet, dispatch systems and rider relationships to a regional logistics group, with a transition period agreed for operational continuity.",
       "The sale is recorded here as part of the group's track record in preparing and completing business transfers.",
     ].join("\n\n"),
@@ -92,7 +92,7 @@ const projects = [
     description: [
       "This project delivered a solar mini-grid with battery storage, serving households, schools and small businesses in a community previously dependent on kerosene and diesel.",
       "Construction, metering and customer onboarding are complete, and the asset now operates under a long-term service agreement.",
-      "It stands as a reference for how Mountainpick Africa structures projects with clear milestones, local employment and accountable operations.",
+      "It stands as a reference for how Tensorafrica structures projects with clear milestones, local employment and accountable operations.",
     ].join("\n\n"),
     opportunities: "",
     featured: false,
@@ -107,7 +107,7 @@ const projects = [
     summary:
       "A feasibility study for a garment manufacturing facility targeting export markets under the AGOA and EAC frameworks.",
     description: [
-      "Mountainpick Africa is assessing the viability of a garment manufacturing facility in the Kigali Special Economic Zone, covering machinery, skills, raw material supply and offtake.",
+      "Tensorafrica is assessing the viability of a garment manufacturing facility in the Kigali Special Economic Zone, covering machinery, skills, raw material supply and offtake.",
       "The study includes supplier interviews, workforce planning and a phased capital plan. Findings will determine whether the project proceeds to implementation.",
       "This listing remains a draft until the study concludes and a decision is recorded.",
     ].join("\n\n"),
@@ -142,7 +142,7 @@ const listings = [
 
 /** Creates the admin staff account for Better Auth (Phase 3) if missing. Returns the user id or null. */
 async function ensureAdminUser(): Promise<string | null> {
-  const email = (process.env.ADMIN_EMAIL ?? "admin@mountainpick.space").toLowerCase();
+  const email = (process.env.ADMIN_EMAIL ?? "admin@tensorafrica.com").toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!password) {
     console.warn("seed: ADMIN_PASSWORD not set — skipping admin user.");
@@ -156,7 +156,7 @@ async function ensureAdminUser(): Promise<string | null> {
   const user = await db.user.create({
     data: {
       id: crypto.randomUUID(),
-      name: "Mountainpick Africa Admin",
+      name: "Tensorafrica Admin",
       email,
       emailVerified: true,
       role: "admin",
@@ -238,7 +238,7 @@ async function seedInquiries(adminId: string | null) {
         category: "Strategic partnership",
         subject: "Partnership on agri-logistics",
         message:
-          "We are exploring a joint distribution model for agricultural inputs in the Southern Province and would like to discuss a partnership with Mountainpick Africa.",
+          "We are exploring a joint distribution model for agricultural inputs in the Southern Province and would like to discuss a partnership with Tensorafrica.",
         read: true,
         status: "FOLLOW_UP",
         assignedToId: adminId,
@@ -346,7 +346,7 @@ async function seedPartners() {
       collaborationType: "Distribution",
       website: "https://example.com",
       description:
-        "A regional freight and warehousing operator running bonded corridors between Kigali, Kampala and the coast. Mountainpick works with them on distribution terms for produce and equipment moving through the corridor.",
+        "A regional freight and warehousing operator running bonded corridors between Kigali, Kampala and the coast. Tensorafrica works with them on distribution terms for produce and equipment moving through the corridor.",
       featured: true,
       published: true,
       sortOrder: 1,
@@ -362,7 +362,7 @@ async function seedPartners() {
       collaborationType: "Research",
       website: "https://example.org",
       description:
-        "An incubator and applied-research centre supporting early-stage ventures in Rwanda. We co-run feasibility studies and mentorship sessions for projects in the Mountainpick pipeline.",
+        "An incubator and applied-research centre supporting early-stage ventures in Rwanda. We co-run feasibility studies and mentorship sessions for projects in the Tensorafrica pipeline.",
       published: true,
       sortOrder: 2,
     },
@@ -375,7 +375,7 @@ async function seedPartners() {
       category: "Financial partner",
       collaborationType: "Co-investment",
       description:
-        "A regional debt and advisory firm evaluating co-investment opportunities alongside Mountainpick. Draft profile — not yet published.",
+        "A regional debt and advisory firm evaluating co-investment opportunities alongside Tensorafrica. Draft profile — not yet published.",
       published: false,
       sortOrder: 3,
     },

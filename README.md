@@ -1,4 +1,4 @@
-# Mountainpick Africa website
+# Tensorafrica website
 
     npm install
     npm run dev        # http://localhost:3000
@@ -142,3 +142,24 @@ featured-only, as a plain GET form.
 
 Validation lives in `lib/partner-validation.ts` (pure, unit-tested in `tests/partner-validation.test.ts`);
 queries in `lib/partners.ts`; admin actions in `app/admin/(panel)/partners/actions.ts`.
+
+## Homepage intro animation
+
+First visit per browser session (tab) plays a one-shot intro over the home page; afterwards the
+hero is static. Skipped entirely for `prefers-reduced-motion` and for repeat visits.
+
+- **Pre-paint gate** — an inline script in `app/page.tsx` sets `html[data-intro="play"]` before the
+  first frame only when the session flag (`ta-intro-v1` in `sessionStorage`) is absent and motion is
+  allowed; `<html>` carries `suppressHydrationWarning` for it. Without JS the overlay never shows.
+- **Timeline** (`components/intro/IntroOverlay.tsx` + keyframes in `styles/globals.css`): near-black
+  panel with a 000→100 counter (bottom left), brand label (bottom right) and a gold progress line;
+  `TENSORAFRICA` rises letter by letter from masks (40 ms stagger), holds ~1 s, slides out, then the
+  panel lifts (400 ms ease-in-out) — ~3.5 s total, anchored to page load so late hydration stays in
+  sync.
+- **Hero entrance** (`components/sections/Hero.tsx`): once the panel lifts, the full-width wordmark
+  raises letter by letter, then the headline, then the gold CTA, while the background photo sharpens
+  from `blur(24px)` over 1.5 s. Base state is fully visible, so no-JS / reduced-motion users never
+  see hidden content.
+- **Photo** — `public/images/hero-founder.jpg` (object-position `center 35%`); replace the file to
+  swap the hero image.
+- E2E: `node .qa-intro.smoke.mjs` (first visit, reload, reduced motion, mobile, client-side nav).

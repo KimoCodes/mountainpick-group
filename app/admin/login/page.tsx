@@ -17,7 +17,7 @@ export default function AdminLoginPage() {
     <section className="bg-ivory py-20 text-navy">
       <Container className="max-w-md">
         <Link href="/" className="text-sm font-medium text-forest">
-          ← Mountainpick Africa
+          ← Tensorafrica
         </Link>
         <h1 className="mt-6 text-3xl font-semibold">Admin sign in</h1>
         <p className="mt-2 text-navy/70">Restricted area. Authorised staff only.</p>

@@ -6,7 +6,7 @@ import { interests, interestsDisclaimer } from "@/lib/content";
 
 export const metadata = pageMetadata({
   title: "Business Interests",
-  description: "The four strategic areas of interest Mountainpick Africa intends to explore.",
+  description: "The four strategic areas of interest Tensorafrica intends to explore.",
   path: "/business-interests",
 });
 
@@ -15,7 +15,7 @@ export default function BusinessInterestsPage() {
     <>
       <PageHeader
         title="Business Interests"
-        lead="Four areas where Mountainpick Africa sees long-term opportunity to establish and develop enterprises."
+        lead="Four areas where Tensorafrica sees long-term opportunity to establish and develop enterprises."
       />
       <Section>
         <p className="max-w-2xl border-l-2 border-gold pl-5 leading-relaxed text-navy/80">{interestsDisclaimer}</p>

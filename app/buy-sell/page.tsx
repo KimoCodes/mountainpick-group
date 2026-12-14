@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Buy & Sell",
   description:
-    "Explore businesses, projects, software and programs available for sale through Mountainpick Africa.",
+    "Explore businesses, projects, software and programs available for sale through Tensorafrica.",
   path: "/buy-sell",
 });
 

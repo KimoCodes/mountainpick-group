@@ -8,7 +8,7 @@ import { TrackInquiryForm } from "@/components/forms/TrackInquiryForm";
 export const metadata: Metadata = pageMetadata({
   title: "Track your inquiry",
   description:
-    "Look up the status of an inquiry you sent to Mountainpick Africa using the tracking code from your confirmation email.",
+    "Look up the status of an inquiry you sent to Tensorafrica using the tracking code from your confirmation email.",
   path: "/track",
 });
 

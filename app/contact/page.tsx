@@ -9,7 +9,7 @@ import { slugify } from "@/lib/project-validation";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description: "Contact Mountainpick Africa about partnerships, proposals, projects and institutional or media enquiries.",
+  description: "Contact Tensorafrica about partnerships, proposals, projects and institutional or media enquiries.",
   path: "/contact",
 });
 
@@ -26,7 +26,7 @@ export default async function ContactPage({
   return (
     <>
       <PageHeader
-        title="Contact Mountainpick Africa"
+        title="Contact Tensorafrica"
         lead="For partnership, proposal, project, institutional and media enquiries. Please tell us who you are and what you have in mind."
       />
       <Section>
@@ -45,7 +45,7 @@ export default async function ContactPage({
             </ul>
             <h2 className="mt-10 text-xl font-semibold">Contact details</h2>
             <p className="mt-4 leading-relaxed text-navy/80">
-              Mountainpick Africa does not currently publish a physical address or telephone number. Direct contact
+              Tensorafrica does not currently publish a physical address or telephone number. Direct contact
               details will be added once they are confirmed.
             </p>
           </aside>

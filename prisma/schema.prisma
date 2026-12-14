@@ -1,4 +1,4 @@
-// Prisma 7 schema — Mountainpick Group platform.
+// Prisma 7 schema — Tensorafrica platform.
 // Phase 1: project portfolio. Phase 2: buy & sell listings with inquiries.
 // Phase 3: Better Auth. Inquiry workflow: status tracking, assignment, follow-ups, notes.
 // Partners: public showcase with admin-managed profiles and joint projects.
@@ -74,7 +74,7 @@ model ProjectDocument {
   @@index([projectId])
 }
 
-/// A company, organisation or institution partnering or collaborating with Mountainpick.
+/// A company, organisation or institution partnering or collaborating with Tensorafrica.
 
 model Partner {
   id                String   @id @default(cuid())
@@ -237,7 +237,7 @@ model InquiryNote {
   @@index([inquiryType, inquiryId])
 }
 
-/// A project submitted by a seller through /sell for Mountainpick to market.
+/// A project submitted by a seller through /sell for Tensorafrica to market.
 /// `reference` (MP-XXXXXXXX) is the submitter's tracking code; the email acts as the lookup secret.
 
 model SellerSubmission {

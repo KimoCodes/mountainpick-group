@@ -12,7 +12,7 @@ umask 077
 mkdir -p "$BACKUP_DIR"
 
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-FILE="$BACKUP_DIR/mountainpick-${TIMESTAMP}.dump"
+FILE="$BACKUP_DIR/tensorafrica-${TIMESTAMP}.dump"
 TEMP_FILE="${FILE}.tmp"
 
 cleanup() {
@@ -26,7 +26,7 @@ if [[ -e "$FILE" || -e "$TEMP_FILE" ]]; then
     exit 1
 fi
 
-echo "Starting MountainPick database backup..."
+echo "Starting Tensorafrica database backup..."
 
 pg_dump \
     --format=custom \
@@ -46,7 +46,7 @@ mv "$TEMP_FILE" "$FILE"
 
 find "$BACKUP_DIR" \
     -type f \
-    -name 'mountainpick-*.dump' \
+    \( -name 'tensorafrica-*.dump' -o -name 'mountainpick-*.dump' \) \
     -mtime +"$RETENTION_DAYS" \
     -delete
 

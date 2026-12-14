@@ -26,8 +26,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#152D3C" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // suppressHydrationWarning: the home intro's pre-paint script sets data-intro before React hydrates.
   return (
-    <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`}>
+    <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
       <body>
         <a
           href="#main"

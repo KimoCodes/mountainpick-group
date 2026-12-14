@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site-config";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteConfig.name,
-    short_name: "Mountainpick Africa",
+    short_name: "Tensorafrica",
     description: siteConfig.description,
     start_url: "/",
     display: "browser",

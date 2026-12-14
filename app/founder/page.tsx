@@ -8,7 +8,7 @@ import { siteConfig } from "@/lib/site-config";
 export const metadata = pageMetadata({
   title: "Founder Profile",
   description:
-    "Meet Batsinda Keynes Benoit, founder and owner of Mountainpick Africa, and explore his work, skills, and accomplishments.",
+    "Meet Batsinda Keynes Benoit, founder and owner of Tensorafrica, and explore his work, skills, and accomplishments.",
   path: "/founder",
 });
 

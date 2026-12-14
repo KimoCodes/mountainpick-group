@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Container className="flex h-14 flex-wrap items-center justify-between gap-2 py-2">
           <div className="flex items-center gap-6">
             <Link href="/admin" className="text-sm font-semibold uppercase tracking-wide">
-              Mountainpick Africa Admin
+              Tensorafrica Admin
             </Link>
             <nav aria-label="Admin" className="flex items-center gap-4">
               {nav.map((item) => (

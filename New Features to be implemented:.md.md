@@ -6,7 +6,7 @@ Extend the existing platform to support a comprehensive project portfolio.
 
 Introduce project categories and statuses that allow us to showcase:
 
-Ongoing Projects: Projects currently being executed or managed by Mountainpick.
+Ongoing Projects: Projects currently being executed or managed by Tensorafrica.
 Projects in Progress: Projects undergoing development, implementation, or other stages of execution.
 Available Projects: Projects currently available for purchase, investment, or acquisition.
 Sold Projects: Projects that have successfully been sold or transferred.
@@ -20,7 +20,7 @@ Ensure administrators can easily create, edit, publish, archive, and manage proj
 
 2. Buy & Sell Projects Functionality
 
-Introduce dedicated functionality that allows users to engage with Mountainpick in buying and selling projects.
+Introduce dedicated functionality that allows users to engage with Tensorafrica in buying and selling projects.
 
 For buyers and investors:
 
@@ -32,11 +32,11 @@ Track the status of their inquiries.
 
 For project owners and sellers:
 
-Submit projects they want Mountainpick to help market or sell.
+Submit projects they want Tensorafrica to help market or sell.
 Provide project descriptions and supporting documents.
 Track submitted projects and their review status.
 Monitor buyer inquiries and selling progress.
-Communicate with the Mountainpick team.
+Communicate with the Tensorafrica team.
 
 All submissions should be connected to an administrative management system.
 
@@ -58,7 +58,7 @@ Where possible, extend the existing authentication and authorization system rath
 
 4. Strategic Partnerships & Collaborations
 
-Introduce a dedicated section to showcase companies, organizations, institutions, and businesses that have partnerships or collaborations with Mountainpick.
+Introduce a dedicated section to showcase companies, organizations, institutions, and businesses that have partnerships or collaborations with Tensorafrica.
 
 Features should include:
 

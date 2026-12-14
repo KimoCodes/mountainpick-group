@@ -8,7 +8,7 @@ import { SellerSubmissionForm } from "@/components/forms/SellerSubmissionForm";
 export const metadata: Metadata = pageMetadata({
   title: "Submit for sale",
   description:
-    "Submit a business, project, software or program for review by Mountainpick Africa, with supporting documents and a tracking code.",
+    "Submit a business, project, software or program for review by Tensorafrica, with supporting documents and a tracking code.",
   path: "/sell",
 });
 
@@ -31,7 +31,7 @@ export default function SellPage() {
   return (
     <>
       <PageHeader
-        title="Sell through Mountainpick Africa"
+        title="Sell through Tensorafrica"
         lead="Submit a business, project, software or program for review. Our team takes approved submissions to our network of buyers and investors."
       />
       <Section>

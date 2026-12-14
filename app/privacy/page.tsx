@@ -6,7 +6,7 @@ import { Prose, ProseBlock } from "@/components/ui/Prose";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "How Mountainpick Africa handles personal information submitted through this website.",
+  description: "How Tensorafrica handles personal information submitted through this website.",
   path: "/privacy",
 });
 
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           </p>
           <ProseBlock title="Who we are">
             <p>
-              This website is operated by Mountainpick Africa, a holding group that is being established in Rwanda
+              This website is operated by Tensorafrica, a holding group that is being established in Rwanda
               (registration in progress). Legal entity details will be added once registration is complete.
             </p>
           </ProseBlock>

@@ -12,7 +12,7 @@ export function Header() {
   return (
     <header className="on-light sticky top-0 z-40 border-b border-navy/10 bg-ivory/95 backdrop-blur">
       <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3 lg:min-h-20 lg:flex-nowrap lg:py-0">
-        <Link href="/" aria-label="Mountainpick Africa home" className="shrink-0 text-navy">
+        <Link href="/" aria-label="Tensorafrica home" className="shrink-0 text-navy">
           <Logo />
         </Link>
 

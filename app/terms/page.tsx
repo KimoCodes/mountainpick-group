@@ -5,14 +5,14 @@ import { Prose, ProseBlock } from "@/components/ui/Prose";
 
 export const metadata = pageMetadata({
   title: "Terms and Conditions",
-  description: "Website terms and marketplace rules for selling businesses, projects, software and programs through Mountainpick Africa.",
+  description: "Website terms and marketplace rules for selling businesses, projects, software and programs through Tensorafrica.",
   path: "/terms",
 });
 
 export default function TermsPage() {
   return (
     <>
-      <PageHeader title="Terms and Conditions" lead="Terms for using the Mountainpick Africa website." />
+      <PageHeader title="Terms and Conditions" lead="Terms for using the Tensorafrica website." />
       <Section>
         <Prose>
           <p role="note" className="border-l-2 border-gold bg-ivory-200 px-5 py-4 text-sm leading-relaxed">
@@ -21,19 +21,19 @@ export default function TermsPage() {
           <ProseBlock title="Use of this website">
             <p>
               By using this website you agree to these terms. If you do not agree, please do not use the website.
-              The website is provided for general information about Mountainpick Africa.
+              The website is provided for general information about Tensorafrica.
             </p>
           </ProseBlock>
           <ProseBlock title="Information on this website">
             <p>
-              Mountainpick Africa is being established. Statements about its plans, ambitions and areas of interest
+              Tensorafrica is being established. Statements about its plans, ambitions and areas of interest
               describe intentions and are not commitments, forecasts or offers. Nothing here is an offer to sell or a
               solicitation to buy any security or investment, or financial, legal or professional advice.
             </p>
           </ProseBlock>
           <ProseBlock title="Intellectual property">
             <p>
-              The content, name, logo and design of this website belong to Mountainpick Africa or its licensors. You
+              The content, name, logo and design of this website belong to Tensorafrica or its licensors. You
               may view the site for personal or internal business purposes, but may not copy or reuse its content or
               branding without written permission.
             </p>
@@ -48,7 +48,7 @@ export default function TermsPage() {
             <p>
               Only businesses, projects, software and programs may be sold on this platform. All other listings will
               be removed. By submitting a listing, you confirm that you own what is being offered or have authority
-              to sell it. Mountainpick Africa may review, reject, hide or remove listings that do not meet these
+              to sell it. Tensorafrica may review, reject, hide or remove listings that do not meet these
               requirements.
             </p>
           </ProseBlock>

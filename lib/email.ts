@@ -97,7 +97,7 @@ export async function sendEnquiryEmail(e: CleanEnquiry): Promise<SendResult> {
 
   return deliver({
     to: process.env.CONTACT_TO_EMAIL || "",
-    subject: `[Mountainpick Africa enquiry] ${e.category}: ${e.subject}`.slice(0, 200),
+    subject: `[Tensorafrica enquiry] ${e.category}: ${e.subject}`.slice(0, 200),
     text,
     replyTo: e.email,
   });
@@ -121,7 +121,7 @@ export async function sendListingInquiryEmail(
 
   return deliver({
     to: process.env.CONTACT_TO_EMAIL || "",
-    subject: `[Mountainpick Africa listing inquiry] ${listing.title}`.slice(0, 200),
+    subject: `[Tensorafrica listing inquiry] ${listing.title}`.slice(0, 200),
     text,
     replyTo: inquiry.email,
   });
@@ -155,12 +155,12 @@ export async function sendTrackingConfirmationEmail(opts: {
     "Enter the tracking code together with this email address. We will reply to this",
     "address when there is an update.",
     "",
-    "— Mountainpick Africa",
+    "— Tensorafrica",
   ].join("\n");
 
   return deliver({
     to: opts.to,
-    subject: `[Mountainpick Africa] Received — tracking code ${opts.reference}`.slice(0, 200),
+    subject: `[Tensorafrica] Received — tracking code ${opts.reference}`.slice(0, 200),
     text,
     replyTo: process.env.CONTACT_TO_EMAIL || undefined,
   });

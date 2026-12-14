@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const partner = await getPublishedPartner(slug);
   if (!partner) {
-    return pageMetadata({ title: "Partners", description: "Partners of Mountainpick Group.", path: "/partners" });
+    return pageMetadata({ title: "Partners", description: "Partners of Tensorafrica.", path: "/partners" });
   }
   return pageMetadata({
     title: partner.name,

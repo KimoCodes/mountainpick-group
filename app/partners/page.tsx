@@ -11,7 +11,7 @@ import { hasActivePartnerFilters, parsePartnerFilters } from "@/lib/partner-vali
 export const metadata: Metadata = pageMetadata({
   title: "Partners",
   description:
-    "Companies, organisations and institutions partnering and collaborating with Mountainpick Group — profiles, partnership categories and joint projects.",
+    "Companies, organisations and institutions partnering and collaborating with Tensorafrica — profiles, partnership categories and joint projects.",
   path: "/partners",
 });
 

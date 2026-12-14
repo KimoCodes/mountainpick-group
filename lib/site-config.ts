@@ -3,18 +3,18 @@
  * Anything set to null is unconfirmed and renders as a clearly labelled placeholder.
  */
 export const siteConfig = {
-  name: "Mountainpick Africa",
+  name: "Tensorafrica",
   tagline: "Building Beyond Boundaries.",
-  url: "https://mountainpick.space",
+  url: "https://tensorafrica.com",
   description:
-    "Mountainpick Africa is an independent holding company being established with a long-term vision of creating, owning and developing businesses across promising industries.",
+    "Tensorafrica is an independent holding company being established with a long-term vision of creating, owning and developing businesses across promising industries.",
   status: "Company registration in progress.",
 
   founder: {
     name: "Batsinda Keynes Benoit" as string | null,
     title: "Founder & Owner" as string | null,
     photo: "/images/founder.jpg" as string | null, // 4:5 portrait, 720x900
-    photoAlt: "Portrait of Batsinda Keynes Benoit, founder of Mountainpick Africa",
+    photoAlt: "Portrait of Batsinda Keynes Benoit, founder of Tensorafrica",
     profile: {
       intro:
         "I am a Software Engineering student at African Leadership University, an aspiring founder, and a technology enthusiast passionate about building solutions that address real-world challenges.",
@@ -111,7 +111,7 @@ export const siteConfig = {
         "Developed and deployed NOMICA, a fitness platform currently serving real clients.",
         "Built BakeItMyWay, a food-service marketplace with customer requests, quotations, payments, and fulfilment functionality.",
         "Developed the Bingoo Cabs transportation business concept.",
-        "Established Mountainpick Africa as a proposed holding company.",
+        "Established Tensorafrica as a proposed holding company.",
         "Built practical experience in business management, financial responsibilities, and hospitality.",
       ],
       links: [
@@ -126,8 +126,8 @@ export const siteConfig = {
           description: "Deployed fitness platform",
         },
         {
-          label: "Mountainpick Africa",
-          href: "https://mountainpick.space",
+          label: "Tensorafrica",
+          href: "https://tensorafrica.com",
           description: "Proposed holding company website",
         },
       ],

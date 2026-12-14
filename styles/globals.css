@@ -15,8 +15,37 @@
 .hero-in { animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .hero-in-delay { animation-delay: 140ms; }
 
+/* ── Intro overlay (home, once per visit) ──────────────────────────────────
+   Visible only when the pre-paint script set html[data-intro="play"].
+   Letters rise from masks (CSS, starts at load), then JS-driven stage classes
+   slide them out and lift the panel. */
+.intro { display: none; }
+html[data-intro="play"] .intro { display: flex; }
+
+.intro-letter { display: block; transform: translateY(115%); }
+html[data-intro="play"] .intro-letter {
+  animation: mask-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 300ms) both;
+}
+.intro.stage-exit .intro-word { animation: mask-out 450ms cubic-bezier(0.6, 0, 0.9, 0.2) forwards; }
+.intro.stage-lift { animation: panel-lift 400ms ease-in-out forwards; }
+
+/* ── Hero entrance — only after the panel lifts (`.reveal` added by JS).
+   Base state is fully visible, so no-JS and reduced-motion users see it at once. */
+.hero-letter { display: block; }
+.reveal .hero-letter { animation: mask-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
+.reveal .hero-rise { animation: content-rise 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
+.reveal .hero-photo { animation: photo-sharpen 1500ms ease-out both; }
+
+@keyframes mask-rise { from { transform: translateY(115%); } to { transform: translateY(0); } }
+@keyframes mask-out { from { transform: translateY(0); } to { transform: translateY(-130%); } }
+@keyframes panel-lift { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@keyframes content-rise { from { transform: translateY(44px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes photo-sharpen { from { filter: blur(24px); transform: scale(1.06); } to { filter: blur(0); transform: scale(1); } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-in { animation: none; }
+  .intro { display: none !important; }
+  .reveal .hero-letter, .reveal .hero-rise, .reveal .hero-photo { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }

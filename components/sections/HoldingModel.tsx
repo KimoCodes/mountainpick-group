@@ -12,7 +12,7 @@ export function HoldingModel() {
     <Section tone="sand" labelledBy="model-heading">
       <SectionHeading
         id="model-heading"
-        lead="Mountainpick Africa intends to operate as a parent organisation: setting direction and standards, while each future business runs with its own management and operational independence."
+        lead="Tensorafrica intends to operate as a parent organisation: setting direction and standards, while each future business runs with its own management and operational independence."
       >
         The Holding Company Model
       </SectionHeading>
@@ -29,7 +29,7 @@ export function HoldingModel() {
 
         <figure aria-label="Diagram of the intended holding company structure">
           <div className="bg-navy p-6 text-center text-ivory sm:p-8">
-            <p className="font-heading text-xl font-semibold">Mountainpick Africa</p>
+            <p className="font-heading text-xl font-semibold">Tensorafrica</p>
             <p className="mt-1 text-sm text-ivory/70">Strategic direction, ownership oversight and governance</p>
           </div>
           <div aria-hidden="true" className="mx-auto h-8 w-px bg-navy/40" />
@@ -42,7 +42,7 @@ export function HoldingModel() {
             ))}
           </div>
           <figcaption className="mt-4 text-sm leading-relaxed text-navy/80">
-            Illustrative only. Mountainpick Africa has not yet established any subsidiaries or operating companies.
+            Illustrative only. Tensorafrica has not yet established any subsidiaries or operating companies.
           </figcaption>
         </figure>
       </div>

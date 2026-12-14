@@ -6,7 +6,7 @@ import { governancePrinciples } from "@/lib/content";
 
 export const metadata = pageMetadata({
   title: "Governance",
-  description: "The governance philosophy Mountainpick Africa intends to apply to the group and its future enterprises.",
+  description: "The governance philosophy Tensorafrica intends to apply to the group and its future enterprises.",
   path: "/governance",
 });
 
@@ -19,7 +19,7 @@ export default function GovernancePage() {
       />
       <Section>
         <p className="mb-12 max-w-2xl leading-relaxed text-navy/75">
-          The principles below describe the governance philosophy Mountainpick Africa intends to apply. Specific
+          The principles below describe the governance philosophy Tensorafrica intends to apply. Specific
           structures, including any board or committees, will be published once they are formally established and
           confirmed.
         </p>

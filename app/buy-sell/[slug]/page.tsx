@@ -23,7 +23,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const listing = await getPublishedListing(slug);
   if (!listing) {
-    return pageMetadata({ title: "Buy & Sell", description: "Listings from Mountainpick Africa.", path: "/buy-sell" });
+    return pageMetadata({ title: "Buy & Sell", description: "Listings from Tensorafrica.", path: "/buy-sell" });
   }
   return pageMetadata({ title: listing.title, description: listing.summary, path: `/buy-sell/${listing.slug}` });
 }
