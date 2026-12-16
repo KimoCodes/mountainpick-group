@@ -9,6 +9,7 @@ import { ListingCard } from "@/components/listings/ListingCard";
 import { listPublishedListings } from "@/lib/listings";
 import {
   LISTING_CATEGORIES,
+  LISTING_KINDS,
   LISTING_POLICY_NOTICE,
   parseListingFilters,
   hasActiveFilters,
@@ -58,7 +59,7 @@ export default async function BuySellPage({
           className="mb-10 border border-navy/10 bg-white p-5 sm:p-6"
           aria-label="Filter listings"
         >
-          <div className="grid gap-4 md:grid-cols-[2fr_1fr_auto] md:items-end">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
             <div>
               <label htmlFor="q" className="text-sm font-medium text-navy">
                 Search
@@ -78,6 +79,19 @@ export default async function BuySellPage({
                   className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/70"
                 />
               </div>
+            </div>
+            <div>
+              <label htmlFor="kind" className="text-sm font-medium text-navy">
+                Type
+              </label>
+              <select id="kind" name="kind" defaultValue={filters.kind ?? ""} className={inputBase}>
+                <option value="">Everything</option>
+                {LISTING_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {k === "PRODUCT" ? "Products" : "Classifieds"}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="category" className="text-sm font-medium text-navy">
@@ -122,7 +136,7 @@ export default async function BuySellPage({
             </Link>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}

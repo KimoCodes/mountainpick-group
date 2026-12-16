@@ -15,6 +15,48 @@
 .hero-in { animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .hero-in-delay { animation-delay: 140ms; }
 
+/* Homepage cards lift gently on interaction, echoing the reference site's soft cards. */
+.home-card {
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+.home-card:hover {
+  transform: translateY(-4px);
+  border-color: rgb(49 91 73 / 28%);
+  box-shadow: 0 16px 36px rgb(21 45 60 / 8%);
+}
+.home-card:focus-within {
+  border-color: #315B49;
+  box-shadow: 0 0 0 3px rgb(49 91 73 / 12%);
+}
+
+/* ── Scroll reveals (welcome page) ─────────────────────────────────────────
+   Hidden only when the pre-paint script confirmed JS (`html.ta-js`), so
+   no-JS visitors always see the content. */
+.ta-js .reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ta-js .reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Hero parallax (only where scroll-driven animations are supported) ──── */
+@supports (animation-timeline: view()) {
+  .hero-parallax {
+    animation: hero-parallax linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+@keyframes hero-parallax {
+  from { transform: scale(1.1) translateY(-3%); }
+  to { transform: scale(1.1) translateY(3%); }
+}
+
 /* ── Intro overlay (home, once per visit) ──────────────────────────────────
    Visible only when the pre-paint script set html[data-intro="play"].
    Letters rise from masks (CSS, starts at load), then JS-driven stage classes
@@ -45,7 +87,11 @@ html[data-intro="play"] .intro-letter {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-in { animation: none; }
+  .home-card { transition: none; }
+  .home-card:hover { transform: none; }
   .intro { display: none !important; }
   .reveal .hero-letter, .reveal .hero-rise, .reveal .hero-photo { animation: none !important; }
+  .ta-js .reveal-on-scroll { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .hero-parallax { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }

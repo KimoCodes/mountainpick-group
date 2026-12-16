@@ -5,9 +5,14 @@ import {
   parseListingFilters,
   LISTING_CONDITIONS,
   LISTING_STATUSES,
+  LISTING_KINDS,
+  LISTING_KIND_LABELS,
+  isListingKind,
   slugify,
   validateListingForm,
   validateListingInquiry,
+  validateProductTiersJson,
+  validateProductUpdateForm,
 } from "@/lib/listing-validation";
 
 function form(entries: Record<string, string | string[]>): FormData {
@@ -26,6 +31,7 @@ const validForm = () =>
     category: "Businesses and projects",
     status: "ACTIVE",
     condition: "NEW",
+    kind: "CLASSIFIED",
     price: "4200.50",
     currency: "USD",
     quantity: "20 MT",
@@ -153,7 +159,7 @@ describe("validateListingInquiry", () => {
 
 describe("parseListingFilters", () => {
   it("returns empty filters for missing params", () => {
-    expect(parseListingFilters(undefined)).toEqual({ q: "", category: null });
+    expect(parseListingFilters(undefined)).toEqual({ q: "", category: null, kind: null });
   });
 
   it("keeps only valid categories", () => {
@@ -161,10 +167,16 @@ describe("parseListingFilters", () => {
     expect(parseListingFilters({ category: "Agriculture" }).category).toBeNull();
   });
 
+  it("keeps only valid kinds", () => {
+    expect(parseListingFilters({ kind: "PRODUCT" }).kind).toBe("PRODUCT");
+    expect(parseListingFilters({ kind: "SERVICE" }).kind).toBeNull();
+  });
+
   it("detects active filters", () => {
     expect(hasActiveFilters(parseListingFilters(undefined))).toBe(false);
     expect(hasActiveFilters(parseListingFilters({ category: "Software and programs" }))).toBe(true);
     expect(hasActiveFilters(parseListingFilters({ q: "coffee" }))).toBe(true);
+    expect(hasActiveFilters(parseListingFilters({ kind: "PRODUCT" }))).toBe(true);
   });
 });
 
@@ -185,5 +197,126 @@ describe("listing constants", () => {
   it("covers four conditions and two statuses", () => {
     expect([...LISTING_CONDITIONS]).toEqual(["NEW", "LIKE_NEW", "USED", "REFURBISHED"]);
     expect([...LISTING_STATUSES]).toEqual(["ACTIVE", "SOLD"]);
+  });
+
+  it("covers both listing kinds with labels", () => {
+    expect([...LISTING_KINDS]).toEqual(["CLASSIFIED", "PRODUCT"]);
+    expect(LISTING_KIND_LABELS.CLASSIFIED).toBeTruthy();
+    expect(LISTING_KIND_LABELS.PRODUCT).toBeTruthy();
+    expect(isListingKind("PRODUCT")).toBe(true);
+    expect(isListingKind("SERVICE")).toBe(false);
+  });
+});
+
+describe("product listing fields", () => {
+  it("defaults kind to CLASSIFIED when the field is missing or unknown", () => {
+    for (const kind of ["", "NOPE"]) {
+      const r = validateListingForm(form({ ...Object.fromEntries(validForm()), kind }));
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.data.kind).toBe("CLASSIFIED");
+    }
+  });
+
+  it("accepts valid product fields", () => {
+    const r = validateListingForm(
+      form({
+        ...Object.fromEntries(validForm()),
+        kind: "PRODUCT",
+        demoUrl: "https://demo.example.com/app",
+        licenseTerms: "Single seat, perpetual use.",
+        version: "1.4.2",
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.kind).toBe("PRODUCT");
+      expect(r.data.demoUrl).toBe("https://demo.example.com/app");
+      expect(r.data.version).toBe("1.4.2");
+    }
+  });
+
+  it("rejects a malformed demo URL", () => {
+    for (const bad of ["demo.example.com", "ftp://x.example", "javascript:alert(1)"]) {
+      const r = validateListingForm(form({ ...Object.fromEntries(validForm()), kind: "PRODUCT", demoUrl: bad }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.demoUrl).toBeTruthy();
+    }
+  });
+
+  it("uses the provided default condition when the field is absent", () => {
+    const r = validateListingForm(form({ ...Object.fromEntries(validForm()), condition: "" }), {
+      defaultCondition: "LIKE_NEW",
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.condition).toBe("LIKE_NEW");
+  });
+});
+
+describe("validateProductTiersJson", () => {
+  const row = (over: Record<string, string> = {}) => ({
+    id: "",
+    name: "Pro",
+    price: "49.99",
+    currency: "USD",
+    description: "",
+    ...over,
+  });
+
+  it("returns no rows for an empty payload", () => {
+    expect(validateProductTiersJson(null)).toEqual({ ok: true, rows: [] });
+    expect(validateProductTiersJson("")).toEqual({ ok: true, rows: [] });
+  });
+
+  it("parses valid rows and drops empty slots", () => {
+    const payload = JSON.stringify([row(), row({ id: "", name: "", price: "" })]);
+    const r = validateProductTiersJson(payload);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.rows).toHaveLength(1);
+  });
+
+  it("rejects malformed JSON and non-arrays", () => {
+    expect(validateProductTiersJson("{not json").ok).toBe(false);
+    expect(validateProductTiersJson('"nope"').ok).toBe(false);
+  });
+
+  it("rejects a short name or bad price with row errors", () => {
+    const payload = JSON.stringify([row({ name: "x" }), row({ price: "abc" })]);
+    const r = validateProductTiersJson(payload);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain("correct");
+      expect(r.rowErrors?.[0]?.name).toBeTruthy();
+      expect(r.rowErrors?.[1]?.price).toBeTruthy();
+    }
+  });
+
+  it("rejects too many tiers", () => {
+    const payload = JSON.stringify(Array.from({ length: 7 }, (_, i) => row({ name: `Tier ${i}` })));
+    const r = validateProductTiersJson(payload);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("at most 6");
+  });
+
+  it("rejects an unknown currency", () => {
+    const r = validateProductTiersJson(JSON.stringify([row({ currency: "GBP" })]));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.rowErrors?.[0]?.currency).toBeTruthy();
+  });
+});
+
+describe("validateProductUpdateForm", () => {
+  it("accepts a valid changelog entry", () => {
+    const r = validateProductUpdateForm(form({ version: "1.1.0", notes: "Fixed export bug and improved search." }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.version).toBe("1.1.0");
+  });
+
+  it("rejects a missing version and short notes", () => {
+    const r = validateProductUpdateForm(form({ version: "", notes: "too short" }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.version).toBeTruthy();
+      expect(r.errors.notes).toBeTruthy();
+    }
   });
 });

@@ -114,7 +114,7 @@ export default async function InquiryDetailPage({
 
       <section className="mt-6 border border-navy/10 bg-white p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Workflow</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <form action={setInquiryStatus}>
             <input type="hidden" name="id" value={inquiry.id} />
             <input type="hidden" name="type" value={inquiry.type} />

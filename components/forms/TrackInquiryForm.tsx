@@ -4,14 +4,20 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { trackInquiry, type TrackInquiryState } from "@/app/track/actions";
 import { INQUIRY_STATUS_LABELS, type InquiryStatus } from "@/lib/inquiry-workflow";
+import { SERVICE_REQUEST_STATUS_LABELS, type ServiceRequestStatus } from "@/lib/service-request-validation";
 
 const initial: TrackInquiryState = { status: "idle" };
 
-const STATUS_EXPLANATION: Record<InquiryStatus, string> = {
+const STATUS_EXPLANATION: Record<string, string> = {
   NEW: "We have received your inquiry and it is waiting for our team to pick it up.",
   OPEN: "Our team is working on your inquiry and will reply by email.",
   FOLLOW_UP: "We are following up on your inquiry and may contact you at the email address you provided.",
   CLOSED: "This inquiry has been closed. Reply to our email or send a new inquiry if you still need help.",
+  SUBMITTED: "We have received your project request and it is waiting for our team to review it.",
+  IN_REVIEW: "Our team is reviewing your project request and will respond with a proposal.",
+  PROPOSED: "A proposal for your request is waiting for your response. Sign in to your dashboard to accept or decline it.",
+  ACCEPTED: "Your request was accepted — the engagement is active and the work is underway.",
+  DECLINED: "The proposal for this request was declined. We may follow up with a revised one.",
 };
 
 function StatusChip({ status }: { status: string }) {
@@ -22,10 +28,16 @@ function StatusChip({ status }: { status: string }) {
         ? "border-gold bg-gold/25 text-gold-600"
         : status === "CLOSED"
           ? "border-navy/20 bg-ivory-200 text-navy/60"
-          : "border-navy/30 bg-navy/10 text-navy";
+          : status === "PROPOSED" || status === "ACCEPTED"
+            ? "border-forest/40 bg-forest/10 text-forest"
+            : "border-navy/30 bg-navy/10 text-navy";
+  const label =
+    INQUIRY_STATUS_LABELS[status as InquiryStatus] ??
+    SERVICE_REQUEST_STATUS_LABELS[status as ServiceRequestStatus] ??
+    status;
   return (
     <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${chip}`}>
-      {INQUIRY_STATUS_LABELS[status as InquiryStatus] ?? status}
+      {label}
     </span>
   );
 }
@@ -45,13 +57,15 @@ export function TrackInquiryForm() {
         <div className="flex flex-wrap items-center gap-3">
           <StatusChip status={q.status} />
           <span className="font-mono text-sm font-semibold tracking-widest text-navy/70">{q.reference}</span>
-          <span className="text-sm text-navy/60">{q.kind === "listing" ? "Listing inquiry" : "General enquiry"}</span>
+          <span className="text-sm text-navy/60">
+            {q.kind === "listing" ? "Listing inquiry" : q.kind === "request" ? "Project request" : "General enquiry"}
+          </span>
         </div>
         <h2 className="mt-4 text-xl font-semibold text-navy">{q.title}</h2>
         <p className="mt-3 leading-relaxed text-navy/80">
           {STATUS_EXPLANATION[q.status as InquiryStatus] ?? ""}
         </p>
-        <dl className="mt-5 grid gap-x-8 gap-y-2 text-sm text-navy/70 sm:grid-cols-2">
+        <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-2 text-sm text-navy/70 sm:grid-cols-2">
           <div>
             <dt className="font-medium text-navy">Submitted</dt>
             <dd>{q.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd>

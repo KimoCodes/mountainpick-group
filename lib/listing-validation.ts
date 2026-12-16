@@ -39,6 +39,14 @@ export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   SOLD: "Sold",
 };
 
+export const LISTING_KINDS = ["CLASSIFIED", "PRODUCT"] as const;
+export type ListingKind = (typeof LISTING_KINDS)[number];
+
+export const LISTING_KIND_LABELS: Record<ListingKind, string> = {
+  CLASSIFIED: "Classified",
+  PRODUCT: "Product",
+};
+
 export const CURRENCIES = ["USD", "EUR", "RWF"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
@@ -48,6 +56,10 @@ export function isListingCondition(value: string): value is ListingCondition {
 
 export function isListingStatus(value: string): value is ListingStatus {
   return (LISTING_STATUSES as readonly string[]).includes(value);
+}
+
+export function isListingKind(value: string): value is ListingKind {
+  return (LISTING_KINDS as readonly string[]).includes(value);
 }
 
 export function isCurrency(value: string): value is Currency {
@@ -60,6 +72,11 @@ export type ListingFormValues = {
   category: string;
   status: ListingStatus;
   condition: ListingCondition;
+  kind: ListingKind;
+  /** Product demo link — must be a full http(s) URL when set. */
+  demoUrl: string;
+  licenseTerms: string;
+  version: string;
   /** Raw amount as typed, e.g. "1500.50". Empty string = no price (on request). */
   price: string;
   currency: Currency;
@@ -79,10 +96,23 @@ export type ListingFormResult =
   | { ok: true; data: ListingFormValues }
   | { ok: false; errors: ListingFormErrors; values: ListingFormValues };
 
-const LIMITS = { title: 120, slug: 80, category: 60, quantity: 80, location: 120, summary: 300, description: 20_000, price: 18 } as const;
+const LIMITS = {
+  title: 120,
+  slug: 80,
+  category: 60,
+  quantity: 80,
+  location: 120,
+  summary: 300,
+  description: 20_000,
+  price: 18,
+  demoUrl: 300,
+  licenseTerms: 10_000,
+  version: 40,
+} as const;
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PRICE_RE = /^\d{1,9}(\.\d{1,2})?$/;
+const DEMO_URL_RE = /^https?:\/\/[^\s<>"']+$/i;
 
 /** URL-safe slug: accents stripped, punctuation collapsed, capped length. */
 export function slugify(input: string): string {
@@ -110,7 +140,10 @@ function checked(form: FormData, name: string): boolean {
   return form.get(name) === "on";
 }
 
-export function validateListingForm(form: FormData): ListingFormResult {
+export function validateListingForm(
+  form: FormData,
+  opts?: { defaultCondition?: ListingCondition },
+): ListingFormResult {
   const title = clean(form.get("title"), LIMITS.title);
   const rawSlug = clean(form.get("slug"), LIMITS.slug).toLowerCase();
   const slug = rawSlug || slugify(title);
@@ -118,6 +151,10 @@ export function validateListingForm(form: FormData): ListingFormResult {
   const category = categoryRaw;
   const statusRaw = clean(form.get("status"), 30);
   const conditionRaw = clean(form.get("condition"), 30);
+  const kindRaw = clean(form.get("kind"), 20);
+  const demoUrl = clean(form.get("demoUrl"), LIMITS.demoUrl);
+  const licenseTerms = clean(form.get("licenseTerms"), LIMITS.licenseTerms, true);
+  const version = clean(form.get("version"), LIMITS.version);
   const price = clean(form.get("price"), LIMITS.price).replace(/,/g, "");
   const currencyRaw = clean(form.get("currency"), 10);
   const quantity = clean(form.get("quantity"), LIMITS.quantity);
@@ -132,7 +169,13 @@ export function validateListingForm(form: FormData): ListingFormResult {
     slug,
     category,
     status: (isListingStatus(statusRaw) ? statusRaw : "ACTIVE") as ListingStatus,
-    condition: (isListingCondition(conditionRaw) ? conditionRaw : "USED") as ListingCondition,
+    condition: isListingCondition(conditionRaw)
+      ? conditionRaw
+      : (opts?.defaultCondition ?? "USED"),
+    kind: (isListingKind(kindRaw) ? kindRaw : "CLASSIFIED") as ListingKind,
+    demoUrl,
+    licenseTerms,
+    version,
     price,
     currency: (isCurrency(currencyRaw) ? currencyRaw : "USD") as Currency,
     quantity,
@@ -150,6 +193,7 @@ export function validateListingForm(form: FormData): ListingFormResult {
   if (!SLUG_RE.test(slug)) errors.slug = "Use lowercase letters, numbers and single hyphens only (for example, arabica-green-coffee).";
   if (!isListingCategory(categoryRaw)) errors.category = "Choose businesses and projects or software and programs.";
   if (!isListingStatus(statusRaw)) errors.status = "Select a listing status.";
+  if (demoUrl !== "" && !DEMO_URL_RE.test(demoUrl)) errors.demoUrl = "Enter a full demo URL starting with https:// (or leave it empty).";
   if (!isCurrency(currencyRaw)) errors.currency = "Select a currency.";
   if (price !== "" && !PRICE_RE.test(price)) errors.price = "Enter a price like 1500 or 1500.50, or leave it empty for 'price on request'.";
   if (summary.length < 10) errors.summary = "Enter a short summary of at least 10 characters.";
@@ -162,9 +206,10 @@ export function validateListingForm(form: FormData): ListingFormResult {
 export type ListingFilters = {
   q: string;
   category: string | null;
+  kind: ListingKind | null;
 };
 
-const EMPTY_FILTERS: ListingFilters = { q: "", category: null };
+const EMPTY_FILTERS: ListingFilters = { q: "", category: null, kind: null };
 
 function first(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
@@ -175,14 +220,16 @@ export function parseListingFilters(sp: Record<string, string | string[] | undef
   if (!sp) return { ...EMPTY_FILTERS };
   const q = first(sp.q).trim().slice(0, 100);
   const categoryRaw = first(sp.category).trim().slice(0, LIMITS.category);
+  const kindRaw = first(sp.kind).trim().slice(0, 20);
   return {
     q,
     category: isListingCategory(categoryRaw) ? categoryRaw : null,
+    kind: isListingKind(kindRaw) ? kindRaw : null,
   };
 }
 
 export function hasActiveFilters(filters: ListingFilters): boolean {
-  return Boolean(filters.q || filters.category);
+  return Boolean(filters.q || filters.category || filters.kind);
 }
 
 /** Formats an amount for display, e.g. "$1,500.00". Returns null when there is no price. */
@@ -247,4 +294,117 @@ export function validateListingInquiry(
     return { ok: false, errors, values: { ...data } };
   }
   return { ok: true, data };
+}
+
+// ---------------------------------------------------------------------------
+// Product pricing tiers (admin, on the listing edit page)
+// ---------------------------------------------------------------------------
+
+export const MAX_PRODUCT_TIERS = 6;
+
+export type ProductTierRow = {
+  /** Existing tier id, or "" for a new row. */
+  id: string;
+  name: string;
+  price: string;
+  currency: string;
+  description: string;
+};
+
+export type ProductTierRowError = Partial<Record<keyof ProductTierRow, string>>;
+
+export type ProductTiersResult =
+  | { ok: true; rows: ProductTierRow[] }
+  | { ok: false; error: string; rows?: ProductTierRow[]; rowErrors?: ProductTierRowError[] };
+
+const TIER_NAME_LIMIT = 60;
+const TIER_DESCRIPTION_LIMIT = 300;
+
+function rowClean(value: FormDataEntryValue | null, max: number, multiline = false): string {
+  return clean(value, max, multiline);
+}
+
+/**
+ * Parses the hidden JSON payload built by ProductTiersForm.
+ * Rows with a blank name AND blank price are dropped (empty add-row slots).
+ */
+export function validateProductTiersJson(raw: FormDataEntryValue | null): ProductTiersResult {
+  if (typeof raw !== "string" || raw.trim() === "") return { ok: true, rows: [] };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: "The pricing tiers could not be read. Please reload the page and try again." };
+  }
+  if (!Array.isArray(parsed)) {
+    return { ok: false, error: "The pricing tiers could not be read. Please reload the page and try again." };
+  }
+  if (parsed.length > MAX_PRODUCT_TIERS) {
+    return { ok: false, error: `A product can have at most ${MAX_PRODUCT_TIERS} pricing tiers.` };
+  }
+
+  const rows: ProductTierRow[] = [];
+  const rowErrors: ProductTierRowError[] = [];
+  let hasError = false;
+
+  for (const entry of parsed as Record<string, unknown>[]) {
+    const id = typeof entry.id === "string" ? entry.id.trim().slice(0, 40) : "";
+    const name = rowClean(typeof entry.name === "string" ? entry.name : null, TIER_NAME_LIMIT);
+    const price = rowClean(typeof entry.price === "string" ? entry.price : null, LIMITS.price).replace(/,/g, "");
+    const currencyRaw = rowClean(typeof entry.currency === "string" ? entry.currency : null, 10);
+    const description = rowClean(typeof entry.description === "string" ? entry.description : null, TIER_DESCRIPTION_LIMIT, true);
+
+    if (name === "" && price === "") continue; // empty row
+
+    const row: ProductTierRow = {
+      id,
+      name,
+      price,
+      currency: isCurrency(currencyRaw) ? currencyRaw : "USD",
+      description,
+    };
+    const errs: ProductTierRowError = {};
+    if (name.length < 2) errs.name = "Enter a tier name of at least 2 characters.";
+    if (price === "" || !PRICE_RE.test(price)) errs.price = "Enter a price like 49 or 49.99.";
+    if (!isCurrency(currencyRaw)) errs.currency = "Select a currency.";
+
+    if (Object.keys(errs).length > 0) {
+      hasError = true;
+      rowErrors.push(errs);
+    } else {
+      rowErrors.push({});
+    }
+    rows.push(row);
+  }
+
+  if (hasError) return { ok: false, error: "Please correct the highlighted tier rows.", rows, rowErrors };
+  return { ok: true, rows };
+}
+
+// ---------------------------------------------------------------------------
+// Product changelog entry (admin, on the listing edit page)
+// ---------------------------------------------------------------------------
+
+export type ProductUpdateField = "version" | "notes";
+
+export type ProductUpdateState = {
+  status: "idle" | "error";
+  message?: string;
+  errors?: Partial<Record<ProductUpdateField, string>>;
+  values?: Partial<Record<ProductUpdateField, string>>;
+};
+
+const UPDATE_LIMITS = { version: 40, notes: 2000 } as const;
+
+export function validateProductUpdateForm(form: FormData):
+  | { ok: true; data: { version: string; notes: string } }
+  | { ok: false; errors: Partial<Record<ProductUpdateField, string>>; values: Partial<Record<ProductUpdateField, string>> } {
+  const version = clean(form.get("version"), UPDATE_LIMITS.version);
+  const notes = clean(form.get("notes"), UPDATE_LIMITS.notes, true);
+  const errors: Partial<Record<ProductUpdateField, string>> = {};
+  if (version.length < 1) errors.version = "Enter a version, for example 1.2.0.";
+  if (notes.length < 10) errors.notes = "Describe the update in at least 10 characters.";
+  const values = { version, notes };
+  if (Object.keys(errors).length > 0) return { ok: false, errors, values };
+  return { ok: true, data: values };
 }

@@ -4,6 +4,10 @@ import { logout } from "@/app/admin/actions";
 import { requireStaff } from "@/lib/admin-auth";
 import { countNewInquiries } from "@/lib/inquiries";
 import { countNewSubmissions } from "@/lib/submissions";
+import { countRequestAttention } from "@/lib/service-requests";
+import { countOrderAttention } from "@/lib/orders";
+import { countTicketAttention } from "@/lib/support";
+import { countOpenReports } from "@/lib/collaboration";
 import { Container } from "@/components/layout/Container";
 
 export const metadata: Metadata = {
@@ -14,30 +18,39 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Security: gate every admin page here AND re-check inside every server action.
   const session = await requireStaff();
-  const [newInquiries, newSubmissions] = await Promise.all([
-    countNewInquiries(),
-    countNewSubmissions(),
-  ]);
+  const [newInquiries, newSubmissions, requestAttention, orderAttention, ticketAttention, openReports] =
+    await Promise.all([
+      countNewInquiries(),
+      countNewSubmissions(),
+      countRequestAttention(),
+      countOrderAttention(),
+      countTicketAttention(),
+      countOpenReports(),
+    ]);
 
   const nav = [
     { label: "Dashboard", href: "/admin", badge: 0 },
+    { label: "Requests", href: "/admin/requests", badge: requestAttention },
     { label: "Projects", href: "/admin/projects", badge: 0 },
     { label: "Partners", href: "/admin/partners", badge: 0 },
     { label: "Listings", href: "/admin/listings", badge: 0 },
+    { label: "Orders", href: "/admin/orders", badge: orderAttention },
+    { label: "Support", href: "/admin/support", badge: ticketAttention },
     { label: "Inquiries", href: "/admin/inquiries", badge: newInquiries },
     { label: "Submissions", href: "/admin/submissions", badge: newSubmissions },
-    // Later phases: Partners, Users
+    { label: "Reports", href: "/admin/reports", badge: openReports },
+    // Later phases: Users
   ];
 
   return (
     <div className="min-h-screen bg-[#f5f5f3] text-navy">
       <header className="border-b border-navy/10 bg-white">
-        <Container className="flex h-14 flex-wrap items-center justify-between gap-2 py-2">
-          <div className="flex items-center gap-6">
+        <Container className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/admin" className="text-sm font-semibold uppercase tracking-wide">
               Tensorafrica Admin
             </Link>
-            <nav aria-label="Admin" className="flex items-center gap-4">
+            <nav aria-label="Admin" className="flex flex-wrap items-center gap-4">
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} className="text-sm font-medium text-navy/70 hover:text-forest">
                   {item.label}
@@ -50,7 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <span className="hidden text-xs text-navy/70 sm:inline">
               {session.user.email}
               <span className="ml-2 inline-flex items-center rounded-full border border-navy/20 bg-ivory px-2 py-0.5 font-semibold uppercase tracking-wide">

@@ -88,7 +88,7 @@ export function PartnerForm({ action, initial, categorySuggestions, projectOptio
         </div>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="text-sm font-medium">
             Partner name *

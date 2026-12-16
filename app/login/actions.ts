@@ -22,7 +22,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 
   const h = await headers();
   const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const limit = rateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+  const limit = rateLimit(`login:${ip}`, 30, 15 * 60 * 1000);
   if (!limit.ok) {
     return { status: "error", message: "Too many attempts. Please wait a few minutes and try again." };
   }

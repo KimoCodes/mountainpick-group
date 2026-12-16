@@ -1,18 +1,24 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { AdminListingState } from "@/app/admin/(panel)/listings/actions";
 import {
   CURRENCIES,
   LISTING_CATEGORIES,
+  LISTING_CONDITIONS,
+  LISTING_CONDITION_LABELS,
+  LISTING_KINDS,
+  LISTING_KIND_LABELS,
   LISTING_POLICY_NOTICE,
   LISTING_STATUSES,
   LISTING_STATUS_LABELS,
   slugify,
   type ListingFormErrors,
   type ListingStatus,
+  type ListingKind,
+  type ListingCondition,
   type Currency,
 } from "@/lib/listing-validation";
 
@@ -24,6 +30,11 @@ export type ListingFormInitial = {
   slug: string;
   category: string;
   status: ListingStatus;
+  condition: ListingCondition;
+  kind: ListingKind;
+  demoUrl: string | null;
+  licenseTerms: string | null;
+  version: string | null;
   price: string;
   currency: Currency;
   quantity: string | null;
@@ -49,6 +60,7 @@ export function ListingForm({ action, initial, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, { status: "idle" as const });
   const slugRef = useRef<HTMLInputElement>(null);
   const slugTouched = useRef(Boolean(initial));
+  const [kind, setKind] = useState<ListingKind>(initial?.kind ?? "CLASSIFIED");
 
   const errors: ListingFormErrors = state.errors ?? {};
   const values = state.values ?? {};
@@ -107,7 +119,7 @@ export function ListingForm({ action, initial, submitLabel }: Props) {
       </p>
 
       {/* Core fields */}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="title" className="text-sm font-medium">
             Title *
@@ -176,6 +188,112 @@ export function ListingForm({ action, initial, submitLabel }: Props) {
           </select>
           {err("category")}
         </div>
+
+        <div>
+          <label htmlFor="kind" className="text-sm font-medium">
+            Type *
+          </label>
+          <select
+            id="kind"
+            name="kind"
+            required
+            className={inputCls("kind")}
+            value={kind}
+            onChange={(e) => setKind(e.target.value as ListingKind)}
+            {...fieldAria("kind")}
+          >
+            {LISTING_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {k === "PRODUCT" ? "Product (digital, with licensing)" : "Classified (item, business or project)"}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs text-navy/70">
+            {`${LISTING_KIND_LABELS.CLASSIFIED}`}: offers with a condition.{" "}
+            {`${LISTING_KIND_LABELS.PRODUCT}`}: downloadable software with demos, screenshots and license terms.
+          </p>
+        </div>
+
+        {kind === "CLASSIFIED" ? (
+          <div>
+            <label htmlFor="condition" className="text-sm font-medium">
+              Condition *
+            </label>
+            <select
+              id="condition"
+              name="condition"
+              required
+              className={inputCls("condition")}
+              defaultValue={val("condition", "USED")}
+              {...fieldAria("condition")}
+            >
+              {LISTING_CONDITIONS.map((c) => (
+                <option key={c} value={c}>
+                  {LISTING_CONDITION_LABELS[c]}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {kind === "PRODUCT" ? (
+          <fieldset className="border border-navy/10 bg-white p-5 sm:col-span-2">
+            <legend className="px-2 text-sm font-semibold">Product details</legend>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="version" className="text-sm font-medium">
+                  Version <span className="font-normal text-navy/70">(optional)</span>
+                </label>
+                <input
+                  id="version"
+                  name="version"
+                  type="text"
+                  maxLength={40}
+                  placeholder="1.4.2"
+                  className={inputCls("version")}
+                  defaultValue={val("version", "") ?? ""}
+                  {...fieldAria("version")}
+                />
+                {err("version")}
+              </div>
+              <div>
+                <label htmlFor="demoUrl" className="text-sm font-medium">
+                  Demo link <span className="font-normal text-navy/70">(optional)</span>
+                </label>
+                <input
+                  id="demoUrl"
+                  name="demoUrl"
+                  type="url"
+                  maxLength={300}
+                  placeholder="https://demo.example.com"
+                  className={inputCls("demoUrl")}
+                  defaultValue={val("demoUrl", "") ?? ""}
+                  {...fieldAria("demoUrl")}
+                />
+                {err("demoUrl")}
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="licenseTerms" className="text-sm font-medium">
+                  License terms <span className="font-normal text-navy/70">(shown to buyers at checkout)</span>
+                </label>
+                <textarea
+                  id="licenseTerms"
+                  name="licenseTerms"
+                  rows={4}
+                  maxLength={10000}
+                  placeholder="Single organisation, perpetual use, no redistribution…"
+                  className={inputCls("licenseTerms")}
+                  defaultValue={val("licenseTerms", "") ?? ""}
+                  {...fieldAria("licenseTerms")}
+                />
+                {err("licenseTerms")}
+                <p className="mt-1.5 text-xs text-navy/70">
+                  Buyers must accept these terms before ordering. Pricing tiers can be added on the listing’s edit page after saving.
+                </p>
+              </div>
+            </div>
+          </fieldset>
+        ) : null}
 
         <div>
           <label htmlFor="price" className="text-sm font-medium">
@@ -349,7 +467,7 @@ export function ListingForm({ action, initial, submitLabel }: Props) {
           {initial && initial.images.length > 0 ? (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-navy/70">Current images</p>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {initial.images.map((img) => (
                   <li key={img.id} className="flex items-start gap-3 border border-navy/10 bg-ivory p-3">
                     <Image src={img.url} alt="" width={64} height={48} unoptimized className="h-12 w-16 shrink-0 object-cover" />
@@ -363,7 +481,7 @@ export function ListingForm({ action, initial, submitLabel }: Props) {
             </div>
           ) : null}
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="cover" className="text-sm font-medium">
                 Cover image

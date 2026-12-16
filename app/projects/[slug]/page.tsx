@@ -89,7 +89,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       ) : null}
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
           <div>
             <h2 className="text-2xl font-semibold text-navy">About this project</h2>
             <div className="mt-5 space-y-5 text-[1.05rem] leading-[1.75] text-navy/85">
@@ -112,7 +112,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             {gallery.length > 0 ? (
               <div className="mt-12">
                 <h2 className="text-2xl font-semibold text-navy">Images</h2>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {gallery.map((img) => (
                     <div key={img.id} className="relative aspect-[4/3] overflow-hidden border border-navy/10 bg-ivory-200">
                       <Image

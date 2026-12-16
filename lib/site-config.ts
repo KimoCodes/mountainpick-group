@@ -142,7 +142,10 @@ export const siteConfig = {
     { label: "Projects", href: "/projects" },
     { label: "Partners", href: "/partners" },
     { label: "Buy & Sell", href: "/buy-sell" },
+    { label: "Developers", href: "/developers" },
+    { label: "Collaboration", href: "/collaboration" },
     { label: "Sell", href: "/sell" },
+    { label: "Start a Project", href: "/start-a-project" },
     { label: "Contact", href: "/contact" },
   ],
   legalNav: [

@@ -47,6 +47,11 @@ export function ListingCard({ listing }: { listing: ListingWithImages }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="text-xs font-medium uppercase tracking-wide text-navy/70">{listing.category}</span>
+          {listing.kind === "PRODUCT" ? (
+            <span className="bg-navy px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wider text-ivory">
+              Product
+            </span>
+          ) : null}
         </div>
         <h2 className="mt-3 text-lg font-semibold leading-snug text-navy">{listing.title}</h2>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/75 line-clamp-3">{listing.summary}</p>

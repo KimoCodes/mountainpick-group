@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { createAuthMiddleware, APIError } from "better-auth/api";
 import { db } from "@/lib/db";
 import { isSelfSignupRole, SELF_SIGNUP_ROLES } from "@/lib/roles";
 import { sendVerificationEmail } from "@/lib/email";
@@ -59,9 +60,19 @@ export const auth = betterAuth({
     window: 15 * 60,
     max: 30,
     customRules: {
-      "/sign-in/email": { window: 15 * 60, max: 10 },
-      "/sign-up/email": { window: 15 * 60, max: 5 },
+      "/sign-in/email": { window: 15 * 60, max: 30 },
+      "/sign-up/email": { window: 15 * 60, max: 20 },
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      // Roles are server-owned after sign-up: the validator above lets the
+      // signup form pick a public role, but nobody may change their own role
+      // later (staff/admin assignment happens directly in the database).
+      if (ctx.path === "/update-user" && ctx.body && typeof ctx.body === "object" && "role" in ctx.body) {
+        throw new APIError("FORBIDDEN", { message: "Role cannot be changed." });
+      }
+    }),
   },
   // Must be last: copies Set-Cookie headers into Next's cookies() in server actions.
   plugins: [nextCookies()],

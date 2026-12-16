@@ -100,7 +100,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
       ) : null}
 
       {/* Core fields */}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="title" className="text-sm font-medium">
             Title *
@@ -302,7 +302,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
           {initial && initial.images.length > 0 ? (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-navy/70">Current images</p>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {initial.images.map((img) => (
                   <li key={img.id} className="flex items-start gap-3 border border-navy/10 bg-ivory p-3">
                     <Image src={img.url} alt="" width={64} height={48} unoptimized className="h-12 w-16 shrink-0 object-cover" />
@@ -316,7 +316,7 @@ export function ProjectForm({ action, initial, categorySuggestions, submitLabel 
             </div>
           ) : null}
 
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
               <label htmlFor="cover" className="text-sm font-medium">
                 Cover image

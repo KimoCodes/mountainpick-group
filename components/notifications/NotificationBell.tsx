@@ -19,7 +19,7 @@ type Item = {
  * Header bell. Fetches /api/notifications after mount so public pages stay
  * static; hides itself when signed out (401) or when the feed fails.
  */
-export function NotificationBell() {
+export function NotificationBell({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState<Item[] | null>(null);
@@ -87,7 +87,9 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-navy transition-colors hover:bg-navy/10"
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+          overlay ? "text-ivory/90 hover:bg-ivory/10 hover:text-ivory" : "text-navy hover:bg-navy/10"
+        }`}
       >
         <Bell aria-hidden="true" className="h-5 w-5" />
         {unread > 0 ? (

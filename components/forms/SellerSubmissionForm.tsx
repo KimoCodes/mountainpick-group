@@ -10,14 +10,19 @@ import {
   type SellerSubmitState,
 } from "@/lib/seller-validation";
 
-const initial: SellerSubmitState = { status: "idle" };
+const idleState: SellerSubmitState = { status: "idle" };
 
 const inputBase = "mt-2 block w-full border bg-white px-4 py-3 text-base text-navy";
 
 type FieldName = keyof SellerFormValues;
 
-export function SellerSubmissionForm() {
-  const [state, action, pending] = useActionState(submitSellerSubmission, initial);
+type Props = {
+  /** Prefill for signed-in accounts (name / email come from the session). */
+  initial?: { name?: string; email?: string };
+};
+
+export function SellerSubmissionForm({ initial }: Props) {
+  const [state, action, pending] = useActionState(submitSellerSubmission, idleState);
   const [openedAt] = useState(() => Date.now());
   const startedAtRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -95,10 +100,10 @@ export function SellerSubmissionForm() {
 
       <fieldset className="space-y-6 border-0 p-0">
         <legend className="text-sm font-semibold uppercase tracking-wider text-navy/70">Your details</legend>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="name" className="font-medium">Full name</label>
-            <input {...fieldProps("name")} type="text" autoComplete="name" required defaultValue={values.name ?? ""} maxLength={100} />
+            <input {...fieldProps("name")} type="text" autoComplete="name" required defaultValue={values.name ?? initial?.name ?? ""} maxLength={100} />
             {err("name")}
           </div>
           <div>
@@ -109,7 +114,7 @@ export function SellerSubmissionForm() {
           </div>
           <div>
             <label htmlFor="email" className="font-medium">Email</label>
-            <input {...fieldProps("email")} type="email" autoComplete="email" required defaultValue={values.email ?? ""} maxLength={254} />
+            <input {...fieldProps("email")} type="email" autoComplete="email" required defaultValue={values.email ?? initial?.email ?? ""} maxLength={254} />
             {err("email")}
           </div>
           <div>
@@ -131,7 +136,7 @@ export function SellerSubmissionForm() {
           <input {...fieldProps("title")} type="text" required defaultValue={values.title ?? ""} maxLength={120} placeholder="e.g. Logistics company, inventory management software" />
           {err("title")}
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className="font-medium">Category</label>
             <select {...fieldProps("category")} required defaultValue={values.category ?? ""}>

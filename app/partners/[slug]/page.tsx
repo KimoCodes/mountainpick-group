@@ -98,7 +98,7 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
       </section>
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16">
           <div>
             <h2 className="text-xl font-semibold">About {partner.name}</h2>
             <div className="mt-4 space-y-4">
@@ -144,7 +144,7 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
         {partner.projects.length > 0 ? (
           <div className="mt-14">
             <h2 className="text-xl font-semibold">Joint projects</h2>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {partner.projects.map((project) => (
                 <Link
                   key={project.slug}

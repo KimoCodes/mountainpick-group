@@ -57,6 +57,11 @@ export type SubmissionDetail = {
   currency: string;
   status: SubmissionStatus;
   adminNote: string | null;
+  /// Ownership attestation (Phase 3+ submissions; older rows predate tracking).
+  ownershipConfirmed: boolean;
+  ownershipConfirmedAt: Date | null;
+  /// Signed-in account that submitted, when linked.
+  user: { id: string; name: string; email: string; role: string | null } | null;
   createdAt: Date;
   updatedAt: Date;
   documents: { id: string; url: string; fileName: string }[];
@@ -83,6 +88,9 @@ export async function getSubmission(id: string): Promise<SubmissionDetail | null
       currency: true,
       status: true,
       adminNote: true,
+      ownershipConfirmed: true,
+      ownershipConfirmedAt: true,
+      user: { select: { id: true, name: true, email: true, role: true } },
       createdAt: true,
       updatedAt: true,
       documents: { orderBy: { createdAt: "asc" }, select: { id: true, url: true, fileName: true } },
@@ -101,4 +109,38 @@ export async function getSubmissionStats(): Promise<Record<SubmissionStatus, num
   const stats: Record<SubmissionStatus, number> = { RECEIVED: 0, UNDER_REVIEW: 0, APPROVED: 0, REJECTED: 0 };
   for (const row of rows) stats[row.status] = row._count._all;
   return stats;
+}
+
+export type MySubmissionListItem = {
+  id: string;
+  reference: string;
+  title: string;
+  category: string;
+  status: SubmissionStatus;
+  adminNote: string | null;
+  ownershipConfirmed: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  listing: { id: string; slug: string; title: string; published: boolean } | null;
+};
+
+/** Submissions made by a signed-in account ("My projects" dashboard). */
+export async function listSubmissionsForUser(userId: string): Promise<MySubmissionListItem[]> {
+  if (!userId) return [];
+  return db.sellerSubmission.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      reference: true,
+      title: true,
+      category: true,
+      status: true,
+      adminNote: true,
+      ownershipConfirmed: true,
+      createdAt: true,
+      updatedAt: true,
+      listing: { select: { id: true, slug: true, title: true, published: true } },
+    },
+  });
 }

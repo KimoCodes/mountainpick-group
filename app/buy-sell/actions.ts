@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/admin-auth";
 import { sendListingInquiryEmail, sendTrackingConfirmationEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { validateListingInquiry, type ListingInquiryState } from "@/lib/listing-validation";
@@ -53,7 +54,9 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
   }
 
   // 6. Store first — the admin inbox is the delivery channel. Email is a best-effort notification.
+  // Signed-in senders are linked so the inquiry shows under "My inquiries".
   const reference = newReference();
+  const session = await getSession();
   try {
     await db.listingInquiry.create({
       data: {
@@ -63,6 +66,7 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
         email: result.data.email,
         phone: result.data.phone || null,
         message: result.data.message,
+        userId: session?.user.id ?? null,
       },
     });
   } catch {

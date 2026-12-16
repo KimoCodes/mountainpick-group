@@ -21,7 +21,7 @@ export default function BusinessInterestsPage() {
         <p className="max-w-2xl border-l-2 border-gold pl-5 leading-relaxed text-navy/80">{interestsDisclaimer}</p>
         <div className="mt-14 space-y-16">
           {interests.map((i) => (
-            <article key={i.title} className="grid gap-6 border-t border-navy/15 pt-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+            <article key={i.title} className="grid grid-cols-1 gap-6 border-t border-navy/15 pt-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
               <div>
                 <h2 className="text-2xl font-semibold sm:text-3xl">{i.title}</h2>
                 <p className="mt-4 max-w-md leading-relaxed text-navy/80">{i.summary}</p>

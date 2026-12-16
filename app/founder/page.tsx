@@ -23,7 +23,7 @@ export default function FounderPage() {
       />
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[22rem_1fr] lg:gap-20">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[22rem_1fr] lg:gap-20">
           <FounderPortrait />
           <div className="max-w-3xl">
             <p className="text-xl font-medium leading-relaxed text-navy">{profile.intro}</p>
@@ -40,7 +40,7 @@ export default function FounderPage() {
         <SectionHeading id="focus-heading" lead="Areas where I concentrate my work and continue to develop my capabilities.">
           What I Do
         </SectionHeading>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {profile.focus.map((item) => (
             <article key={item.title} className="border-t-2 border-gold pt-5">
               <h3 className="text-xl font-semibold text-navy">{item.title}</h3>
@@ -93,7 +93,7 @@ export default function FounderPage() {
 
       <Section labelledBy="accomplishments-heading">
         <SectionHeading id="accomplishments-heading">Selected Accomplishments</SectionHeading>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2">
+        <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
           {profile.accomplishments.map((accomplishment) => (
             <li key={accomplishment} className="border border-navy/15 bg-white p-6 leading-relaxed text-navy/80">
               {accomplishment}
@@ -103,7 +103,7 @@ export default function FounderPage() {
       </Section>
 
       <Section tone="forest" labelledBy="vision-heading">
-        <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-end">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_22rem] lg:items-end">
           <div>
             <SectionHeading id="vision-heading">My Vision</SectionHeading>
             <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ivory/85">{profile.vision}</p>

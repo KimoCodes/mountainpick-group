@@ -50,7 +50,7 @@ export function TrackSubmissionForm() {
         <p className="mt-3 leading-relaxed text-navy/80">
           {STATUS_EXPLANATION[s.status as SubmissionStatus] ?? ""}
         </p>
-        <dl className="mt-5 grid gap-x-8 gap-y-2 text-sm text-navy/70 sm:grid-cols-2">
+        <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-2 text-sm text-navy/70 sm:grid-cols-2">
           <div>
             <dt className="font-medium text-navy">Submitted</dt>
             <dd>{s.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd>

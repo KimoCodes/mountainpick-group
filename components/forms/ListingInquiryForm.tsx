@@ -103,7 +103,7 @@ export function ListingInquiryForm({ listingSlug, listingTitle }: Props) {
           <input {...fieldProps("name")} type="text" autoComplete="name" required defaultValue={values.name ?? ""} maxLength={100} />
           {err("name")}
         </div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="inquiry-email" className="font-medium">Email</label>
             <input {...fieldProps("email")} type="email" autoComplete="email" required defaultValue={values.email ?? ""} maxLength={254} />

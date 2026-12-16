@@ -238,3 +238,77 @@ export async function listStaffMembers() {
     select: { id: true, name: true, email: true, role: true },
   });
 }
+
+export type MyInquiryItem =
+  | {
+      type: "listing";
+      id: string;
+      reference: string;
+      subject: string;
+      message: string;
+      status: InquiryStatus;
+      createdAt: Date;
+      href: string;
+    }
+  | {
+      type: "contact";
+      id: string;
+      reference: string;
+      subject: string;
+      message: string;
+      status: InquiryStatus;
+      createdAt: Date;
+      href: null;
+    };
+
+/** Inquiries sent by a signed-in account ("My inquiries" dashboard). */
+export async function listInquiriesForUser(userId: string): Promise<MyInquiryItem[]> {
+  if (!userId) return [];
+  const [listingRows, contactRows] = await Promise.all([
+    db.listingInquiry.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        reference: true,
+        message: true,
+        status: true,
+        createdAt: true,
+        listing: { select: { title: true, slug: true } },
+      },
+    }),
+    db.contactInquiry.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: { id: true, reference: true, subject: true, message: true, status: true, createdAt: true },
+    }),
+  ]);
+
+  const items: MyInquiryItem[] = [
+    ...listingRows.map((r) => ({
+      type: "listing" as const,
+      id: r.id,
+      reference: r.reference,
+      subject: r.listing.title,
+      message: r.message,
+      status: r.status,
+      createdAt: r.createdAt,
+      href: `/buy-sell/${r.listing.slug}`,
+    })),
+    ...contactRows.map((r) => ({
+      type: "contact" as const,
+      id: r.id,
+      reference: r.reference,
+      subject: r.subject,
+      message: r.message,
+      status: r.status,
+      createdAt: r.createdAt,
+      href: null,
+    })),
+  ];
+
+  items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return items;
+}

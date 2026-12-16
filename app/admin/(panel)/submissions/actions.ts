@@ -4,9 +4,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
+import { createNotification } from "@/lib/notifications";
 import { uniqueListingSlug } from "@/lib/listings";
 import { isListingCategory, slugify } from "@/lib/listing-validation";
-import { DIRECT_SUBMISSION_STATUSES, isSubmissionStatus, type SubmissionStatus } from "@/lib/seller-validation";
+import {
+  DIRECT_SUBMISSION_STATUSES,
+  isSubmissionStatus,
+  SUBMISSION_STATUS_LABELS,
+  type SubmissionStatus,
+} from "@/lib/seller-validation";
 
 /** Statuses an admin may set directly — APPROVED only happens via convertToListing. */
 const DIRECT_STATUSES: readonly SubmissionStatus[] = DIRECT_SUBMISSION_STATUSES;
@@ -31,7 +37,25 @@ export async function setSubmissionStatus(form: FormData): Promise<void> {
   const status = String(form.get("status") ?? "");
   if (!id || !isSubmissionStatus(status) || !DIRECT_STATUSES.includes(status)) return;
 
+  const submission = await db.sellerSubmission.findUnique({
+    where: { id },
+    select: { userId: true, title: true, status: true },
+  });
+  if (!submission) return;
+
   await db.sellerSubmission.updateMany({ where: { id }, data: { status } });
+
+  // Tell the linked owner their submission moved.
+  if (submission.userId && submission.status !== status) {
+    await createNotification({
+      userId: submission.userId,
+      type: "system",
+      title: "Submission status updated",
+      body: `"${submission.title}" is now ${SUBMISSION_STATUS_LABELS[status]}.`,
+      href: "/dashboard/projects",
+    });
+  }
+
   revalidateSubmission(id);
 }
 
@@ -71,6 +95,7 @@ export async function convertToListing(form: FormData): Promise<void> {
       currency: true,
       status: true,
       listingId: true,
+      userId: true,
     },
   });
   if (!submission) return;
@@ -103,6 +128,8 @@ export async function convertToListing(form: FormData): Promise<void> {
       featured: false,
       archived: false,
       sortOrder: 0,
+      // Link the listing back to the submitting developer (Phase 3).
+      submitterId: submission.userId,
     },
     select: { id: true },
   });
@@ -111,6 +138,17 @@ export async function convertToListing(form: FormData): Promise<void> {
     where: { id: submission.id },
     data: { status: "APPROVED", listingId: listing.id },
   });
+
+  // Tell the linked owner their submission was approved and converted.
+  if (submission.userId) {
+    await createNotification({
+      userId: submission.userId,
+      type: "system",
+      title: "Submission approved",
+      body: `"${submission.title}" was approved and converted to a listing. It will appear on the marketplace once our team publishes it.`,
+      href: "/dashboard/projects",
+    });
+  }
 
   revalidateSubmission(id);
   redirect(`/admin/listings/${listing.id}`);

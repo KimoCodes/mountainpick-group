@@ -12,8 +12,9 @@ export function ClosingCta() {
           Tensorafrica is building the foundations for a new generation of businesses shaped by ambition,
           discipline and long-term thinking.
         </p>
-        <div className="mt-10">
-          <ButtonLink href="/contact" variant="gold">Contact Tensorafrica</ButtonLink>
+        <div className="mt-10 flex flex-wrap gap-4">
+          <ButtonLink href="/start-a-project" variant="gold">Start a Project</ButtonLink>
+          <ButtonLink href="/contact" variant="outline-light">Contact Tensorafrica</ButtonLink>
         </div>
       </div>
     </Section>

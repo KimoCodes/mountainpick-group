@@ -5,12 +5,13 @@ import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { normalizeReference } from "@/lib/seller-validation";
 import type { InquiryStatus } from "@/lib/inquiry-workflow";
+import type { ServiceRequestStatus } from "@/lib/service-request-validation";
 
 export type TrackedInquiry = {
   reference: string;
-  kind: "listing" | "contact";
+  kind: "listing" | "contact" | "request";
   title: string;
-  status: InquiryStatus;
+  status: InquiryStatus | ServiceRequestStatus;
   createdAt: Date;
   updatedAt: Date;
   /** Set for listing inquiries — links the buyer back to the public listing. */
@@ -86,5 +87,24 @@ export async function trackInquiry(_prev: TrackInquiryState, form: FormData): Pr
     };
   }
 
-  return { status: "error", message: "No inquiry matches that tracking code and email address." };
+  const request = await db.serviceRequest.findFirst({
+    where: { reference, email: { equals: email, mode: "insensitive" } },
+    select: { reference: true, status: true, createdAt: true, updatedAt: true, title: true },
+  });
+  if (request) {
+    return {
+      status: "found",
+      inquiry: {
+        reference: request.reference,
+        kind: "request",
+        title: request.title,
+        status: request.status,
+        createdAt: request.createdAt,
+        updatedAt: request.updatedAt,
+        listingSlug: null,
+      },
+    };
+  }
+
+  return { status: "error", message: "No inquiry or project request matches that tracking code and email address." };
 }

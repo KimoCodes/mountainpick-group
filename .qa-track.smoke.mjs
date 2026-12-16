@@ -76,7 +76,7 @@ try {
   const alertBox = page.locator('div[role="alert"]:not(#__next-route-announcer__)');
   await alertBox.waitFor({ state: "visible", timeout: 15000 });
   const alertText = (await alertBox.textContent()) ?? "";
-  check("wrong email is rejected", alertText.includes("No inquiry matches"), alertText.slice(0, 120));
+  check("wrong email is rejected", alertText.includes("No inquiry or project request matches"), alertText.slice(0, 120));
 
   // ---- 3. Contact enquiry → thank-you?ref= → track ----
   console.log("3. Contact enquiry + thank-you code");

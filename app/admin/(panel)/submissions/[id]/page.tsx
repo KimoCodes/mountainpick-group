@@ -85,9 +85,33 @@ export default async function SubmissionDetailPage({
         ) : null}
       </div>
 
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <span
+          className={
+            submission.ownershipConfirmed
+              ? "inline-flex items-center gap-1.5 rounded-full bg-forest/10 px-3 py-1 font-medium text-forest"
+              : "inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 font-medium text-navy/80"
+          }
+        >
+          {submission.ownershipConfirmed ? "✓ Ownership confirmed" : "Ownership not recorded"}
+        </span>
+        {submission.ownershipConfirmed && submission.ownershipConfirmedAt ? (
+          <span className="text-navy/60">on {formatDateTime(submission.ownershipConfirmedAt)}</span>
+        ) : null}
+        {submission.user ? (
+          <span className="text-navy/70">
+            Linked account:{" "}
+            <span className="font-medium text-navy">{submission.user.name}</span>{" "}
+            <span className="text-navy/60">({submission.user.email})</span>
+          </span>
+        ) : (
+          <span className="text-navy/60">Anonymous submission (not linked to an account)</span>
+        )}
+      </div>
+
       <section className="mt-6 border border-navy/10 bg-white p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Submission</h2>
-        <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-3">
+        <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
           <MetaItem label="Category" value={submission.category} />
           <MetaItem label="Condition" value={submission.condition} />
           <MetaItem label="Quantity" value={submission.quantity} />

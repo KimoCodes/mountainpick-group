@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/admin-auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { collectFiles, MAX_DOCUMENT_FILES, saveUpload } from "@/lib/uploads";
 import { sendTrackingConfirmationEmail } from "@/lib/email";
@@ -75,6 +76,8 @@ export async function submitSellerSubmission(
   }
 
   // 6. Store — the admin review queue is the delivery channel. Retries only on reference collision.
+  // Signed-in accounts are linked (marketplace "My projects"); ownership was confirmed by the checkbox above.
+  const session = await getSession();
   const data = {
     name: result.data.name,
     email: result.data.email,
@@ -88,6 +91,9 @@ export async function submitSellerSubmission(
     location: result.data.location || null,
     price: result.data.price === "" ? null : result.data.price,
     currency: result.data.currency,
+    userId: session?.user.id ?? null,
+    ownershipConfirmed: true,
+    ownershipConfirmedAt: new Date(),
     documents: { create: documents },
   };
 

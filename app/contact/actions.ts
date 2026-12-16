@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/admin-auth";
 import { validateEnquiry, type ContactState } from "@/lib/contact-validation";
 import { rateLimit } from "@/lib/rate-limit";
 import { sendEnquiryEmail, sendTrackingConfirmationEmail } from "@/lib/email";
@@ -44,7 +45,9 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
   }
 
   // 5. Store first — the admin inbox is the delivery channel. Email is a best-effort notification.
+  // Signed-in senders are linked so the inquiry shows under "My inquiries".
   const reference = newReference();
+  const session = await getSession();
   try {
     await db.contactInquiry.create({
       data: {
@@ -56,6 +59,7 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
         subject: result.data.subject,
         message: result.data.message,
         projectSlug: result.data.project || null,
+        userId: session?.user.id ?? null,
       },
     });
   } catch {

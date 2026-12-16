@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { getListingById, listingSlugExists } from "@/lib/listings";
-import { isListingCategory, validateListingForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
+import { isListingCategory, validateListingForm, validateProductTiersJson, validateProductUpdateForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
 import { collectFiles, MAX_IMAGE_FILES, saveUpload } from "@/lib/uploads";
 
 export type AdminListingState = {
@@ -82,6 +82,9 @@ export async function createListing(_prev: AdminListingState, form: FormData): P
     data: {
       ...data,
       price: data.price === "" ? null : data.price,
+      demoUrl: data.demoUrl || null,
+      licenseTerms: data.licenseTerms || null,
+      version: data.version || null,
       coverImage: uploads.coverImage,
       images: { create: uploads.images },
     },
@@ -97,7 +100,7 @@ export async function updateListing(id: string, _prev: AdminListingState, form: 
   const existing = await getListingById(id);
   if (!existing) return { status: "error", message: "This listing no longer exists." };
 
-  const result = validateListingForm(form);
+  const result = validateListingForm(form, { defaultCondition: existing.condition });
   if (!result.ok) {
     return { status: "error", message: "Please correct the highlighted fields.", errors: result.errors, values: result.values };
   }
@@ -136,6 +139,9 @@ export async function updateListing(id: string, _prev: AdminListingState, form: 
     data: {
       ...data,
       price: data.price === "" ? null : data.price,
+      demoUrl: data.demoUrl || null,
+      licenseTerms: data.licenseTerms || null,
+      version: data.version || null,
       coverImage,
       ...(imageWrite ? { images: imageWrite } : {}),
     },
@@ -175,4 +181,118 @@ export async function deleteListing(form: FormData): Promise<void> {
   await db.listing.delete({ where: { id } });
   revalidateListingPages(listing.slug);
   redirect("/admin/listings");
+}
+
+// ---------------------------------------------------------------------------
+// Product pricing tiers + changelog (Phase 2)
+// ---------------------------------------------------------------------------
+
+export type TiersState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+  /** Persisted rows (with real ids) returned on success so the form can resync. */
+  rows?: { id: string; name: string; price: string; currency: string; description: string }[];
+};
+
+/**
+ * Replaces the listing's pricing tiers with the submitted set.
+ * Rows carrying an existing id are updated, new rows are created and
+ * ids no longer present are deleted (orders keep their snapshots).
+ */
+export async function saveProductTiers(listingId: string, _prev: TiersState, form: FormData): Promise<TiersState> {
+  await requireStaff();
+
+  const listing = await db.listing.findUnique({ where: { id: listingId }, select: { id: true } });
+  if (!listing) return { status: "error", message: "This listing no longer exists." };
+
+  const result = validateProductTiersJson(form.get("tiers"));
+  if (!result.ok) return { status: "error", message: result.error };
+
+  const rows = result.rows;
+  const existing = await db.productTier.findMany({ where: { listingId }, select: { id: true } });
+  const existingIds = new Set(existing.map((t) => t.id));
+  const keepIds = rows.filter((r) => r.id && existingIds.has(r.id)).map((r) => r.id);
+
+  try {
+    await db.$transaction([
+      db.productTier.deleteMany({ where: { listingId, id: { notIn: keepIds } } }),
+      ...rows.map((row, index) =>
+        row.id && existingIds.has(row.id)
+          ? db.productTier.update({
+              where: { id: row.id },
+              data: { name: row.name, price: row.price, currency: row.currency, description: row.description || null },
+            })
+          : db.productTier.create({
+              data: {
+                listingId,
+                name: row.name,
+                price: row.price,
+                currency: row.currency,
+                description: row.description || null,
+                sortOrder: index,
+              },
+            }),
+      ),
+    ]);
+  } catch {
+    return { status: "error", message: "The pricing tiers could not be saved. Please try again." };
+  }
+
+  const saved = await db.productTier.findMany({
+    where: { listingId },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, name: true, price: true, currency: true, description: true },
+  });
+
+  revalidatePath(`/admin/listings/${listingId}`);
+  revalidatePath("/buy-sell");
+  revalidatePath("/buy-sell/[slug]", "page");
+  return {
+    status: "success",
+    message: "Pricing tiers saved.",
+    rows: saved.map((t) => ({ ...t, price: t.price.toString(), description: t.description ?? "" })),
+  };
+}
+
+export type ProductUpdateFormState = {
+  status: "idle" | "error";
+  message?: string;
+  errors?: Partial<Record<"version" | "notes", string>>;
+  values?: Partial<Record<"version" | "notes", string>>;
+};
+
+export async function addProductUpdate(listingId: string, _prev: ProductUpdateFormState, form: FormData): Promise<ProductUpdateFormState> {
+  await requireStaff();
+
+  const listing = await db.listing.findUnique({ where: { id: listingId }, select: { id: true } });
+  if (!listing) return { status: "error", message: "This listing no longer exists." };
+
+  const result = validateProductUpdateForm(form);
+  if (!result.ok) {
+    return { status: "error", message: "Please correct the highlighted fields.", errors: result.errors, values: result.values };
+  }
+
+  try {
+    await db.productUpdate.create({ data: { listingId, version: result.data.version, notes: result.data.notes } });
+  } catch {
+    return { status: "error", message: "The update could not be saved. Please try again." };
+  }
+
+  revalidatePath(`/admin/listings/${listingId}`);
+  revalidatePath("/buy-sell");
+  revalidatePath("/buy-sell/[slug]", "page");
+  return { status: "idle" };
+}
+
+export async function deleteProductUpdate(form: FormData): Promise<void> {
+  await requireStaff();
+
+  const id = String(form.get("id") ?? "");
+  const listingId = String(form.get("listingId") ?? "");
+  if (!id || !listingId) return;
+
+  await db.productUpdate.deleteMany({ where: { id, listingId } });
+  revalidatePath(`/admin/listings/${listingId}`);
+  revalidatePath("/buy-sell");
+  revalidatePath("/buy-sell/[slug]", "page");
 }

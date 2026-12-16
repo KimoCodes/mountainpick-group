@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "@/app/login/actions";
 import { requireUser } from "@/lib/admin-auth";
-import { ROLE_LABELS, isStaffRole, type Role } from "@/lib/roles";
+import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { Container } from "@/components/layout/Container";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 
@@ -25,18 +25,22 @@ const NAV: Record<Role, { label: string; href: string }[]> = {
   ],
   client: [
     { label: "Overview", href: "/dashboard" },
+    { label: "Service requests", href: "/dashboard/requests" },
     { label: "Notifications", href: "/dashboard/notifications" },
   ],
   developer: [
     { label: "Overview", href: "/dashboard" },
+    { label: "Service requests", href: "/dashboard/requests" },
     { label: "Notifications", href: "/dashboard/notifications" },
   ],
   buyer: [
     { label: "Overview", href: "/dashboard" },
+    { label: "Service requests", href: "/dashboard/requests" },
     { label: "Notifications", href: "/dashboard/notifications" },
   ],
   investor: [
     { label: "Overview", href: "/dashboard" },
+    { label: "Service requests", href: "/dashboard/requests" },
     { label: "Notifications", href: "/dashboard/notifications" },
   ],
 };
@@ -50,12 +54,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-ivory text-navy">
       <header className="border-b border-navy/10 bg-white">
-        <Container className="flex h-14 flex-wrap items-center justify-between gap-2 py-2">
-          <div className="flex items-center gap-6">
+        <Container className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/dashboard" className="text-sm font-semibold uppercase tracking-wide">
               Tensorafrica
             </Link>
-            <nav aria-label="Dashboard" className="flex items-center gap-4">
+            <nav aria-label="Dashboard" className="flex flex-wrap items-center gap-4">
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} className="text-sm font-medium text-navy/70 hover:text-forest">
                   {item.label}
@@ -63,12 +67,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <NotificationBell />
             <span className="hidden text-xs text-navy/70 sm:inline">
               {session.user.email}
               <span className="ml-2 inline-flex items-center rounded-full border border-navy/20 bg-ivory px-2 py-0.5 font-semibold uppercase tracking-wide">
-                {ROLE_LABELS[isStaffRole(role) ? role : role] ?? role}
+                {ROLE_LABELS[role] ?? role}
               </span>
             </span>
             <Link href="/" target="_blank" rel="noopener" className="text-sm text-navy/70 hover:text-forest">
