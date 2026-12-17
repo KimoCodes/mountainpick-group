@@ -33,5 +33,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Same graceful fallback as projects.
   }
 
+  // Published team member profiles.
+  try {
+    const { listPublishedTeamMemberSlugs } = await import("@/lib/team-members");
+    const members = await listPublishedTeamMemberSlugs();
+    entries.push(
+      ...members.map((member) => ({
+        url: `${siteConfig.url}/team/${member.slug}`,
+        lastModified: member.updatedAt,
+      })),
+    );
+  } catch {
+    // Static routes are still listed; profiles are re-added on the next build with a live database.
+  }
+
   return entries;
 }

@@ -48,6 +48,7 @@
 
 
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "@/styles/globals.css";
 import { headingFont, bodyFont } from "@/lib/fonts";
 import { Header } from "@/components/layout/Header";
@@ -75,6 +76,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#152D3C" };
 
+/** Runs before hydration so the home intro can be visible in the first frame. */
+const introInit = `if(window.location.pathname==="/"){document.documentElement.classList.add("ta-js");try{if(!sessionStorage.getItem("ta-intro-v1")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="play";sessionStorage.setItem("ta-intro-v1","1")}}catch(e){}}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // suppressHydrationWarning: the home intro's pre-paint script sets data-intro before React hydrates.
   return (
@@ -93,6 +97,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
         </HideOnStandalonePages>
         <OrganizationJsonLd />
+        <Script id="home-intro-init" strategy="beforeInteractive">
+          {introInit}
+        </Script>
       </body>
     </html>
   );

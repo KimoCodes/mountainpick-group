@@ -189,14 +189,14 @@ export default async function ProjectsPage({
     { title: "Built something?", text: "List your software for buyers.", href: "/sell", label: "Sell software" },
     { title: "Want a team?", text: "Find people to build with.", href: "/collaboration", label: "Collaborate" },
   ];
-  const pill = "rounded-full border border-[#14212F]/15 bg-white";
+  const pill = "rounded-full border border-[#0B2A7B]/15 bg-white";
   const heading = "border-l-4 pl-3 text-xl font-bold";
 
   return (
-    <div className="min-h-screen bg-white px-6 pb-20 text-[#14212F]">
+    <div className="min-h-screen bg-[#F1F5FD] px-6 pb-20 text-[#0B2A7B]">
       {/* Soft glow and dot grid behind the heading */}
       <header className="relative mx-auto max-w-5xl py-14">
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-2/3 [background-image:radial-gradient(#3B5A49_1px,transparent_1px),radial-gradient(closest-side,rgba(203,184,134,.4),transparent)] [background-size:24px_24px,100%_100%] [mask-image:radial-gradient(closest-side,black,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-2/3 [background-image:radial-gradient(#1F7BF2_1px,transparent_1px),radial-gradient(closest-side,rgba(111,174,255,.4),transparent)] [background-size:24px_24px,100%_100%] [mask-image:radial-gradient(closest-side,black,transparent)]" />
         <div className="relative">
           <nav aria-label="Breadcrumb" className={`${pill} inline-flex gap-3 px-4 py-1.5 text-sm`}>
             <Link href="/">Home</Link>
@@ -204,19 +204,19 @@ export default async function ProjectsPage({
             <span aria-current="page">Projects</span>
           </nav>
           <h1 className="mt-8 text-3xl font-bold tracking-tight md:text-5xl">Discover projects, find your next build</h1>
-          <p className="mt-4 max-w-xl leading-relaxed text-[#14212F]/70">Explore what is being developed, what is available and what has been delivered.</p>
+          <p className="mt-4 max-w-xl leading-relaxed text-[#0B2A7B]/70">Explore what is being developed, what is available and what has been delivered.</p>
         </div>
       </header>
 
       <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_16rem]">
         <section>
-          <h2 className={`${heading} border-[#3B5A49]`}>Projects</h2>
+          <h2 className={`${heading} border-[#1F7BF2]`}>Projects</h2>
 
           {/* Plain GET form: works without JavaScript */}
           <form action="/projects" aria-label="Filter projects" className="mt-4">
             <div className={`${pill} flex p-1.5 shadow-md`}>
               <input name="q" type="search" aria-label="Search" placeholder="Search projects..." maxLength={100} defaultValue={filters.q} className="min-w-0 flex-1 rounded-full bg-transparent px-4 text-sm" />
-              <button type="submit" className="rounded-full bg-[#14212F] px-5 py-2 text-sm font-semibold text-white">Search</button>
+              <button type="submit" className="rounded-full bg-[#0B2A7B] px-5 py-2 text-sm font-semibold text-white">Search</button>
             </div>
             <details className="mt-3 text-sm" open={hasActiveFilters(filters)}>
               <summary className="cursor-pointer font-semibold">Filters</summary>
@@ -247,7 +247,7 @@ export default async function ProjectsPage({
           ) : (
             <ul className="mt-6 grid gap-5 sm:grid-cols-2">
               {projects.map((p) => (
-                <li key={p.id} className="flex flex-col rounded-2xl border border-[#14212F]/10 bg-gradient-to-b from-[#F0EEE9] to-white to-40% p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <li key={p.id} className="flex flex-col rounded-2xl border border-[#0B2A7B]/10 bg-gradient-to-b from-[#F1F5FD] to-white to-40% p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                   <div className="flex items-center gap-4">
                     <span
                       className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white bg-cover bg-center text-lg font-bold shadow"
@@ -256,13 +256,13 @@ export default async function ProjectsPage({
                       {p.coverImage ? null : p.title.charAt(0)}
                     </span>
                     <div>
-                      <p className="text-xs text-[#3B5A49]">{p.category}</p>
+                      <p className="text-xs text-[#1F7BF2]">{p.category}</p>
                       <h3 className="font-bold leading-snug">{p.title}</h3>
                     </div>
                   </div>
                   <p className={`${pill} mt-4 self-start px-3 py-1 text-xs font-semibold`}>{PROJECT_STATUS_LABELS[p.status]}</p>
-                  <p className="my-4 line-clamp-3 text-sm leading-relaxed text-[#14212F]/70">{p.summary}</p>
-                  <Link href={`/projects/${p.slug}`} className={`${pill} mt-auto py-2.5 text-center text-sm font-semibold text-[#3B5A49] hover:bg-[#F0EEE9]`}>
+                  <p className="my-4 line-clamp-3 text-sm leading-relaxed text-[#0B2A7B]/70">{p.summary}</p>
+                  <Link href={`/projects/${p.slug}`} className={`${pill} mt-auto py-2.5 text-center text-sm font-semibold text-[#1F7BF2] hover:bg-[#F1F5FD]`}>
                     View details<span className="sr-only"> of {p.title}</span>
                   </Link>
                 </li>
@@ -272,11 +272,11 @@ export default async function ProjectsPage({
         </section>
 
         <aside>
-          <h2 className={`${heading} border-[#CBB886]`}>Get involved</h2>
+          <h2 className={`${heading} border-[#6FAEFF]`}>Get involved</h2>
           {next.map((n) => (
-            <div key={n.href} className="mt-4 rounded-2xl border border-[#14212F]/10 p-5 shadow-sm">
+            <div key={n.href} className="mt-4 rounded-2xl border border-[#0B2A7B]/10 p-5 shadow-sm">
               <h3 className="font-bold">{n.title}</h3>
-              <p className="mt-1 text-sm text-[#14212F]/70">{n.text}</p>
+              <p className="mt-1 text-sm text-[#0B2A7B]/70">{n.text}</p>
               <Link href={n.href} className={`${pill} mt-4 block py-2 text-center text-sm font-semibold`}>{n.label}</Link>
             </div>
           ))}

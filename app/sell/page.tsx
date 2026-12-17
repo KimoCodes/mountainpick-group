@@ -108,19 +108,19 @@ export default async function SellPage() {
   const session = await getSession();
 
   return (
-    <div className="bg-[#F0EEE9] text-[#14212F]">
-      <header className="bg-[#14212F] px-6 pb-24 pt-14 text-center text-white">
+    <div className="bg-[#F1F5FD] text-[#0B2A7B]">
+      <header className="bg-[#0B2A7B] px-6 pb-24 pt-14 text-center text-white">
         <h1 className="text-3xl font-bold tracking-tight md:text-5xl">Sell your software</h1>
         <p className="mx-auto mt-4 max-w-lg text-white/75">You built it. Let buyers find it.</p>
-        <a href="#submit" className="mt-6 inline-block rounded-full bg-[#CBB886] px-7 py-3 text-sm font-semibold text-[#14212F]">Start your submission</a>
+        <a href="#submit" className="mt-6 inline-block rounded-full bg-[#6FAEFF] px-7 py-3 text-sm font-semibold text-[#0B2A7B]">Start your submission</a>
       </header>
 
-      <ol className="mx-auto -mt-12 grid max-w-4xl gap-px overflow-hidden rounded-2xl bg-[#14212F]/10 shadow-lg md:grid-cols-3">
+      <ol className="mx-auto -mt-12 grid max-w-4xl gap-px overflow-hidden rounded-2xl bg-[#0B2A7B]/10 shadow-lg md:grid-cols-3">
         {STEPS.map((step, i) => (
           <li key={step.title} className="bg-white p-6">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#3B5A49] text-sm font-bold text-white">{i + 1}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1F7BF2] text-sm font-bold text-white">{i + 1}</span>
             <h2 className="mt-4 font-bold">{step.title}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#14212F]/70">{step.body}</p>
+            <p className="mt-1 text-sm leading-relaxed text-[#0B2A7B]/70">{step.body}</p>
           </li>
         ))}
       </ol>
@@ -130,7 +130,7 @@ export default async function SellPage() {
           <SellerSubmissionForm initial={session ? { name: session.user.name, email: session.user.email } : undefined} />
         </section>
 
-        <div className="mt-8 divide-y divide-[#14212F]/15 border-y border-[#14212F]/15">
+        <div className="mt-8 divide-y divide-[#0B2A7B]/15 border-y border-[#0B2A7B]/15">
           <details className="py-4">
             <summary className="cursor-pointer font-bold">Commission terms</summary>
             <p className="mt-3 text-sm leading-relaxed">{COMMISSION_TERMS}</p>
@@ -138,7 +138,7 @@ export default async function SellPage() {
           <details className="py-4">
             <summary className="cursor-pointer font-bold">Already submitted?</summary>
             <p className="mt-3 text-sm leading-relaxed">Use your tracking code (MP-XXXXXXXX) and email address to check the review status.</p>
-            <Link href="/sell/status" className="mt-3 inline-block text-sm font-semibold text-[#3B5A49] underline">Check submission status</Link>
+            <Link href="/sell/status" className="mt-3 inline-block text-sm font-semibold text-[#1F7BF2] underline">Check submission status</Link>
           </details>
         </div>
 

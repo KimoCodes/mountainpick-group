@@ -77,12 +77,20 @@ html[data-intro="play"] .intro-letter {
 .reveal .hero-letter { animation: mask-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
 .reveal .hero-rise { animation: content-rise 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
 .reveal .hero-photo { animation: photo-sharpen 1500ms ease-out both; }
+.hero-glass-card {
+  animation: hero-card-float 5.5s ease-in-out infinite;
+  will-change: transform;
+}
 
 @keyframes mask-rise { from { transform: translateY(115%); } to { transform: translateY(0); } }
 @keyframes mask-out { from { transform: translateY(0); } to { transform: translateY(-130%); } }
 @keyframes panel-lift { from { transform: translateY(0); } to { transform: translateY(-100%); } }
 @keyframes content-rise { from { transform: translateY(44px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes photo-sharpen { from { filter: blur(24px); transform: scale(1.06); } to { filter: blur(0); transform: scale(1); } }
+@keyframes hero-card-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -91,6 +99,7 @@ html[data-intro="play"] .intro-letter {
   .home-card:hover { transform: none; }
   .intro { display: none !important; }
   .reveal .hero-letter, .reveal .hero-rise, .reveal .hero-photo { animation: none !important; }
+  .hero-glass-card { animation: none !important; }
   .ta-js .reveal-on-scroll { opacity: 1 !important; transform: none !important; transition: none !important; }
   .hero-parallax { animation: none !important; }
   * { transition-duration: 0.01ms !important; }

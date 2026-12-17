@@ -5,10 +5,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        navy: { DEFAULT: "#152D3C", 900: "#0F2230", 700: "#1E3A4D" },
-        forest: { DEFAULT: "#315B49" },
-        gold: { DEFAULT: "#D0B783", 600: "#7A6535" },
-        ivory: { DEFAULT: "#F1EFE9", 200: "#E6E2D8" },
+        navy: { DEFAULT: "#0B2A7B", 900: "#0B2A7B", 700: "#1F7BF2" },
+        forest: { DEFAULT: "#1F7BF2" },
+        gold: { DEFAULT: "#6FAEFF", 600: "#1F7BF2" },
+        ivory: { DEFAULT: "#F1F5FD", 200: "#E8F1FE" },
       },
       fontFamily: {
         heading: ["var(--font-heading)", "Avenir Next", "Avenir", "system-ui", "sans-serif"],

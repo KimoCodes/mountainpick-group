@@ -87,12 +87,12 @@ export default async function ContactPage({
   const slug = (Array.isArray(raw) ? raw[0] : raw) ?? "";
   const projectRef = slug && slugify(slug) === slug ? await getPublishedProject(slug) : null;
 
-  const pill = "inline-flex items-center gap-3 rounded-full border border-[#3B5A49]/30 bg-white px-4 py-1.5 text-sm text-[#3B5A49]";
+  const pill = "inline-flex items-center gap-3 rounded-full border border-[#1F7BF2]/30 bg-white px-4 py-1.5 text-sm text-[#1F7BF2]";
 
   return (
-    <div className="bg-white px-6 pb-20 text-[#14212F]">
+    <div className="bg-[#F1F5FD] px-6 pb-20 text-[#0B2A7B]">
       <header className="relative mx-auto max-w-5xl py-12">
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-2/3 [background-image:radial-gradient(#3B5A49_1px,transparent_1px),radial-gradient(closest-side,rgba(203,184,134,.4),transparent)] [background-size:24px_24px,100%_100%] [mask-image:radial-gradient(closest-side,black,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-2/3 [background-image:radial-gradient(#1F7BF2_1px,transparent_1px),radial-gradient(closest-side,rgba(111,174,255,.4),transparent)] [background-size:24px_24px,100%_100%] [mask-image:radial-gradient(closest-side,black,transparent)]" />
         <div className="relative">
           <nav aria-label="Breadcrumb" className={pill}>
             <Link href="/">Home</Link>
@@ -100,7 +100,7 @@ export default async function ContactPage({
             <span aria-current="page">Contact</span>
           </nav>
           <h1 className="mt-12 text-4xl font-bold tracking-tight md:text-5xl">Contact us</h1>
-          <p className="mt-4 text-[#14212F]/70">Questions, feedback or an idea for software? Write to us.</p>
+          <p className="mt-4 text-[#0B2A7B]/70">Questions, feedback or an idea for software? Write to us.</p>
         </div>
       </header>
 
@@ -108,23 +108,23 @@ export default async function ContactPage({
         <ul className="space-y-10">
           {routes.map(({ icon: Icon, title, text, href }) => (
             <li key={href}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0EEE9] text-[#3B5A49]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F1FE] text-[#1F7BF2]">
                 <Icon aria-hidden="true" className="h-5 w-5" />
               </span>
               <h2 className="mt-4 font-bold">{title}</h2>
-              <p className="mt-1 text-sm text-[#14212F]/70">{text}</p>
-              <Link href={href} className="mt-1 inline-block text-sm font-semibold text-[#3B5A49] underline">Go there</Link>
+              <p className="mt-1 text-sm text-[#0B2A7B]/70">{text}</p>
+              <Link href={href} className="mt-1 inline-block text-sm font-semibold text-[#1F7BF2] underline">Go there</Link>
             </li>
           ))}
         </ul>
 
         <section>
           <h2 className="text-2xl font-bold">Get in touch</h2>
-          <p className="mb-6 mt-2 text-sm text-[#14212F]/70">
+          <p className="mb-6 mt-2 text-sm text-[#0B2A7B]/70">
             {projectRef ? `Asking about ${projectRef.title}.` : "Tell us who you are and what you have in mind."}
           </p>
           {/* Rounds the fields and button inside the existing form */}
-          <div className="[&_button[type=submit]]:w-full [&_button[type=submit]]:rounded-full [&_button[type=submit]]:bg-gradient-to-r [&_button[type=submit]]:from-[#14212F] [&_button[type=submit]]:to-[#3B5A49] [&_input:not([type=checkbox])]:rounded-lg [&_select]:rounded-lg [&_textarea]:rounded-lg">
+          <div className="[&_button[type=submit]]:w-full [&_button[type=submit]]:rounded-full [&_button[type=submit]]:bg-gradient-to-r [&_button[type=submit]]:from-[#0B2A7B] [&_button[type=submit]]:to-[#1F7BF2] [&_input:not([type=checkbox])]:rounded-lg [&_select]:rounded-lg [&_textarea]:rounded-lg">
             <ContactForm
               projectRef={projectRef ? { slug: projectRef.slug, title: projectRef.title } : undefined}
               defaultCategory={projectRef ? "Project enquiry" : undefined}

@@ -136,6 +136,7 @@ export const siteConfig = {
 
   nav: [
     { label: "About", href: "/about" },
+    { label: "Team", href: "/team" },
     { label: "Our Approach", href: "/approach" },
     { label: "Business Interests", href: "/business-interests" },
     { label: "Governance", href: "/governance" },
