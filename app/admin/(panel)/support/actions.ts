@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -17,6 +19,7 @@ export type StaffReplyState = {
 
 /** Staff reply on a ticket: posts the message, flips to ANSWERED and notifies the buyer. */
 export async function staffReplyTicket(_prev: StaffReplyState, form: FormData): Promise<StaffReplyState> {
+  return withAdminActionLog("staffReplyTicket", async () => {
   const session = await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -73,10 +76,13 @@ export async function staffReplyTicket(_prev: StaffReplyState, form: FormData): 
   revalidatePath("/admin/support");
   revalidatePath("/dashboard/support");
   return { status: "idle" };
+
+  });
 }
 
 /** Staff sets ticket status (open / answered / closed). */
 export async function setTicketStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setTicketStatus", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -94,10 +100,13 @@ export async function setTicketStatus(form: FormData): Promise<void> {
   revalidatePath(`/admin/support/${ticket.id}`);
   revalidatePath("/admin/support");
   revalidatePath("/dashboard/support");
+
+  });
 }
 
 /** Marks the staff side of the thread as read when they open it. */
 export async function markStaffThreadRead(id: string): Promise<void> {
+  return withAdminActionLog("markStaffThreadRead", async () => {
   await requireStaff();
   if (!id) return;
   const ticket = await db.supportTicket.findFirst({ where: { id }, select: { id: true } });
@@ -105,4 +114,6 @@ export async function markStaffThreadRead(id: string): Promise<void> {
   await markTicketRead(id, "staff");
   revalidatePath("/admin/support");
   revalidatePath(`/admin/support/${id}`);
+
+  });
 }

@@ -7,9 +7,9 @@ import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { newReference } from "@/lib/seller-validation";
 import { notifyStaffMembers } from "@/lib/service-requests";
-import { sendOrderPlacedEmail } from "@/lib/email";
 import { validateCheckoutForm, isOrderable } from "@/lib/order-validation";
 import { LISTING_CATEGORIES } from "@/lib/listing-validation";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 export type PlaceOrderState = {
   status: "idle" | "error";
@@ -108,16 +108,18 @@ export async function placeOrder(_prev: PlaceOrderState, form: FormData): Promis
     href: "/admin/orders",
   });
 
-  // Best-effort email — never blocks the order.
-  void sendOrderPlacedEmail({
-    reference,
-    title: listing.title,
-    buyerName: session.user.name,
-    buyerEmail: session.user.email,
-    amount,
-    currency,
-    tierName,
-  }).catch(() => undefined);
+  void notifyAdminEvent({
+    type: "order_placed",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Reference: reference,
+      Listing: listing.title,
+      Amount: `${amount} ${currency}`,
+      Tier: tierName || "Base product",
+    },
+    href: `/admin/orders/${orderId}`,
+    sourceId: orderId,
+  });
 
   revalidatePath("/dashboard/orders");
   revalidatePath("/admin/orders");

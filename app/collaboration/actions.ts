@@ -7,6 +7,7 @@ import { createNotification } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { isBlockedBetween } from "@/lib/collaboration";
 import { validateCollabRequestForm, validateReportForm } from "@/lib/collab-validation";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 const REPORT_TARGET_TYPES = ["user", "project", "direct", "project-message"] as const;
 
@@ -115,7 +116,7 @@ export async function reportTarget(_prev: ReportState, form: FormData): Promise<
   }
 
   try {
-    await db.report.create({
+    const report = await db.report.create({
       data: {
         reporterId: session.user.id,
         targetType,
@@ -123,6 +124,19 @@ export async function reportTarget(_prev: ReportState, form: FormData): Promise<
         reason: result.data.reason,
         details: result.data.details,
       },
+      select: { id: true },
+    });
+    void notifyAdminEvent({
+      type: "moderation_report",
+      actor: `${session.user.name} <${session.user.email}>`,
+      details: {
+        "Target type": targetType,
+        "Target ID": targetId,
+        Reason: result.data.reason,
+        Details: result.data.details || "Not provided",
+      },
+      href: `/admin/reports/${report.id}`,
+      sourceId: report.id,
     });
   } catch {
     return { status: "error", message: "Your report could not be filed. Please try again shortly.", values: result.data };

@@ -3,12 +3,49 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("nodemailer", () => ({ default: { createTransport: vi.fn() } }));
 
+const dbMocks = vi.hoisted(() => ({
+  create: vi.fn(),
+  findMany: vi.fn(),
+  updateMany: vi.fn(),
+  update: vi.fn(),
+  recipientUpdate: vi.fn(),
+  transaction: vi.fn(),
+}));
+
+vi.mock("@/lib/db", () => ({
+  db: {
+    emailDelivery: {
+      create: dbMocks.create,
+      findMany: dbMocks.findMany,
+      updateMany: dbMocks.updateMany,
+      update: dbMocks.update,
+    },
+    adminMessageRecipient: { update: dbMocks.recipientUpdate },
+    $transaction: dbMocks.transaction,
+  },
+}));
+
 const sendMail = vi.fn();
 const transport = { sendMail } as unknown as ReturnType<typeof nodemailer.createTransport>;
 
 describe("platform email templates", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    let queueCall = 0;
+    let queuedRow: Record<string, unknown> | null = null;
+    dbMocks.create.mockImplementation(({ data }) => {
+      queuedRow = { id: "delivery-1", ...data, attempts: 0, adminMessageRecipientId: null };
+      return Promise.resolve({ id: "delivery-1" });
+    });
+    dbMocks.findMany.mockImplementation(() => {
+      queueCall++;
+      if (queueCall % 2 === 1) return Promise.resolve([{ id: "delivery-1" }]);
+      return Promise.resolve([queuedRow]);
+    });
+    dbMocks.updateMany.mockResolvedValue({ count: 1 });
+    dbMocks.update.mockReturnValue({});
+    dbMocks.recipientUpdate.mockReturnValue({});
+    dbMocks.transaction.mockResolvedValue([]);
     vi.stubEnv("SMTP_HOST", "smtp.test.invalid");
     vi.stubEnv("SMTP_PORT", "587");
     vi.stubEnv("SMTP_USER", "test-user");

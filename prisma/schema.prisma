@@ -177,6 +177,38 @@ enum SupportStatus {
   CLOSED
 }
 
+enum EmailDeliveryStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+enum AdminMessageChannel {
+  IN_APP
+  EMAIL
+  BOTH
+}
+
+enum AdminMessageAudience {
+  ONE
+  SELECTED
+  ALL
+  INQUIRY
+}
+
+enum AdminMessageRecipientType {
+  USER
+  INQUIRY
+}
+
+enum AdminMessageDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  NOT_APPLICABLE
+}
+
 model Listing {
   id          String           @id @default(cuid())
   slug        String           @unique
@@ -668,6 +700,10 @@ model User {
   assignedContactInquiries ContactInquiry[] @relation("ContactInquiryAssignee")
   inquiryNotes             InquiryNote[]
   notifications            Notification[]
+  adminMessagesSent        AdminMessage[]          @relation("AdminMessageSender")
+  adminMessageRecipients   AdminMessageRecipient[] @relation("AdminMessageRecipientUser")
+  adminActionLogs          AdminActionLog[]       @relation("AdminActionLogActor")
+  emailPreference          EmailPreference?
 
   serviceRequests   ServiceRequest[]       @relation("ServiceRequestOwner")
   proposalsCreated  Proposal[]             @relation("ProposalAuthor")
@@ -732,6 +768,113 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([userId, read, createdAt])
+}
+
+/// Durable email outbox. The queue processor retries provider failures without
+/// blocking the action that created the email.
+model EmailDelivery {
+  id        String              @id @default(cuid())
+  to        String
+  subject   String
+  text      String
+  html      String
+  replyTo   String?
+  eventType String?
+  sourceId  String?
+  status    EmailDeliveryStatus @default(PENDING)
+  attempts  Int                 @default(0)
+  nextAttemptAt DateTime        @default(now())
+  leaseUntil    DateTime?
+  lastError     String?
+  sentAt        DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  adminMessageRecipientId String?               @unique
+  adminMessageRecipient   AdminMessageRecipient? @relation(fields: [adminMessageRecipientId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+  @@index([eventType, sourceId])
+}
+
+/// A message sent from the admin dashboard. Recipient rows preserve the
+/// delivery status and a snapshot of the recipient at send time.
+model AdminMessage {
+  id            String                 @id @default(cuid())
+  senderId      String?
+  sender        User?                  @relation("AdminMessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+  senderName    String
+  subject       String
+  body          String
+  channel       AdminMessageChannel
+  audience      AdminMessageAudience
+  isMarketing   Boolean                @default(false)
+  recipientCount Int
+  createdAt     DateTime               @default(now())
+
+  recipients AdminMessageRecipient[]
+
+  @@index([senderId, createdAt])
+  @@index([createdAt])
+}
+
+model AdminMessageRecipient {
+  id                 String                     @id @default(cuid())
+  messageId          String
+  message            AdminMessage               @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  recipientType      AdminMessageRecipientType
+  recipientId        String?
+  recipientUserId    String?
+  recipientUser      User?                      @relation("AdminMessageRecipientUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  recipientName      String
+  recipientEmail     String
+  inAppStatus        AdminMessageDeliveryStatus @default(NOT_APPLICABLE)
+  emailStatus        AdminMessageDeliveryStatus @default(NOT_APPLICABLE)
+  notificationId     String?
+  inAppError         String?
+  emailError         String?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  emailDelivery EmailDelivery?
+
+  @@index([messageId])
+  @@index([recipientUserId])
+  @@index([recipientType, recipientId])
+}
+
+enum AdminActionStatus {
+  SUCCESS
+  FAILED
+}
+
+/// Persistent audit trail for admin server actions.
+model AdminActionLog {
+  id         String            @id @default(cuid())
+  action     String
+  status     AdminActionStatus
+  actorId    String?
+  actor      User?             @relation("AdminActionLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName  String?
+  actorEmail String?
+  error      String?
+  createdAt  DateTime          @default(now())
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([action, createdAt])
+}
+
+/// Marketing unsubscribe preference. A token is generated only when a
+/// marketing email is first sent to the user.
+model EmailPreference {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unsubscribeToken    String    @unique
+  marketingOptedOutAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 }
 
 model Session {

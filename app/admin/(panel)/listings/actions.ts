@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
@@ -7,6 +9,7 @@ import { db } from "@/lib/db";
 import { getListingById, listingSlugExists } from "@/lib/listings";
 import { isListingCategory, validateListingForm, validateProductTiersJson, validateProductUpdateForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
 import { collectFiles, MAX_IMAGE_FILES, saveUpload } from "@/lib/uploads";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 export type AdminListingState = {
   status: "idle" | "error" | "success";
@@ -58,7 +61,8 @@ async function handleUploads(
 }
 
 export async function createListing(_prev: AdminListingState, form: FormData): Promise<AdminListingState> {
-  await requireStaff();
+  return withAdminActionLog("createListing", async () => {
+  const session = await requireStaff();
 
   const result = validateListingForm(form);
   if (!result.ok) {
@@ -89,12 +93,26 @@ export async function createListing(_prev: AdminListingState, form: FormData): P
       images: { create: uploads.images },
     },
   });
+  void notifyAdminEvent({
+    type: "listing_created",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Title: listing.title,
+      Category: listing.category,
+      Status: listing.published ? "Published" : "Draft",
+    },
+    href: `/admin/listings/${listing.id}`,
+    sourceId: listing.id,
+  });
 
   revalidateListingPages(listing.slug);
   redirect(`/admin/listings/${listing.id}`);
+
+  });
 }
 
 export async function updateListing(id: string, _prev: AdminListingState, form: FormData): Promise<AdminListingState> {
+  return withAdminActionLog("updateListing", async () => {
   await requireStaff();
 
   const existing = await getListingById(id);
@@ -149,27 +167,46 @@ export async function updateListing(id: string, _prev: AdminListingState, form: 
 
   revalidateListingPages(data.slug);
   redirect(`/admin/listings/${id}`);
+
+  });
 }
 
 const TOGGLE_FLAGS = ["published", "archived", "featured"] as const;
 type ToggleFlag = (typeof TOGGLE_FLAGS)[number];
 
 export async function toggleListingFlag(form: FormData): Promise<void> {
-  await requireStaff();
+  return withAdminActionLog("toggleListingFlag", async () => {
+  const session = await requireStaff();
 
   const id = String(form.get("id") ?? "");
   const flag = String(form.get("flag") ?? "") as ToggleFlag;
   if (!id || !TOGGLE_FLAGS.includes(flag)) return;
 
-  const listing = await db.listing.findUnique({ where: { id }, select: { id: true, slug: true, category: true, published: true, archived: true, featured: true } });
+  const listing = await db.listing.findUnique({
+    where: { id },
+    select: { id: true, slug: true, title: true, category: true, published: true, archived: true, featured: true },
+  });
   if (!listing) return;
   if (flag === "published" && !listing.published && !isListingCategory(listing.category)) return;
 
-  await db.listing.update({ where: { id }, data: { [flag]: !listing[flag] } });
+  const nextValue = !listing[flag];
+  await db.listing.update({ where: { id }, data: { [flag]: nextValue } });
+  if (flag === "published" && nextValue) {
+    void notifyAdminEvent({
+      type: "listing_published",
+      actor: `${session.user.name} <${session.user.email}>`,
+      details: { Title: listing.title, Category: listing.category },
+      href: `/admin/listings/${listing.id}`,
+      sourceId: listing.id,
+    });
+  }
   revalidateListingPages(listing.slug);
+
+  });
 }
 
 export async function deleteListing(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteListing", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -181,6 +218,8 @@ export async function deleteListing(form: FormData): Promise<void> {
   await db.listing.delete({ where: { id } });
   revalidateListingPages(listing.slug);
   redirect("/admin/listings");
+
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -200,6 +239,7 @@ export type TiersState = {
  * ids no longer present are deleted (orders keep their snapshots).
  */
 export async function saveProductTiers(listingId: string, _prev: TiersState, form: FormData): Promise<TiersState> {
+  return withAdminActionLog("saveProductTiers", async () => {
   await requireStaff();
 
   const listing = await db.listing.findUnique({ where: { id: listingId }, select: { id: true } });
@@ -252,6 +292,8 @@ export async function saveProductTiers(listingId: string, _prev: TiersState, for
     message: "Pricing tiers saved.",
     rows: saved.map((t) => ({ ...t, price: t.price.toString(), description: t.description ?? "" })),
   };
+
+  });
 }
 
 export type ProductUpdateFormState = {
@@ -262,6 +304,7 @@ export type ProductUpdateFormState = {
 };
 
 export async function addProductUpdate(listingId: string, _prev: ProductUpdateFormState, form: FormData): Promise<ProductUpdateFormState> {
+  return withAdminActionLog("addProductUpdate", async () => {
   await requireStaff();
 
   const listing = await db.listing.findUnique({ where: { id: listingId }, select: { id: true } });
@@ -282,9 +325,12 @@ export async function addProductUpdate(listingId: string, _prev: ProductUpdateFo
   revalidatePath("/buy-sell");
   revalidatePath("/buy-sell/[slug]", "page");
   return { status: "idle" };
+
+  });
 }
 
 export async function deleteProductUpdate(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteProductUpdate", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -295,4 +341,6 @@ export async function deleteProductUpdate(form: FormData): Promise<void> {
   revalidatePath(`/admin/listings/${listingId}`);
   revalidatePath("/buy-sell");
   revalidatePath("/buy-sell/[slug]", "page");
+
+  });
 }

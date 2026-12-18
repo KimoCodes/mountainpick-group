@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -8,6 +10,7 @@ const STATUSES = ["OPEN", "RESOLVED", "DISMISSED"] as const;
 
 /** Resolve or dismiss a report with an optional moderation note. */
 export async function setReportStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setReportStatus", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -24,4 +27,6 @@ export async function setReportStatus(form: FormData): Promise<void> {
 
   revalidatePath("/admin/reports");
   revalidatePath(`/admin/reports/${id}`);
+
+  });
 }

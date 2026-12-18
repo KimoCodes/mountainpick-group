@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
@@ -12,6 +14,7 @@ export type LoginState = {
 };
 
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
+  return withAdminActionLog("login", async () => {
   const email = String(form.get("email") ?? "")
     .trim()
     .toLowerCase();
@@ -39,9 +42,14 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   }
   // Staff continue to /admin; a non-staff account signing in here lands on its dashboard.
   redirect(homeForRole(role));
+
+  });
 }
 
 export async function logout(): Promise<void> {
+  return withAdminActionLog("logout", async () => {
   await auth.api.signOut({ headers: await headers() });
   redirect("/admin/login");
+
+  });
 }

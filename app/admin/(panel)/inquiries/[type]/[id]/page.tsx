@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteInquiryButton } from "@/components/admin/DeleteInquiryButton";
+import { InquiryReplyForm } from "@/components/admin/InquiryReplyForm";
 import {
   FollowUpMarker,
   formatDate,
@@ -34,7 +35,7 @@ export default async function InquiryDetailPage({
 }: {
   params: Promise<{ type: string; id: string }>;
 }) {
-  await requireStaff();
+  const session = await requireStaff();
   const { type: typeRaw, id } = await params;
   if (!isInquiryType(typeRaw) || !id) notFound();
 
@@ -111,6 +112,16 @@ export default async function InquiryDetailPage({
         )}
         <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-navy/80">{inquiry.message}</p>
       </section>
+
+      {session.user.role === "admin" ? (
+        <section className="mt-6 border border-navy/10 bg-white p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Email reply</h2>
+          <p className="mt-2 text-sm text-navy/70">
+            Reply directly to {inquiry.name} at {inquiry.email}. This does not require an account.
+          </p>
+          <InquiryReplyForm inquiryId={inquiry.id} inquiryType={inquiry.type} subject={subject} />
+        </section>
+      ) : null}
 
       <section className="mt-6 border border-navy/10 bg-white p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-navy/70">Workflow</h2>

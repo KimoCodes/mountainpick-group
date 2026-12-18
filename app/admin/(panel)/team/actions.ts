@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
@@ -45,6 +47,7 @@ export async function createTeamMember(
   _prev: AdminTeamMemberState,
   form: FormData,
 ): Promise<AdminTeamMemberState> {
+  return withAdminActionLog("createTeamMember", async () => {
   await requireStaff();
   const result = validateTeamMemberForm(form);
   if (!result.ok) {
@@ -71,6 +74,8 @@ export async function createTeamMember(
   });
   revalidateTeamPages(member.slug);
   redirect(`/admin/team/${member.id}`);
+
+  });
 }
 
 export async function updateTeamMember(
@@ -78,6 +83,7 @@ export async function updateTeamMember(
   _prev: AdminTeamMemberState,
   form: FormData,
 ): Promise<AdminTeamMemberState> {
+  return withAdminActionLog("updateTeamMember", async () => {
   await requireStaff();
   const existing = await getTeamMemberById(id);
   if (!existing) return { status: "error", message: "This team member no longer exists." };
@@ -108,9 +114,12 @@ export async function updateTeamMember(
   });
   revalidateTeamPages(result.data.slug);
   redirect(`/admin/team/${id}`);
+
+  });
 }
 
 export async function toggleTeamMemberPublished(form: FormData): Promise<void> {
+  return withAdminActionLog("toggleTeamMemberPublished", async () => {
   await requireStaff();
   const id = String(form.get("id") ?? "");
   if (!id) return;
@@ -124,9 +133,12 @@ export async function toggleTeamMemberPublished(form: FormData): Promise<void> {
     data: { published: !member.published },
   });
   revalidateTeamPages(member.slug);
+
+  });
 }
 
 export async function deleteTeamMember(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteTeamMember", async () => {
   await requireStaff();
   const id = String(form.get("id") ?? "");
   if (!id) return;
@@ -138,4 +150,6 @@ export async function deleteTeamMember(form: FormData): Promise<void> {
   await db.teamMember.delete({ where: { id } });
   revalidateTeamPages(member.slug);
   redirect("/admin/team");
+
+  });
 }

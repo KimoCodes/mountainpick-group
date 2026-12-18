@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import type { CleanEnquiry } from "@/lib/contact-validation";
 import type { CleanListingInquiry } from "@/lib/listing-validation";
+import { db } from "@/lib/db";
 import { siteConfig } from "@/lib/site-config";
 
 export type SendResult = "sent" | "not_configured" | "failed";
@@ -13,7 +14,7 @@ type Delivery = {
   replyTo?: string;
 };
 
-type EmailTemplate = {
+export type EmailTemplate = {
   eyebrow: string;
   title: string;
   intro: string;
@@ -21,6 +22,7 @@ type EmailTemplate = {
   messageLabel?: string;
   message?: string;
   cta?: { label: string; href: string };
+  unsubscribeUrl?: string;
 };
 
 function smtpConfigured(): boolean {
@@ -41,7 +43,7 @@ function brandedFrom(configured: string): string {
   return `Tensorafrica <${address}>`;
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   const entities: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
@@ -61,7 +63,7 @@ function safeHref(value: string): string {
   }
 }
 
-function renderEmail(template: EmailTemplate): { text: string; html: string } {
+export function renderEmail(template: EmailTemplate): { text: string; html: string } {
   const safeSiteUrl = escapeHtml(siteConfig.url);
   const detailsText = (template.details ?? []).map(({ label, value }) => `${label}: ${value}`);
   const text = [
@@ -74,6 +76,7 @@ function renderEmail(template: EmailTemplate): { text: string; html: string } {
     ...(detailsText.length ? ["", ...detailsText] : []),
     ...(template.message ? ["", template.messageLabel ?? "Message", template.message] : []),
     ...(template.cta ? ["", `${template.cta.label}:`, safeHref(template.cta.href)] : []),
+    ...(template.unsubscribeUrl ? ["", "Unsubscribe:", safeHref(template.unsubscribeUrl)] : []),
     "",
     siteConfig.tagline,
     siteConfig.url,
@@ -93,6 +96,10 @@ function renderEmail(template: EmailTemplate): { text: string; html: string } {
     <p style="margin:26px 0 0;">
       <a href="${escapeHtml(safeHref(template.cta.href))}" style="display:inline-block;padding:13px 20px;border-radius:999px;background:#315b49;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">${escapeHtml(template.cta.label)}</a>
     </p>` : "";
+    const unsubscribe = template.unsubscribeUrl ? `
+      <p style="margin:24px 0 0;color:#65727a;font-size:12px;line-height:1.5;">
+        <a href="${escapeHtml(safeHref(template.unsubscribeUrl))}" style="color:#315b49;text-decoration:underline;">Unsubscribe from marketing email</a>
+      </p>` : "";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -112,6 +119,7 @@ function renderEmail(template: EmailTemplate): { text: string; html: string } {
             ${detailRows ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:22px;border:1px solid #e6e9e5;border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden;">${detailRows}</table>` : ""}
             ${message}
             ${cta}
+            ${unsubscribe}
           </td></tr>
           <tr><td style="padding:18px 8px 0;color:#65727a;font-size:12px;line-height:1.6;">
             <div>Tensorafrica · ${escapeHtml(siteConfig.tagline)}</div>
@@ -127,40 +135,17 @@ function renderEmail(template: EmailTemplate): { text: string; html: string } {
 }
 
 /**
- * Single delivery path used by all platform emails. Order: SMTP (Brevo et al.) first,
- * then the Resend REST API. Credentials come only from server environment variables.
+ * Provider delivery path used by the queue. Resend is preferred when configured;
+ * SMTP is the fallback. Credentials come only from server environment variables.
  */
-async function deliver({ to, subject, text, html, replyTo }: Delivery): Promise<SendResult> {
+export async function deliverEmail({ to, subject, text, html, replyTo }: Delivery): Promise<SendResult> {
   if (!to) return "not_configured";
 
-  if (smtpConfigured()) {
-    const port = Number(process.env.SMTP_PORT ?? 587);
-    const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-    });
-    try {
-      await transport.sendMail({
-        from: brandedFrom(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.CONTACT_TO_EMAIL || to),
-        to,
-        ...(replyTo ? { replyTo } : {}),
-        subject,
-        text,
-        html,
-      });
-      return "sent";
-    } catch {
-      console.error("email: SMTP delivery failed"); // no personal data logged
-      return "failed";
-    }
-  }
+  const provider = process.env.EMAIL_PROVIDER?.toLowerCase();
+  const preferResend =
+    provider === "resend" || (provider !== "smtp" && resendConfigured());
 
-  if (resendConfigured()) {
+  if (preferResend && resendConfigured()) {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.CONTACT_FROM_EMAIL;
     if (!apiKey || !from) return "not_configured";
@@ -189,10 +174,223 @@ async function deliver({ to, subject, text, html, replyTo }: Delivery): Promise<
     }
   }
 
+  if (smtpConfigured()) {
+    const port = Number(process.env.SMTP_PORT ?? 587);
+    const transport = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
+    });
+    try {
+      await transport.sendMail({
+        from: brandedFrom(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.CONTACT_TO_EMAIL || to),
+        to,
+        ...(replyTo ? { replyTo } : {}),
+        subject,
+        text,
+        html,
+      });
+      return "sent";
+    } catch {
+      console.error("email: SMTP delivery failed"); // no personal data logged
+      return "failed";
+    }
+  }
+
   return "not_configured";
 }
 
-/** Sends via the Resend REST API or SMTP. Credentials come only from server environment variables. */
+export type EnqueueEmailInput = Delivery & {
+  eventType?: string;
+  sourceId?: string;
+  adminMessageRecipientId?: string;
+};
+
+const EMAIL_MAX_ATTEMPTS = 5;
+const EMAIL_CLAIM_MS = 5 * 60 * 1000;
+
+function retryDelayMs(attempt: number): number {
+  return [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000, 24 * 60 * 60_000][
+    Math.max(0, Math.min(attempt - 1, 4))
+  ];
+}
+
+/** Adds a durable email to the outbox. Provider delivery is deliberately detached. */
+export async function enqueueEmail(
+  input: EnqueueEmailInput,
+  processImmediately = true,
+): Promise<string | null> {
+  if (!input.to) return null;
+
+  try {
+    const row = await db.emailDelivery.create({
+      data: {
+        to: input.to,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+        replyTo: input.replyTo ?? null,
+        eventType: input.eventType ?? null,
+        sourceId: input.sourceId ?? null,
+        adminMessageRecipientId: input.adminMessageRecipientId ?? null,
+        status: "PENDING",
+        attempts: 0,
+        nextAttemptAt: new Date(),
+      },
+      select: { id: true },
+    });
+
+    // Immediate best-effort attempt; the cron/worker endpoint remains the
+    // durable retry path if this process exits before delivery completes.
+    if (processImmediately) {
+      void processEmailQueue().catch(() => {
+        console.error("email: immediate queue processing failed");
+      });
+    }
+    return row.id;
+  } catch {
+    console.error("email: queue write failed");
+    return null;
+  }
+}
+
+export type EmailQueueResult = {
+  sent: number;
+  failed: number;
+  skipped: number;
+};
+
+/** Claims and processes the durable email queue. Safe to invoke from a cron/worker. */
+export async function processEmailQueue(): Promise<EmailQueueResult> {
+  const now = new Date();
+  const candidates = await db.emailDelivery.findMany({
+    where: {
+      attempts: { lt: EMAIL_MAX_ATTEMPTS },
+      OR: [
+        { status: "PENDING", nextAttemptAt: { lte: now } },
+        { status: "PROCESSING", leaseUntil: { lte: now } },
+      ],
+    },
+    orderBy: [{ nextAttemptAt: "asc" }],
+    take: 20,
+    select: { id: true },
+  });
+
+  if (candidates.length === 0) return { sent: 0, failed: 0, skipped: 0 };
+
+  const ids = candidates.map((row) => row.id);
+  const leaseUntil = new Date(now.getTime() + EMAIL_CLAIM_MS);
+  await db.emailDelivery.updateMany({
+    where: {
+      id: { in: ids },
+      attempts: { lt: EMAIL_MAX_ATTEMPTS },
+      OR: [
+        { status: "PENDING", nextAttemptAt: { lte: now } },
+        { status: "PROCESSING", leaseUntil: { lte: now } },
+      ],
+    },
+    data: { status: "PROCESSING", leaseUntil },
+  });
+
+  const rows = await db.emailDelivery.findMany({
+    where: { id: { in: ids }, status: "PROCESSING", leaseUntil },
+    select: {
+      id: true,
+      to: true,
+      subject: true,
+      text: true,
+      html: true,
+      replyTo: true,
+      attempts: true,
+      adminMessageRecipientId: true,
+    },
+  });
+
+  let sent = 0;
+  let failed = 0;
+  for (const row of rows) {
+    const result = await deliverEmail({
+      to: row.to,
+      subject: row.subject,
+      text: row.text,
+      html: row.html,
+      replyTo: row.replyTo ?? undefined,
+    });
+
+    const attempt = row.attempts + 1;
+    if (result === "sent") {
+      await db.$transaction([
+        db.emailDelivery.update({
+          where: { id: row.id },
+          data: {
+            status: "SENT",
+            attempts: attempt,
+            leaseUntil: null,
+            lastError: null,
+            sentAt: new Date(),
+          },
+        }),
+        ...(row.adminMessageRecipientId
+          ? [
+              db.adminMessageRecipient.update({
+                where: { id: row.adminMessageRecipientId },
+                data: { emailStatus: "SENT", emailError: null },
+              }),
+            ]
+          : []),
+      ]);
+      sent++;
+      continue;
+    }
+
+    const terminal = attempt >= EMAIL_MAX_ATTEMPTS;
+    const error = result === "not_configured" ? "Email provider is not configured" : "Email provider delivery failed";
+    await db.$transaction([
+      db.emailDelivery.update({
+        where: { id: row.id },
+        data: {
+          status: terminal ? "FAILED" : "PENDING",
+          attempts: attempt,
+          leaseUntil: null,
+          nextAttemptAt: terminal ? new Date() : new Date(Date.now() + retryDelayMs(attempt)),
+          lastError: error,
+        },
+      }),
+      ...(row.adminMessageRecipientId
+        ? [
+            db.adminMessageRecipient.update({
+              where: { id: row.adminMessageRecipientId },
+              data: {
+                emailStatus: terminal ? "FAILED" : "PENDING",
+                emailError: terminal ? error : null,
+              },
+            }),
+          ]
+        : []),
+    ]);
+    failed++;
+  }
+
+  return { sent, failed, skipped: candidates.length - rows.length };
+}
+
+async function queueDelivery(input: Delivery): Promise<SendResult> {
+  const id = await enqueueEmail(input, false);
+  if (!id) return "failed";
+  try {
+    await processEmailQueue();
+    return "sent";
+  } catch {
+    console.error("email: queued delivery processing failed");
+    return "sent";
+  }
+}
+
+/** Queues platform email for durable delivery. Credentials come only from server environment variables. */
 export async function sendEnquiryEmail(e: CleanEnquiry): Promise<SendResult> {
   const email = renderEmail({
     eyebrow: "New contact enquiry",
@@ -210,7 +408,7 @@ export async function sendEnquiryEmail(e: CleanEnquiry): Promise<SendResult> {
     message: e.message,
   });
 
-  return deliver({
+  return queueDelivery({
     to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Tensorafrica] New enquiry: ${e.subject}`.slice(0, 200),
     ...email,
@@ -238,7 +436,7 @@ export async function sendListingInquiryEmail(
     message: inquiry.message,
   });
 
-  return deliver({
+  return queueDelivery({
     to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Tensorafrica] Listing enquiry: ${listing.title}`.slice(0, 200),
     ...email,
@@ -279,7 +477,7 @@ export async function sendServiceRequestEmail(req: {
     message: req.description,
   });
 
-  return deliver({
+  return queueDelivery({
     to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Tensorafrica] New software request: ${req.title}`.slice(0, 200),
     ...email,
@@ -313,7 +511,7 @@ export async function sendTrackingConfirmationEmail(opts: {
     cta: { label: "Check your request status", href: trackUrl },
   });
 
-  return deliver({
+  return queueDelivery({
     to: opts.to,
     subject: `[Tensorafrica] We received your request · ${opts.reference}`.slice(0, 200),
     ...email,
@@ -339,7 +537,7 @@ export async function sendVerificationEmail(opts: {
     cta: { label: "Confirm email address", href: safeHref(opts.url) },
   });
 
-  return deliver({
+  return queueDelivery({
     to: opts.to,
     subject: "[Tensorafrica] Confirm your email address",
     ...email,
@@ -373,7 +571,7 @@ export async function sendOrderPlacedEmail(order: {
     ],
   });
 
-  return deliver({
+  return queueDelivery({
     to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Tensorafrica] New order: ${order.title}`.slice(0, 200),
     ...email,
@@ -402,7 +600,7 @@ export async function sendOrderFulfilledEmail(order: {
     cta: { label: "View your order", href: safeHref(`${base}/dashboard/orders`) },
   });
 
-  return deliver({
+  return queueDelivery({
     to: `${order.buyerName} <${order.buyerEmail}>`,
     subject: `[Tensorafrica] Order delivered · ${order.reference}`.slice(0, 200),
     ...email,
@@ -431,7 +629,7 @@ export async function sendSupportTicketEmail(ticket: {
     message: ticket.body,
   });
 
-  return deliver({
+  return queueDelivery({
     to: process.env.CONTACT_TO_EMAIL || "",
     subject: `[Tensorafrica] Support ticket: ${ticket.subject}`.slice(0, 200),
     ...email,
@@ -456,7 +654,7 @@ export async function sendSupportReplyEmail(reply: {
     cta: { label: "Open the ticket", href: safeHref(`${base}/dashboard/support`) },
   });
 
-  return deliver({
+  return queueDelivery({
     to: reply.to,
     subject: `[Tensorafrica] Support reply · ${reply.reference}`.slice(0, 200),
     ...email,

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/admin-auth";
 import { getProfileForUser } from "@/lib/profiles";
 import { ProfileForm } from "@/components/profile/ProfileForm";
+import { DeleteAccountForm } from "@/components/profile/DeleteAccountForm";
 import { MARKETPLACE_COMMISSION_PERCENT } from "@/lib/commission";
 
 export const metadata: Metadata = { title: "My profile" };
@@ -42,6 +43,9 @@ export default async function ProfilePage() {
             </Link>
           </div>
         </div>
+        <div className="mt-10 max-w-2xl">
+          <DeleteAccountForm />
+        </div>
       </>
     );
   }
@@ -71,6 +75,9 @@ export default async function ProfilePage() {
           Projects you submit from <Link href="/dashboard/projects" className="font-medium text-forest underline-offset-4 hover:underline">My projects</Link>{" "}
           appear on your public page once approved and published.
         </p>
+      </div>
+      <div className="mt-10 max-w-2xl">
+        <DeleteAccountForm />
       </div>
     </>
   );

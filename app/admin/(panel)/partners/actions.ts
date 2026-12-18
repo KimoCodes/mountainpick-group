@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
@@ -45,6 +47,7 @@ async function resolveLogo(
 }
 
 export async function createPartner(_prev: AdminPartnerState, form: FormData): Promise<AdminPartnerState> {
+  return withAdminActionLog("createPartner", async () => {
   await requireStaff();
 
   const result = validatePartnerForm(form);
@@ -75,9 +78,12 @@ export async function createPartner(_prev: AdminPartnerState, form: FormData): P
 
   revalidatePartnerPages(partner.slug);
   redirect(`/admin/partners/${partner.id}`);
+
+  });
 }
 
 export async function updatePartner(id: string, _prev: AdminPartnerState, form: FormData): Promise<AdminPartnerState> {
+  return withAdminActionLog("updatePartner", async () => {
   await requireStaff();
 
   const existing = await getPartnerById(id);
@@ -112,12 +118,15 @@ export async function updatePartner(id: string, _prev: AdminPartnerState, form: 
 
   revalidatePartnerPages(data.slug);
   redirect(`/admin/partners/${id}`);
+
+  });
 }
 
 const TOGGLE_FLAGS = ["published", "featured"] as const;
 type ToggleFlag = (typeof TOGGLE_FLAGS)[number];
 
 export async function togglePartnerFlag(form: FormData): Promise<void> {
+  return withAdminActionLog("togglePartnerFlag", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -132,9 +141,12 @@ export async function togglePartnerFlag(form: FormData): Promise<void> {
 
   await db.partner.update({ where: { id }, data: { [flag]: !partner[flag] } });
   revalidatePartnerPages(partner.slug);
+
+  });
 }
 
 export async function deletePartner(form: FormData): Promise<void> {
+  return withAdminActionLog("deletePartner", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -146,4 +158,6 @@ export async function deletePartner(form: FormData): Promise<void> {
   await db.partner.delete({ where: { id } });
   revalidatePartnerPages(partner.slug);
   redirect("/admin/partners");
+
+  });
 }

@@ -3,10 +3,11 @@
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/admin-auth";
-import { sendListingInquiryEmail, sendTrackingConfirmationEmail } from "@/lib/email";
+import { sendTrackingConfirmationEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { validateListingInquiry, type ListingInquiryState } from "@/lib/listing-validation";
 import { newReference } from "@/lib/seller-validation";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
@@ -58,7 +59,7 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
   const reference = newReference();
   const session = await getSession();
   try {
-    await db.listingInquiry.create({
+    const inquiry = await db.listingInquiry.create({
       data: {
         reference,
         listingId: listing.id,
@@ -68,6 +69,18 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
         message: result.data.message,
         userId: session?.user.id ?? null,
       },
+      select: { id: true },
+    });
+    void notifyAdminEvent({
+      type: "listing_inquiry",
+      actor: `${result.data.name} <${result.data.email}>`,
+      details: {
+        Reference: reference,
+        Listing: listing.title,
+        Phone: result.data.phone || "Not provided",
+      },
+      href: `/admin/inquiries/listing/${inquiry.id}`,
+      sourceId: inquiry.id,
     });
   } catch {
     return {
@@ -77,17 +90,17 @@ export async function submitListingInquiry(_prev: ListingInquiryState, form: For
     };
   }
 
-  await sendListingInquiryEmail(result.data, { title: listing.title, slug: listing.slug });
-  const confirmation = await sendTrackingConfirmationEmail({
+  void sendTrackingConfirmationEmail({
     to: result.data.email,
     name: result.data.name,
     reference,
     received: `your inquiry about "${listing.title}"`,
     trackPath: "/track",
-  });
-  if (confirmation === "failed") {
-    console.warn("listing inquiry: stored but confirmation email failed"); // no personal data logged
-  }
+  })
+    .then((confirmation) => {
+      if (confirmation === "failed") console.warn("listing inquiry: confirmation email failed");
+    })
+    .catch(() => console.warn("listing inquiry: confirmation email request failed"));
 
   return {
     status: "success",

@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { validateServiceRequestForm, type ServiceRequestFormState } from "@/lib/service-request-validation";
 import { rateLimit } from "@/lib/rate-limit";
-import { sendServiceRequestEmail, sendTrackingConfirmationEmail } from "@/lib/email";
+import { sendTrackingConfirmationEmail } from "@/lib/email";
 import { newReference } from "@/lib/seller-validation";
 import { notifyStaffMembers } from "@/lib/service-requests";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
@@ -48,7 +49,7 @@ export async function submitServiceRequest(_prev: ServiceRequestFormState, form:
   // 5. Store first — the admin requests inbox is the delivery channel. Email is best-effort.
   const reference = newReference();
   try {
-    await db.serviceRequest.create({
+    const request = await db.serviceRequest.create({
       data: {
         reference,
         name: result.data.name,
@@ -62,6 +63,21 @@ export async function submitServiceRequest(_prev: ServiceRequestFormState, form:
         timeline: result.data.timeline || null,
         source: "public",
       },
+      select: { id: true },
+    });
+    void notifyAdminEvent({
+      type: "project_request",
+      actor: `${result.data.name} <${result.data.email}>`,
+      details: {
+        Reference: reference,
+        Title: result.data.title,
+        Category: result.data.category,
+        Source: "public",
+        Budget: result.data.budget || "Not provided",
+        Timeline: result.data.timeline || "Not provided",
+      },
+      href: `/admin/requests/${request.id}`,
+      sourceId: request.id,
     });
   } catch {
     return {
@@ -78,24 +94,17 @@ export async function submitServiceRequest(_prev: ServiceRequestFormState, form:
     href: "/admin/requests",
   });
 
-  const notified = await sendServiceRequestEmail({
-    ...result.data,
-    reference,
-    source: "public",
-  });
-  if (notified === "failed") {
-    console.warn("start-a-project: request stored but notification email failed"); // no personal data logged
-  }
-  const confirmation = await sendTrackingConfirmationEmail({
+  void sendTrackingConfirmationEmail({
     to: result.data.email,
     name: result.data.name,
     reference,
     received: `your project request "${result.data.title}"`,
     trackPath: "/track",
-  });
-  if (confirmation === "failed") {
-    console.warn("start-a-project: request stored but confirmation email failed"); // no personal data logged
-  }
+  })
+    .then((confirmation) => {
+      if (confirmation === "failed") console.warn("start-a-project: confirmation email failed");
+    })
+    .catch(() => console.warn("start-a-project: confirmation email request failed"));
 
   redirect(`/thank-you?ref=${reference}`);
 }

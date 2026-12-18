@@ -64,12 +64,13 @@ is the only user source. Sign-in is rate-limited (10 per 15 min per email).
 
 Contact submissions are stored in the database first (visible under **Admin → Inquiries**), so the
 form works without any email configuration. Notification emails (contact + listing inquiries) go
-to `CONTACT_TO_EMAIL` through the first configured provider:
+to `CONTACT_TO_EMAIL` through the configured provider:
 
-1. **SMTP** — set `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`
+1. **Resend (recommended)** — set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and
+   `CONTACT_FROM_EMAIL` (from-address on a Resend-verified domain).
+2. **SMTP** — set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`,
+   `SMTP_PASS` and `SMTP_FROM`
    (used by Brevo: `smtp-relay.brevo.com`).
-2. **Resend** — set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` (from-address on a Resend-verified
-   domain).
 
 Failures are logged and never block the submission.
 
@@ -81,6 +82,40 @@ Behind Nginx, forward the real client address with `proxy_set_header X-Real-IP $
 
 Enquiries opened from a project page (`/contact?project=<slug>`) are tagged with the project
 reference in the stored record and the email.
+
+## Admin notifications, email queue and messaging
+
+- `ADMIN_NOTIFICATION_EMAIL` receives durable notifications for registrations, account deletion,
+  inquiries, project requests, seller submissions, listing creation/publication, orders,
+  support tickets/replies, proposal decisions, client request replies, order cancellations and
+  moderation reports. Each email includes the event, actor, key details, an
+  `Africa/Kigali` timestamp and an admin dashboard link.
+- Email delivery is stored in a database outbox (`EmailDelivery`) and retried with bounded
+  exponential backoff. The action that created the email never waits for provider delivery.
+- **Admin → Messages** is admin-only. It can send in-app, email or both to one user, selected
+  users or all users. Large sends require a preview and exact-count confirmation. Sent history
+  records per-recipient delivery status.
+- Inquiry detail pages let an admin reply by email to contact/listing inquiries without requiring
+  the sender to have an account.
+- Marketing messages include an unsubscribe link; opted-out users are skipped.
+
+### Email deployment checklist
+
+1. Create a Resend domain and verify the sending domain. Set `RESEND_API_KEY`,
+   `CONTACT_FROM_EMAIL` and `EMAIL_PROVIDER=resend`.
+2. Add the exact DNS records shown by Resend:
+   - **SPF**: a single TXT record at the domain/root that authorises Resend's sending service.
+     Merge it with existing SPF records; do not create two SPF TXT records.
+   - **DKIM**: add the selector/CNAME or TXT records shown by Resend for the verified domain.
+   - **DMARC**: add a `_dmarc` TXT record (start with `v=DMARC1; p=none; rua=mailto:...`,
+     then move to `quarantine`/`reject` after monitoring).
+3. Set `ADMIN_NOTIFICATION_EMAIL`, `BETTER_AUTH_URL`, `EMAIL_QUEUE_SECRET` and
+   `CRON_SECRET` in the production environment. `EMAIL_QUEUE_SECRET` protects the queue worker.
+4. Apply migrations (`npm run db:deploy`) and schedule `GET /api/email/process` with the
+   `Authorization: Bearer <EMAIL_QUEUE_SECRET>` header (or configure `CRON_SECRET` in your
+   scheduler). Run it at least every minute; retries continue automatically.
+5. Test with `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`. Tests mock the
+   email provider and never send real email.
 
 ## Buyer-side inquiry tracking
 

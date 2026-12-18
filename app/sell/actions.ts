@@ -7,6 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { collectFiles, MAX_DOCUMENT_FILES, saveUpload } from "@/lib/uploads";
 import { sendTrackingConfirmationEmail } from "@/lib/email";
 import { newReference, normalizeReference, validateSellerForm, type SellerSubmitState } from "@/lib/seller-validation";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
@@ -100,16 +101,30 @@ export async function submitSellerSubmission(
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const submission = await db.sellerSubmission.create({ data: { ...data, reference: newReference() } });
-      const confirmation = await sendTrackingConfirmationEmail({
+      void notifyAdminEvent({
+        type: "seller_submission",
+        actor: `${submission.name} <${submission.email}>`,
+        details: {
+          Reference: submission.reference,
+          Title: submission.title,
+          Category: submission.category,
+          Organisation: submission.organisation || "Not provided",
+          Price: submission.price ? `${submission.price} ${submission.currency}` : "Not provided",
+        },
+        href: `/admin/submissions/${submission.id}`,
+        sourceId: submission.id,
+      });
+      void sendTrackingConfirmationEmail({
         to: submission.email,
         name: submission.name,
         reference: submission.reference,
         received: `your submission "${submission.title}"`,
         trackPath: "/sell/status",
-      });
-      if (confirmation === "failed") {
-        console.warn("sell: submission stored but confirmation email failed"); // no personal data logged
-      }
+      })
+        .then((confirmation) => {
+          if (confirmation === "failed") console.warn("sell: confirmation email failed");
+        })
+        .catch(() => console.warn("sell: confirmation email request failed"));
       return {
         status: "success",
         reference: submission.reference,

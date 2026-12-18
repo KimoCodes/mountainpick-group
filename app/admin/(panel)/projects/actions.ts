@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
@@ -76,6 +78,7 @@ async function handleUploads(
 }
 
 export async function createProject(_prev: AdminProjectState, form: FormData): Promise<AdminProjectState> {
+  return withAdminActionLog("createProject", async () => {
   await requireStaff();
 
   const result = validateProjectForm(form);
@@ -107,9 +110,12 @@ export async function createProject(_prev: AdminProjectState, form: FormData): P
 
   revalidateProjectPages(project.slug);
   redirect(`/admin/projects/${project.id}`);
+
+  });
 }
 
 export async function updateProject(id: string, _prev: AdminProjectState, form: FormData): Promise<AdminProjectState> {
+  return withAdminActionLog("updateProject", async () => {
   await requireStaff();
 
   const existing = await getProjectById(id);
@@ -171,12 +177,15 @@ export async function updateProject(id: string, _prev: AdminProjectState, form: 
 
   revalidateProjectPages(data.slug);
   redirect(`/admin/projects/${id}`);
+
+  });
 }
 
 const TOGGLE_FLAGS = ["published", "archived", "featured"] as const;
 type ToggleFlag = (typeof TOGGLE_FLAGS)[number];
 
 export async function toggleProjectFlag(form: FormData): Promise<void> {
+  return withAdminActionLog("toggleProjectFlag", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -188,9 +197,12 @@ export async function toggleProjectFlag(form: FormData): Promise<void> {
 
   await db.project.update({ where: { id }, data: { [flag]: !project[flag] } });
   revalidateProjectPages(project.slug);
+
+  });
 }
 
 export async function deleteProject(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteProject", async () => {
   await requireStaff();
 
   const id = String(form.get("id") ?? "");
@@ -202,4 +214,6 @@ export async function deleteProject(form: FormData): Promise<void> {
   await db.project.delete({ where: { id } });
   revalidateProjectPages(project.slug);
   redirect("/admin/projects");
+
+  });
 }

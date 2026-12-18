@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
@@ -13,6 +15,7 @@ import {
   SUBMISSION_STATUS_LABELS,
   type SubmissionStatus,
 } from "@/lib/seller-validation";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 /** Statuses an admin may set directly — APPROVED only happens via convertToListing. */
 const DIRECT_STATUSES: readonly SubmissionStatus[] = DIRECT_SUBMISSION_STATUSES;
@@ -31,6 +34,7 @@ function readId(form: FormData): string | null {
 }
 
 export async function setSubmissionStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setSubmissionStatus", async () => {
   await requireStaff();
 
   const id = readId(form);
@@ -57,9 +61,12 @@ export async function setSubmissionStatus(form: FormData): Promise<void> {
   }
 
   revalidateSubmission(id);
+
+  });
 }
 
 export async function saveSubmissionNote(form: FormData): Promise<void> {
+  return withAdminActionLog("saveSubmissionNote", async () => {
   await requireStaff();
 
   const id = readId(form);
@@ -68,6 +75,8 @@ export async function saveSubmissionNote(form: FormData): Promise<void> {
 
   await db.sellerSubmission.updateMany({ where: { id }, data: { adminNote: adminNote || null } });
   revalidateSubmission(id);
+
+  });
 }
 
 /**
@@ -75,7 +84,8 @@ export async function saveSubmissionNote(form: FormData): Promise<void> {
  * Redirects to the new listing's edit page (redirect must stay outside any try/catch).
  */
 export async function convertToListing(form: FormData): Promise<void> {
-  await requireStaff();
+  return withAdminActionLog("convertToListing", async () => {
+  const session = await requireStaff();
 
   const id = readId(form);
   if (!id) return;
@@ -131,7 +141,19 @@ export async function convertToListing(form: FormData): Promise<void> {
       // Link the listing back to the submitting developer (Phase 3).
       submitterId: submission.userId,
     },
-    select: { id: true },
+    select: { id: true, title: true, category: true },
+  });
+  void notifyAdminEvent({
+    type: "listing_created",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Title: listing.title,
+      Category: listing.category,
+      "Seller submission": submission.reference,
+      Status: "Draft",
+    },
+    href: `/admin/listings/${listing.id}`,
+    sourceId: listing.id,
   });
 
   await db.sellerSubmission.update({
@@ -152,4 +174,6 @@ export async function convertToListing(form: FormData): Promise<void> {
 
   revalidateSubmission(id);
   redirect(`/admin/listings/${listing.id}`);
+
+  });
 }

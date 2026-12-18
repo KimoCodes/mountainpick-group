@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { notifyStaffMembers } from "@/lib/service-requests";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 /** The buyer cancels their own order while it is still awaiting fulfilment. */
 export async function cancelOrder(form: FormData): Promise<void> {
@@ -23,6 +24,17 @@ export async function cancelOrder(form: FormData): Promise<void> {
     title: `Order cancelled: ${order.listing.title}`,
     body: `${session.user.name} cancelled order ${order.reference}.`,
     href: "/admin/orders",
+  });
+  void notifyAdminEvent({
+    type: "order_cancelled",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Reference: order.reference,
+      Listing: order.listing.title,
+      "Order ID": order.id,
+    },
+    href: `/admin/orders/${order.id}`,
+    sourceId: order.id,
   });
 
   revalidatePath("/dashboard/orders");

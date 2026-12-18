@@ -40,6 +40,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { label: "Inquiries", href: "/admin/inquiries", badge: newInquiries },
     { label: "Submissions", href: "/admin/submissions", badge: newSubmissions },
     { label: "Reports", href: "/admin/reports", badge: openReports },
+    { label: "Messages", href: "/admin/messages", badge: 0 },
+    { label: "Logs", href: "/admin/logs", badge: 0 },
     // Later phases: Users
   ];
 

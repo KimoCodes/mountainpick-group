@@ -9,6 +9,7 @@ import { newReference } from "@/lib/seller-validation";
 import { validateServiceRequestForm, type ServiceRequestFormState } from "@/lib/service-request-validation";
 import { validateMessageBody, type MessageFormState } from "@/lib/engagement-validation";
 import { markMessagesRead, notifyStaffMembers } from "@/lib/service-requests";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 function revalidateRequestPages(requestId?: string) {
   revalidatePath("/dashboard/requests");
@@ -69,6 +70,20 @@ export async function createRequest(_prev: ServiceRequestFormState, form: FormDa
     body: `${result.data.name} submitted a ${result.data.category} request (${reference}).`,
     href: "/admin/requests",
   });
+  void notifyAdminEvent({
+    type: "project_request",
+    actor: `${result.data.name} <${result.data.email}>`,
+    details: {
+      Reference: reference,
+      Title: result.data.title,
+      Category: result.data.category,
+      Source: "dashboard",
+      Budget: result.data.budget || "Not provided",
+      Timeline: result.data.timeline || "Not provided",
+    },
+    href: `/admin/requests/${createdId}`,
+    sourceId: createdId,
+  });
 
   revalidatePath("/dashboard/requests");
   redirect(`/dashboard/requests/${createdId}`);
@@ -106,6 +121,13 @@ export async function acceptProposal(form: FormData): Promise<void> {
     body: `${session.user.name} accepted the proposal — the engagement is now active.`,
     href: `/admin/requests/${requestId}`,
   });
+  void notifyAdminEvent({
+    type: "proposal_accepted",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: { Request: request.title, "Request ID": requestId },
+    href: `/admin/requests/${requestId}`,
+    sourceId: requestId,
+  });
 
   revalidateRequestPages(requestId);
   redirect(`/dashboard/requests/${requestId}`);
@@ -142,6 +164,13 @@ export async function declineProposal(form: FormData): Promise<void> {
     body: `${session.user.name} declined the proposal. A revised one can be sent.`,
     href: `/admin/requests/${requestId}`,
   });
+  void notifyAdminEvent({
+    type: "proposal_declined",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: { Request: request.title, "Request ID": requestId },
+    href: `/admin/requests/${requestId}`,
+    sourceId: requestId,
+  });
 
   revalidateRequestPages(requestId);
   redirect(`/dashboard/requests/${requestId}`);
@@ -177,6 +206,17 @@ export async function sendClientMessage(_prev: MessageFormState, form: FormData)
     title: `New message: ${request.title}`,
     body: `${session.user.name}: ${result.body.slice(0, 140)}`,
     href: `/admin/requests/${requestId}`,
+  });
+  void notifyAdminEvent({
+    type: "project_request_reply",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Request: request.title,
+      "Request ID": requestId,
+      Message: result.body.slice(0, 500),
+    },
+    href: `/admin/requests/${requestId}`,
+    sourceId: requestId,
   });
 
   revalidatePath(`/dashboard/requests/${requestId}`);

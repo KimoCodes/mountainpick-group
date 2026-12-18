@@ -6,8 +6,9 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/admin-auth";
 import { validateEnquiry, type ContactState } from "@/lib/contact-validation";
 import { rateLimit } from "@/lib/rate-limit";
-import { sendEnquiryEmail, sendTrackingConfirmationEmail } from "@/lib/email";
+import { sendTrackingConfirmationEmail } from "@/lib/email";
 import { newReference } from "@/lib/seller-validation";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 const MIN_FILL_MS = 3_000;
 const MAX_FILL_MS = 24 * 60 * 60 * 1000;
@@ -49,7 +50,7 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
   const reference = newReference();
   const session = await getSession();
   try {
-    await db.contactInquiry.create({
+    const inquiry = await db.contactInquiry.create({
       data: {
         reference,
         name: result.data.name,
@@ -61,6 +62,19 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
         projectSlug: result.data.project || null,
         userId: session?.user.id ?? null,
       },
+      select: { id: true },
+    });
+    void notifyAdminEvent({
+      type: "contact_inquiry",
+      actor: `${result.data.name} <${result.data.email}>`,
+      details: {
+        Reference: reference,
+        Category: result.data.category,
+        Subject: result.data.subject,
+        Organisation: result.data.organisation || "Not provided",
+      },
+      href: `/admin/inquiries/contact/${inquiry.id}`,
+      sourceId: inquiry.id,
     });
   } catch {
     return {
@@ -70,20 +84,17 @@ export async function submitEnquiry(_prev: ContactState, form: FormData): Promis
     };
   }
 
-  const sent = await sendEnquiryEmail(result.data);
-  if (sent === "failed") {
-    console.warn("contact: enquiry stored but notification email failed", { email: result.data.email });
-  }
-  const confirmation = await sendTrackingConfirmationEmail({
+  void sendTrackingConfirmationEmail({
     to: result.data.email,
     name: result.data.name,
     reference,
     received: `your enquiry "${result.data.subject}"`,
     trackPath: "/track",
-  });
-  if (confirmation === "failed") {
-    console.warn("contact: enquiry stored but confirmation email failed"); // no personal data logged
-  }
+  })
+    .then((confirmation) => {
+      if (confirmation === "failed") console.warn("contact: confirmation email failed");
+    })
+    .catch(() => console.warn("contact: confirmation email request failed"));
 
   redirect(`/thank-you?ref=${reference}`);
 }

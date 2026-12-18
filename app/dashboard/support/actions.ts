@@ -7,9 +7,9 @@ import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { newReference } from "@/lib/seller-validation";
 import { notifyStaffMembers } from "@/lib/service-requests";
-import { sendSupportTicketEmail } from "@/lib/email";
 import { validateTicketForm, validateTicketReply, type TicketFormState } from "@/lib/support-validation";
 import { markTicketRead } from "@/lib/support";
+import { notifyAdminEvent } from "@/lib/admin-notifications";
 
 export type TicketReplyState = {
   status: "idle" | "error";
@@ -87,14 +87,18 @@ export async function createTicket(_prev: TicketFormState, form: FormData): Prom
     href: "/admin/support",
   });
 
-  void sendSupportTicketEmail({
-    reference,
-    subject: result.data.subject,
-    buyerName: session.user.name,
-    buyerEmail: session.user.email,
-    context: contextTitle,
-    body: result.data.body,
-  }).catch(() => undefined);
+  void notifyAdminEvent({
+    type: "support_ticket_opened",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Reference: reference,
+      Subject: result.data.subject,
+      Related: contextTitle,
+      Message: result.data.body.slice(0, 500),
+    },
+    href: `/admin/support/${ticketId}`,
+    sourceId: ticketId,
+  });
 
   revalidatePath("/dashboard/support");
   redirect(`/dashboard/support/${ticketId}`);
@@ -137,6 +141,17 @@ export async function replyTicket(_prev: TicketReplyState, form: FormData): Prom
     title: `Reply on ticket ${ticket.reference}`,
     body: `${session.user.name} replied to “${ticket.subject}”.`,
     href: `/admin/support/${ticket.id}`,
+  });
+  void notifyAdminEvent({
+    type: "support_ticket_reply",
+    actor: `${session.user.name} <${session.user.email}>`,
+    details: {
+      Reference: ticket.reference,
+      Subject: ticket.subject,
+      Message: result.body.slice(0, 500),
+    },
+    href: `/admin/support/${ticket.id}`,
+    sourceId: ticket.id,
   });
 
   revalidatePath(`/dashboard/support/${ticket.id}`);

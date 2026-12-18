@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { ShowcasePanel } from "./ShowcasePanel";
 
 export const BRAND = {
@@ -11,24 +12,6 @@ export const BRAND = {
     { label: "Instagram", href: "https://instagram.com/" },
   ],
 };
-
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2" aria-label={BRAND.name}>
-      <svg width="44" height="30" viewBox="0 0 44 30" fill="none" aria-hidden>
-        <path
-          d="M14 4a11 11 0 1 0 0 22c6 0 8-4 12-11s6-11 10-11a8 8 0 0 1 0 16"
-          stroke="#1F7BF2"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-      </svg>
-      <span className="text-lg font-extrabold leading-none text-[#0B2BD6]">
-        {BRAND.name.toUpperCase()}
-      </span>
-    </Link>
-  );
-}
 
 function Rings() {
   return (
@@ -57,7 +40,9 @@ export function AuthShell({
       <div className="relative flex min-h-screen flex-col overflow-hidden">
         <Rings />
         <header className="relative z-10 px-8 pt-6">
-          <Logo />
+          <Link href="/" aria-label={`${BRAND.name} home`} className="inline-flex">
+            <Logo />
+          </Link>
         </header>
 
         <main

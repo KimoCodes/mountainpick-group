@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -24,6 +26,7 @@ function clean(value: FormDataEntryValue | null, max = 300): string {
  * Requires at least a license key or a download file (new or already stored).
  */
 export async function fulfilOrder(_prev: OrderFormState, form: FormData): Promise<OrderFormState> {
+  return withAdminActionLog("fulfilOrder", async () => {
   await requireStaff();
 
   const id = clean(form.get("id"), 64);
@@ -87,10 +90,13 @@ export async function fulfilOrder(_prev: OrderFormState, form: FormData): Promis
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/dashboard/orders");
   return { status: "idle" };
+
+  });
 }
 
 /** Post-fulfil corrections: license key and staff note (no re-notification). */
 export async function updateDelivery(_prev: OrderFormState, form: FormData): Promise<OrderFormState> {
+  return withAdminActionLog("updateDelivery", async () => {
   await requireStaff();
 
   const id = clean(form.get("id"), 64);
@@ -112,10 +118,13 @@ export async function updateDelivery(_prev: OrderFormState, form: FormData): Pro
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
   return { status: "idle" };
+
+  });
 }
 
 /** Replace the download file on a fulfilled order. */
 export async function uploadDownload(_prev: OrderFormState, form: FormData): Promise<OrderFormState> {
+  return withAdminActionLog("uploadDownload", async () => {
   await requireStaff();
 
   const id = clean(form.get("id"), 64);
@@ -141,10 +150,13 @@ export async function uploadDownload(_prev: OrderFormState, form: FormData): Pro
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/dashboard/orders");
   return { status: "idle" };
+
+  });
 }
 
 /** Remove the download file from a fulfilled order. */
 export async function removeDownload(form: FormData): Promise<void> {
+  return withAdminActionLog("removeDownload", async () => {
   await requireStaff();
 
   const id = clean(form.get("id"), 64);
@@ -156,10 +168,13 @@ export async function removeDownload(form: FormData): Promise<void> {
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/dashboard/orders");
+
+  });
 }
 
 /** PENDING → CANCELLED, or CANCELLED → PENDING (reopen). Buyer is notified either way. */
 export async function setOrderStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setOrderStatus", async () => {
   const session = await requireStaff();
 
   const id = clean(form.get("id"), 64);
@@ -197,10 +212,13 @@ export async function setOrderStatus(form: FormData): Promise<void> {
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/dashboard/orders");
   revalidatePath(`/dashboard/orders/${order.id}`);
+
+  });
 }
 
 /** Delete a cancelled order (cleanup only). */
 export async function deleteOrder(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteOrder", async () => {
   await requireStaff();
 
   const id = clean(form.get("id"), 64);
@@ -211,4 +229,6 @@ export async function deleteOrder(form: FormData): Promise<void> {
   await db.order.delete({ where: { id: order.id } });
   revalidatePath("/admin/orders");
   revalidatePath("/dashboard/orders");
+
+  });
 }

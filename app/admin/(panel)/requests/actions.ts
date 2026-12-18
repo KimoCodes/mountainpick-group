@@ -1,5 +1,7 @@
 "use server";
 
+import { withAdminActionLog } from "@/lib/admin-action-log";
+
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
@@ -72,6 +74,7 @@ async function getEngagementRow(id: string) {
 
 /** Sets the staff-managed status (in review / closed). Proposal states stay flow-driven. */
 export async function setRequestStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setRequestStatus", async () => {
   await requireStaff();
   const id = String(form.get("id") ?? "");
   const status = String(form.get("status") ?? "");
@@ -93,10 +96,13 @@ export async function setRequestStatus(form: FormData): Promise<void> {
   });
 
   revalidateRequestPages(id);
+
+  });
 }
 
 /** Sends a proposal (quote) and moves the request to PROPOSED. */
 export async function sendProposal(_prev: ProposalFormState, form: FormData): Promise<ProposalFormState> {
+  return withAdminActionLog("sendProposal", async () => {
   const session = await requireStaff();
   const requestId = String(form.get("requestId") ?? "");
 
@@ -135,10 +141,13 @@ export async function sendProposal(_prev: ProposalFormState, form: FormData): Pr
 
   revalidateRequestPages(requestId);
   return { status: "idle" as const };
+
+  });
 }
 
 /** Withdraws a pending proposal; the request returns to in review. */
 export async function withdrawProposal(form: FormData): Promise<void> {
+  return withAdminActionLog("withdrawProposal", async () => {
   await requireStaff();
   const proposalId = String(form.get("proposalId") ?? "");
   if (!proposalId) return;
@@ -163,6 +172,8 @@ export async function withdrawProposal(form: FormData): Promise<void> {
   });
 
   revalidateRequestPages(proposal.requestId);
+
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -170,6 +181,7 @@ export async function withdrawProposal(form: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function setEngagementStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setEngagementStatus", async () => {
   await requireStaff();
   const engagementId = String(form.get("engagementId") ?? "");
   const status = String(form.get("status") ?? "");
@@ -194,9 +206,12 @@ export async function setEngagementStatus(form: FormData): Promise<void> {
   });
 
   revalidateRequestPages(engagement.request.id);
+
+  });
 }
 
 export async function addMilestone(_prev: MilestoneFormState, form: FormData): Promise<MilestoneFormState> {
+  return withAdminActionLog("addMilestone", async () => {
   await requireStaff();
   const engagementId = String(form.get("engagementId") ?? "");
   const engagement = await getEngagementRow(engagementId);
@@ -227,9 +242,12 @@ export async function addMilestone(_prev: MilestoneFormState, form: FormData): P
 
   revalidateRequestPages(engagement.request.id);
   return { status: "idle" as const };
+
+  });
 }
 
 export async function setMilestoneStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setMilestoneStatus", async () => {
   await requireStaff();
   const milestoneId = String(form.get("milestoneId") ?? "");
   const status = String(form.get("status") ?? "");
@@ -257,9 +275,12 @@ export async function setMilestoneStatus(form: FormData): Promise<void> {
   }
 
   revalidateRequestPages(milestone.engagement.request.id);
+
+  });
 }
 
 export async function deleteMilestone(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteMilestone", async () => {
   await requireStaff();
   const milestoneId = String(form.get("milestoneId") ?? "");
   if (!milestoneId) return;
@@ -272,6 +293,8 @@ export async function deleteMilestone(form: FormData): Promise<void> {
 
   await db.milestone.delete({ where: { id: milestoneId } });
   revalidateRequestPages(milestone.engagement.request.id);
+
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -279,6 +302,7 @@ export async function deleteMilestone(form: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function addInvoice(_prev: InvoiceFormState, form: FormData): Promise<InvoiceFormState> {
+  return withAdminActionLog("addInvoice", async () => {
   await requireStaff();
   const engagementId = String(form.get("engagementId") ?? "");
   const engagement = await getEngagementRow(engagementId);
@@ -310,9 +334,12 @@ export async function addInvoice(_prev: InvoiceFormState, form: FormData): Promi
 
   revalidateRequestPages(engagement.request.id);
   return { status: "idle" as const };
+
+  });
 }
 
 export async function setInvoiceStatus(form: FormData): Promise<void> {
+  return withAdminActionLog("setInvoiceStatus", async () => {
   await requireStaff();
   const invoiceId = String(form.get("invoiceId") ?? "");
   const status = String(form.get("status") ?? "");
@@ -339,9 +366,12 @@ export async function setInvoiceStatus(form: FormData): Promise<void> {
   }
 
   revalidateRequestPages(invoice.engagement.request.id);
+
+  });
 }
 
 export async function deleteInvoice(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteInvoice", async () => {
   await requireStaff();
   const invoiceId = String(form.get("invoiceId") ?? "");
   if (!invoiceId) return;
@@ -354,6 +384,8 @@ export async function deleteInvoice(form: FormData): Promise<void> {
 
   await db.invoice.delete({ where: { id: invoiceId } });
   revalidateRequestPages(invoice.engagement.request.id);
+
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -361,6 +393,7 @@ export async function deleteInvoice(form: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function uploadDocument(_prev: UploadState, form: FormData): Promise<UploadState> {
+  return withAdminActionLog("uploadDocument", async () => {
   const session = await requireStaff();
   const engagementId = String(form.get("engagementId") ?? "");
   const engagement = await getEngagementRow(engagementId);
@@ -394,9 +427,12 @@ export async function uploadDocument(_prev: UploadState, form: FormData): Promis
 
   revalidateRequestPages(engagement.request.id);
   return { status: "success", message: `"${title}" uploaded.` };
+
+  });
 }
 
 export async function deleteDocument(form: FormData): Promise<void> {
+  return withAdminActionLog("deleteDocument", async () => {
   await requireStaff();
   const documentId = String(form.get("documentId") ?? "");
   if (!documentId) return;
@@ -409,6 +445,8 @@ export async function deleteDocument(form: FormData): Promise<void> {
 
   await db.engagementDocument.delete({ where: { id: documentId } });
   revalidateRequestPages(doc.engagement.request.id);
+
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -416,6 +454,7 @@ export async function deleteDocument(form: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function sendStaffMessage(_prev: MessageFormState, form: FormData): Promise<MessageFormState> {
+  return withAdminActionLog("sendStaffMessage", async () => {
   const session = await requireStaff();
   const requestId = String(form.get("requestId") ?? "");
   if (!requestId) return { status: "error" as const, message: "Request not found." };
@@ -442,13 +481,18 @@ export async function sendStaffMessage(_prev: MessageFormState, form: FormData):
 
   revalidateRequestPages(requestId);
   return { status: "idle" as const };
+
+  });
 }
 
 /** Called by the admin detail page on mount so client messages clear the inbox badge. */
 export async function markStaffThreadRead(requestId: string): Promise<void> {
+  return withAdminActionLog("markStaffThreadRead", async () => {
   if (!requestId) return;
   await requireStaff();
   const request = await db.serviceRequest.findFirst({ where: { id: requestId }, select: { id: true } });
   if (!request) return;
   await markMessagesRead(requestId, "staff");
+
+  });
 }

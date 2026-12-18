@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/admin-auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { APIError } from "better-auth/api";
+import { auth } from "@/lib/auth";
+import { getSession, requireUser } from "@/lib/admin-auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { validateProfileForm, type ProfileFormErrors, type ProfileFormValues } from "@/lib/profile-validation";
 import { upsertProfile } from "@/lib/profiles";
@@ -11,6 +15,11 @@ export type ProfileState = {
   message?: string;
   errors?: ProfileFormErrors;
   values?: ProfileFormValues;
+};
+
+export type DeleteAccountState = {
+  status: "idle" | "error";
+  message?: string;
 };
 
 /** Saves the signed-in developer's public marketplace profile. */
@@ -42,4 +51,40 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   revalidatePath(`/developers/${session.user.id}`);
   revalidatePath("/dashboard/profile");
   return { status: "success", message: "Your profile is saved and live on the developer directory." };
+}
+
+/** Deletes the signed-in account using Better Auth's server-side deletion endpoint. */
+export async function deleteAccount(
+  _prev: DeleteAccountState,
+  form: FormData,
+): Promise<DeleteAccountState> {
+  const session = await requireUser();
+  const password = String(form.get("password") ?? "");
+  const confirmed = form.get("confirm") === "true" || form.get("confirm") === "on";
+  if (!confirmed || password.length < 8) {
+    return {
+      status: "error",
+      message: "Enter your password and confirm account deletion.",
+    };
+  }
+
+  const limit = rateLimit(`delete-account:${session.user.id}`, 3, 60 * 60 * 1000);
+  if (!limit.ok) {
+    return { status: "error", message: "Too many deletion attempts. Please try again later." };
+  }
+
+  try {
+    await auth.api.deleteUser({
+      body: { password },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (error instanceof APIError) {
+      return { status: "error", message: "Your password could not be verified. Account not deleted." };
+    }
+    console.error("profile: account deletion failed");
+    return { status: "error", message: "Your account could not be deleted. Please try again." };
+  }
+
+  redirect("/login");
 }
