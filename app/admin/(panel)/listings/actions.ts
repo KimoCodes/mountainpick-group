@@ -10,6 +10,7 @@ import { getListingById, listingSlugExists } from "@/lib/listings";
 import { isListingCategory, validateListingForm, validateProductTiersJson, validateProductUpdateForm, type ListingFormErrors, type ListingFormValues } from "@/lib/listing-validation";
 import { collectFiles, MAX_IMAGE_FILES, saveUpload } from "@/lib/uploads";
 import { notifyAdminEvent } from "@/lib/admin-notifications";
+import { sendCommunicationEmail } from "@/lib/email";
 
 export type AdminListingState = {
   status: "idle" | "error" | "success";
@@ -165,6 +166,29 @@ export async function updateListing(id: string, _prev: AdminListingState, form: 
     },
   });
 
+  if (existing.submitterId) {
+    const submitter = await db.user.findUnique({
+      where: { id: existing.submitterId },
+      select: { name: true, email: true },
+    });
+    if (submitter) {
+      void sendCommunicationEmail({
+        to: submitter.email,
+        name: submitter.name,
+        subject: `Listing updated: ${data.title}`,
+        eyebrow: "Listing update",
+        messageLabel: "Update",
+        message: `Your listing "${data.title}" was updated by the Tensorafrica team.`,
+        trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/buy-sell/${data.slug}`,
+        trackLabel: "View listing",
+        eventType: "listing_updated",
+        sourceId: id,
+        userId: existing.submitterId,
+        category: "general",
+      }).catch(() => console.warn("listings: update email failed"));
+    }
+  }
+
   revalidateListingPages(data.slug);
   redirect(`/admin/listings/${id}`);
 
@@ -184,7 +208,16 @@ export async function toggleListingFlag(form: FormData): Promise<void> {
 
   const listing = await db.listing.findUnique({
     where: { id },
-    select: { id: true, slug: true, title: true, category: true, published: true, archived: true, featured: true },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      category: true,
+      published: true,
+      archived: true,
+      featured: true,
+      submitterId: true,
+    },
   });
   if (!listing) return;
   if (flag === "published" && !listing.published && !isListingCategory(listing.category)) return;
@@ -199,6 +232,29 @@ export async function toggleListingFlag(form: FormData): Promise<void> {
       href: `/admin/listings/${listing.id}`,
       sourceId: listing.id,
     });
+
+    if (listing.submitterId) {
+      const submitter = await db.user.findUnique({
+        where: { id: listing.submitterId },
+        select: { name: true, email: true },
+      });
+      if (submitter) {
+        void sendCommunicationEmail({
+          to: submitter.email,
+          name: submitter.name,
+          subject: `Listing published: ${listing.title}`,
+          eyebrow: "Listing update",
+          messageLabel: "Status",
+          message: `Your listing "${listing.title}" has been published on the Tensorafrica marketplace.`,
+          trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/buy-sell/${listing.slug}`,
+          trackLabel: "View listing",
+          eventType: "listing_published",
+          sourceId: listing.id,
+          userId: listing.submitterId,
+          category: "general",
+        }).catch(() => console.warn("listings: publish email failed"));
+      }
+    }
   }
   revalidateListingPages(listing.slug);
 

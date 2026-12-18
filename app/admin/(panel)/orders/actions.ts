@@ -9,7 +9,7 @@ import { canTransitionOrder, type OrderStatus } from "@/lib/order-validation";
 import { saveUpload, collectFiles } from "@/lib/uploads";
 import { notifyStaffMembers } from "@/lib/service-requests";
 import { createNotification } from "@/lib/notifications";
-import { sendOrderFulfilledEmail } from "@/lib/email";
+import { sendCommunicationEmail, sendOrderFulfilledEmail } from "@/lib/email";
 
 export type OrderFormState = {
   status: "idle" | "error";
@@ -102,7 +102,17 @@ export async function updateDelivery(_prev: OrderFormState, form: FormData): Pro
   const id = clean(form.get("id"), 64);
   if (!id) return { status: "error", message: "Order not found." };
 
-  const order = await db.order.findFirst({ where: { id }, select: { id: true, status: true } });
+  const order = await db.order.findFirst({
+    where: { id },
+    select: {
+      id: true,
+      reference: true,
+      status: true,
+      buyerName: true,
+      buyerEmail: true,
+      listing: { select: { title: true } },
+    },
+  });
   if (!order) return { status: "error", message: "Order not found." };
   if (order.status !== "FULFILLED") return { status: "error", message: "Only fulfilled orders have delivery details to edit." };
 
@@ -114,6 +124,20 @@ export async function updateDelivery(_prev: OrderFormState, form: FormData): Pro
   } catch {
     return { status: "error", message: "The order could not be updated. Please try again." };
   }
+
+  void sendCommunicationEmail({
+    to: order.buyerEmail,
+    name: order.buyerName,
+    subject: `Order delivery updated: ${order.listing.title}`,
+    eyebrow: "Order update",
+    messageLabel: "Delivery details",
+    message: `Your delivery details for order ${order.reference} were updated.${licenseKey ? `\n\nLicense key: ${licenseKey}` : ""}${staffNote ? `\n\nStaff note: ${staffNote}` : ""}`,
+    reference: order.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/orders/${order.id}`,
+    trackLabel: "View your order",
+    eventType: "order_delivery_update",
+    sourceId: order.id,
+  }).catch(() => console.warn("orders: delivery update email failed"));
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
@@ -130,7 +154,17 @@ export async function uploadDownload(_prev: OrderFormState, form: FormData): Pro
   const id = clean(form.get("id"), 64);
   if (!id) return { status: "error", message: "Order not found." };
 
-  const order = await db.order.findFirst({ where: { id }, select: { id: true, status: true } });
+  const order = await db.order.findFirst({
+    where: { id },
+    select: {
+      id: true,
+      reference: true,
+      status: true,
+      buyerName: true,
+      buyerEmail: true,
+      listing: { select: { title: true } },
+    },
+  });
   if (!order) return { status: "error", message: "Order not found." };
   if (order.status !== "FULFILLED") return { status: "error", message: "Fulfil the order before uploading a download." };
 
@@ -145,6 +179,20 @@ export async function uploadDownload(_prev: OrderFormState, form: FormData): Pro
   } catch {
     return { status: "error", message: "The download could not be saved. Please try again." };
   }
+
+  void sendCommunicationEmail({
+    to: order.buyerEmail,
+    name: order.buyerName,
+    subject: `Download updated: ${order.listing.title}`,
+    eyebrow: "Order update",
+    messageLabel: "Download",
+    message: `A new download was added to order ${order.reference}.`,
+    reference: order.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/orders/${order.id}`,
+    trackLabel: "View your order",
+    eventType: "order_download_updated",
+    sourceId: order.id,
+  }).catch(() => console.warn("orders: download email failed"));
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
@@ -161,10 +209,34 @@ export async function removeDownload(form: FormData): Promise<void> {
 
   const id = clean(form.get("id"), 64);
   if (!id) return;
-  const order = await db.order.findFirst({ where: { id }, select: { id: true, status: true } });
+  const order = await db.order.findFirst({
+    where: { id },
+    select: {
+      id: true,
+      reference: true,
+      status: true,
+      buyerName: true,
+      buyerEmail: true,
+      listing: { select: { title: true } },
+    },
+  });
   if (!order || order.status !== "FULFILLED") return;
 
   await db.order.update({ where: { id: order.id }, data: { downloadUrl: null } });
+
+  void sendCommunicationEmail({
+    to: order.buyerEmail,
+    name: order.buyerName,
+    subject: `Download removed: ${order.listing.title}`,
+    eyebrow: "Order update",
+    messageLabel: "Download",
+    message: `The download for order ${order.reference} was removed by the Tensorafrica team.`,
+    reference: order.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/orders/${order.id}`,
+    trackLabel: "View your order",
+    eventType: "order_download_removed",
+    sourceId: order.id,
+  }).catch(() => console.warn("orders: download removal email failed"));
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/dashboard/orders");
@@ -183,7 +255,15 @@ export async function setOrderStatus(form: FormData): Promise<void> {
 
   const order = await db.order.findFirst({
     where: { id },
-    select: { id: true, reference: true, status: true, buyerId: true, listing: { select: { title: true } } },
+    select: {
+      id: true,
+      reference: true,
+      status: true,
+      buyerId: true,
+      buyerName: true,
+      buyerEmail: true,
+      listing: { select: { title: true } },
+    },
   });
   if (!order) return;
   if (!canTransitionOrder(order.status as OrderStatus, status as OrderStatus)) return;
@@ -200,6 +280,22 @@ export async function setOrderStatus(form: FormData): Promise<void> {
       : `Order ${order.reference} is active again and awaiting fulfilment.`,
     href: `/dashboard/orders/${order.id}`,
   });
+
+  void sendCommunicationEmail({
+    to: order.buyerEmail,
+    name: order.buyerName,
+    subject: closing ? `Order cancelled: ${order.listing.title}` : `Order reopened: ${order.listing.title}`,
+    eyebrow: "Order update",
+    messageLabel: "Status",
+    message: closing
+      ? `Order ${order.reference} was cancelled. Contact support if this was a mistake.`
+      : `Order ${order.reference} is active again and awaiting fulfilment.`,
+    reference: order.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/orders/${order.id}`,
+    trackLabel: "View your order",
+    eventType: "order_status",
+    sourceId: order.id,
+  }).catch(() => console.warn("orders: status email failed"));
 
   void notifyStaffMembers({
     type: "order",

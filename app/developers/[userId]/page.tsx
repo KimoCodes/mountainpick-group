@@ -13,6 +13,7 @@ import { getSession } from "@/lib/admin-auth";
 import { isBlockedBetween, isBlocking } from "@/lib/collaboration";
 import { ReportForm } from "@/components/collaboration/ReportForm";
 import { ConfirmFormButton } from "@/components/requests/ConfirmFormButton";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { blockUser, unblockUser } from "@/app/collaboration/actions";
 
 type Props = { params: Promise<{ userId: string }> };
@@ -47,12 +48,12 @@ export default async function DeveloperProfilePage({ params }: Props) {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <div>
             <div className="flex flex-wrap items-start gap-5">
-              <span
-                aria-hidden="true"
-                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-navy text-3xl font-semibold text-ivory"
-              >
-                {profile.name.charAt(0).toUpperCase()}
-              </span>
+              <UserAvatar
+                image={profile.image}
+                name={profile.name}
+                className="h-20 w-20"
+                sizes="80px"
+              />
               <div className="min-w-0">
                 <p className="text-lg font-medium text-navy">{profile.headline}</p>
                 {profile.location ? (

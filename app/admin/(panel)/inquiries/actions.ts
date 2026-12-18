@@ -9,6 +9,8 @@ import { STAFF_ROLES } from "@/lib/roles";
 import { isInquiryStatus, isInquiryType, type InquiryStatus, type InquiryType } from "@/lib/inquiry-workflow";
 import { enqueueEmail, renderEmail } from "@/lib/email";
 import { validateInquiryReplyForm } from "@/lib/admin-messaging-validation";
+import { createNotification } from "@/lib/notifications";
+import { sendCommunicationEmail } from "@/lib/email";
 
 // Prisma model delegates of different models cannot be called through a union type,
 // so every DB operation branches on the inquiry type explicitly.
@@ -82,7 +84,38 @@ export async function setInquiryStatus(form: FormData): Promise<void> {
   const status = String(form.get("status") ?? "");
   if (!target || !isInquiryStatus(status)) return;
 
+  const inquiry =
+    target.type === "listing"
+      ? await db.listingInquiry.findUnique({
+          where: { id: target.id },
+          select: { id: true, name: true, email: true, reference: true, listing: { select: { title: true } } },
+        })
+      : await db.contactInquiry.findUnique({
+          where: { id: target.id },
+          select: { id: true, name: true, email: true, reference: true, subject: true },
+        });
+  if (!inquiry) return;
+
   await patchInquiry(target.type, target.id, { status });
+  let title = "";
+  if (target.type === "listing" && "listing" in inquiry) {
+    title = inquiry.listing.title;
+  } else if ("subject" in inquiry) {
+    title = inquiry.subject;
+  }
+  void sendCommunicationEmail({
+    to: inquiry.email,
+    name: inquiry.name,
+    subject: `Inquiry status updated: ${title}`,
+    eyebrow: "Inquiry update",
+    messageLabel: "Status",
+    message: `Your inquiry "${title}" is now ${status.toLowerCase()}.`,
+    reference: inquiry.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/track`,
+    trackLabel: "Track your inquiry",
+    eventType: "inquiry_status",
+    sourceId: inquiry.id,
+  }).catch(() => console.warn("inquiries: status email failed"));
   revalidateInbox(target.type, target.id);
 
   });
@@ -196,18 +229,36 @@ export async function replyInquiryByEmail(
 
   const result = validateInquiryReplyForm(form);
   if (!result.ok) return { status: "error", message: result.error };
+  const channelValue = String(form.get("channel") ?? "EMAIL");
+  if (!["EMAIL", "IN_APP", "BOTH"].includes(channelValue)) {
+    return { status: "error", message: "Choose an email or in-app delivery channel." };
+  }
+  const channel = channelValue as "EMAIL" | "IN_APP" | "BOTH";
+  if (!["EMAIL", "IN_APP", "BOTH"].includes(channel)) {
+    return { status: "error", message: "Choose an email or in-app delivery channel." };
+  }
 
   const inquiry =
     target.type === "listing"
       ? await db.listingInquiry.findUnique({
           where: { id: target.id },
-          select: { id: true, name: true, email: true, reference: true, listing: { select: { title: true } } },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            reference: true,
+            userId: true,
+            listing: { select: { title: true } },
+          },
         })
       : await db.contactInquiry.findUnique({
           where: { id: target.id },
-          select: { id: true, name: true, email: true, reference: true, subject: true },
+          select: { id: true, name: true, email: true, reference: true, subject: true, userId: true },
         });
   if (!inquiry) return { status: "error", message: "This inquiry is no longer available." };
+  if (channel === "IN_APP" && !inquiry.userId) {
+    return { status: "error", message: "In-app reply requires a linked account. Choose email instead." };
+  }
 
   let messageId = "";
   let recipientId = "";
@@ -218,7 +269,7 @@ export async function replyInquiryByEmail(
         senderName: session.user.name,
         subject: result.data.subject,
         body: result.data.body,
-        channel: "EMAIL",
+        channel,
         audience: "INQUIRY",
         isMarketing: false,
         recipientCount: 1,
@@ -233,8 +284,8 @@ export async function replyInquiryByEmail(
         recipientId: inquiry.id,
         recipientName: inquiry.name,
         recipientEmail: inquiry.email,
-        inAppStatus: "NOT_APPLICABLE",
-        emailStatus: "PENDING",
+        inAppStatus: channel === "IN_APP" || channel === "BOTH" ? "PENDING" : "NOT_APPLICABLE",
+        emailStatus: channel === "EMAIL" || channel === "BOTH" ? "PENDING" : "NOT_APPLICABLE",
       },
       select: { id: true },
     });
@@ -244,35 +295,72 @@ export async function replyInquiryByEmail(
     return { status: "error", message: "The reply could not be recorded. Please try again." };
   }
 
-  const email = renderEmail({
-    eyebrow: "Reply from Tensorafrica",
-    title: result.data.subject,
-    intro: `Hello ${inquiry.name},`,
-    messageLabel: "Reply",
-    message: result.data.body,
-  });
-  const deliveryId = await enqueueEmail({
-    to: inquiry.email,
-    subject: `[Tensorafrica] ${result.data.subject}`.slice(0, 200),
-    text: email.text,
-    html: email.html,
-    replyTo: session.user.email,
-    eventType: "inquiry_reply",
-    sourceId: inquiry.id,
-    adminMessageRecipientId: recipientId,
-  });
-  if (!deliveryId) {
-    await db.adminMessageRecipient.update({
-      where: { id: recipientId },
-      data: { emailStatus: "FAILED", emailError: "Email could not be queued" },
+  if (channel === "IN_APP" || channel === "BOTH") {
+    if (inquiry.userId) {
+      try {
+        const notification = await createNotification({
+          userId: inquiry.userId,
+          type: "reply",
+          title: result.data.subject,
+          body: result.data.body,
+          href: "/dashboard/inquiries",
+        });
+        if (!notification) throw new Error("Notification was not created");
+        await db.adminMessageRecipient.update({
+          where: { id: recipientId },
+          data: { inAppStatus: "SENT", notificationId: notification.id },
+        });
+      } catch {
+        await db.adminMessageRecipient.update({
+          where: { id: recipientId },
+          data: { inAppStatus: "FAILED", inAppError: "In-app delivery failed" },
+        });
+      }
+    } else {
+      await db.adminMessageRecipient.update({
+        where: { id: recipientId },
+        data: { inAppStatus: "FAILED", inAppError: "No account is linked to this inquiry" },
+      });
+    }
+  }
+
+  let deliveryId: string | null = null;
+  if (channel === "EMAIL" || channel === "BOTH") {
+    const email = renderEmail({
+      eyebrow: "Reply from Tensorafrica",
+      title: result.data.subject,
+      intro: `Hello ${inquiry.name},`,
+      messageLabel: "Reply",
+      message: result.data.body,
     });
+    deliveryId = await enqueueEmail({
+      to: inquiry.email,
+      subject: `[Tensorafrica] ${result.data.subject} · ${inquiry.reference}`.slice(0, 200),
+      text: email.text,
+      html: email.html,
+      replyTo: process.env.CONTACT_TO_EMAIL || "tensorafrica@gmail.com",
+      eventType: "inquiry_reply",
+      sourceId: inquiry.id,
+      adminMessageRecipientId: recipientId,
+    });
+    if (!deliveryId) {
+      await db.adminMessageRecipient.update({
+        where: { id: recipientId },
+        data: { emailStatus: "FAILED", emailError: "Email could not be queued" },
+      });
+    }
   }
 
   revalidateInbox(target.type, target.id);
   revalidatePath("/admin/messages");
   return {
     status: "success",
-    message: deliveryId ? "Reply queued for delivery." : "Reply recorded, but email could not be queued.",
+    message:
+      channel === "IN_APP"
+        ? "In-app reply recorded."
+        : deliveryId
+          ? "Reply queued for delivery."
+          : "Reply recorded, but email could not be queued.",
   };
 
   });

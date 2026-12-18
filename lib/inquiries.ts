@@ -177,6 +177,7 @@ export type InboxDetail =
       read: boolean;
       status: InquiryStatus;
       assignedToId: string | null;
+      userId: string | null;
       followUpAt: Date | null;
       createdAt: Date;
       updatedAt: Date;
@@ -197,6 +198,7 @@ export type InboxDetail =
       read: boolean;
       status: InquiryStatus;
       assignedToId: string | null;
+      userId: string | null;
       followUpAt: Date | null;
       createdAt: Date;
       updatedAt: Date;

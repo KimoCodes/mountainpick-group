@@ -11,8 +11,9 @@ export const siteConfig = {
   status: "Company registration in progress.",
 
   founder: {
+    slug: "batsinda-keynes-benoit",
     name: "Batsinda Keynes Benoit" as string | null,
-    title: "Founder & Owner" as string | null,
+    title: "Co-Founder" as string | null,
     photo: "/images/founder.jpg" as string | null, // 4:5 portrait, 720x900
     photoAlt: "Portrait of Batsinda Keynes Benoit, founder of Tensorafrica",
     profile: {
@@ -131,6 +132,17 @@ export const siteConfig = {
           description: "Proposed holding company website",
         },
       ],
+    },
+  },
+  coFounder: {
+    slug: "mbarushimana-fabrice",
+    name: "Mbarushimana Fabrice" as string | null,
+    title: "Co-Founder" as string | null,
+    photo: null as string | null,
+    photoAlt: "Portrait of Mbarushimana Fabrice, co-founder of Tensorafrica",
+    profile: {
+      intro:
+        "Mbarushimana Fabrice is a co-founder and software developer at Tensorafrica, helping build the technology and digital products that support the group's long-term vision.",
     },
   },
 

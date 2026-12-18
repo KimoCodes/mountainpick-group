@@ -10,6 +10,7 @@ import { enqueueEmail, renderEmail } from "@/lib/email";
 import { createNotification } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { resolveAdminRecipients } from "@/lib/admin-messages";
+import { siteConfig } from "@/lib/site-config";
 import {
   ADMIN_MESSAGE_LIMITS,
   validateAdminMessageForm,
@@ -105,7 +106,7 @@ async function marketingPreference(userId: string): Promise<
     select: { unsubscribeToken: true, marketingOptedOutAt: true },
   });
   if (preference.marketingOptedOutAt) return { optedOut: true };
-  const base = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/+$/, "");
+  const base = (process.env.BETTER_AUTH_URL || siteConfig.url).replace(/\/+$/, "");
   return {
     optedOut: false,
     unsubscribeUrl: `${base}/api/email/unsubscribe?token=${encodeURIComponent(preference.unsubscribeToken)}`,

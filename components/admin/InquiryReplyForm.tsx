@@ -14,10 +14,12 @@ export function InquiryReplyForm({
   inquiryId,
   inquiryType,
   subject,
+  defaultChannel,
 }: {
   inquiryId: string;
   inquiryType: "listing" | "contact";
   subject: string;
+  defaultChannel: "EMAIL" | "IN_APP" | "BOTH";
 }) {
   const [state, action, pending] = useActionState<InquiryReplyState, FormData>(
     replyInquiryByEmail,
@@ -48,6 +50,12 @@ export function InquiryReplyForm({
         rows={6}
         className={`${inputCls} resize-y`}
       />
+      <label htmlFor="replyChannel" className={`${labelCls} mt-4 block`}>Delivery channel</label>
+      <select id="replyChannel" name="channel" defaultValue={defaultChannel} className={inputCls}>
+        <option value="EMAIL">Email only</option>
+        <option value="IN_APP">In-app only</option>
+        <option value="BOTH">Email + in-app</option>
+      </select>
       <button
         type="submit"
         disabled={pending}

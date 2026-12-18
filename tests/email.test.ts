@@ -143,6 +143,48 @@ describe("platform email templates", () => {
     expect(verification.subject).toContain("Tensorafrica");
   });
 
+  it("sends a reusable communication email with full content and company reply-to", async () => {
+    const { sendCommunicationEmail } = await import("@/lib/email");
+    const result = await sendCommunicationEmail({
+      to: "client@example.test",
+      name: "Client",
+      subject: "Request update",
+      message: "The full reply body is included.",
+      reference: "MP-TEST0003",
+      trackUrl: "https://platform.example.test/track",
+      eventType: "request_update",
+      sourceId: "request-1",
+    });
+
+    expect(result).toBe("sent");
+    const message = sendMail.mock.calls[0][0];
+    expect(message.to).toBe("client@example.test");
+    expect(message.subject).toContain("MP-TEST0003");
+    expect(message.replyTo).toBe("team@example.test");
+    expect(message.text).toContain("The full reply body is included.");
+    expect(message.text).toContain("Reference: MP-TEST0003");
+    expect(message.html).toContain("The full reply body is included.");
+    expect(message.html).toContain("MP-TEST0003");
+  });
+
+  it("adds the reference and buyer reply-to to support ticket staff email", async () => {
+    const { sendSupportTicketEmail } = await import("@/lib/email");
+    const result = await sendSupportTicketEmail({
+      reference: "MP-TEST0004",
+      subject: "Cannot open download",
+      buyerName: "Buyer",
+      buyerEmail: "buyer@example.test",
+      context: "Order MP-ORDER001",
+      body: "The download link is not working.",
+    });
+
+    expect(result).toBe("sent");
+    const message = sendMail.mock.calls[0][0];
+    expect(message.subject).toContain("MP-TEST0004");
+    expect(message.replyTo).toBe("buyer@example.test");
+    expect(message.text).toContain("The download link is not working.");
+  });
+
   it("uses the Tensorafrica sender with Resend and sends both body formats", async () => {
     vi.stubEnv("SMTP_HOST", "");
     vi.stubEnv("SMTP_USER", "");

@@ -10,6 +10,7 @@ import { validateServiceRequestForm, type ServiceRequestFormState } from "@/lib/
 import { validateMessageBody, type MessageFormState } from "@/lib/engagement-validation";
 import { markMessagesRead, notifyStaffMembers } from "@/lib/service-requests";
 import { notifyAdminEvent } from "@/lib/admin-notifications";
+import { sendCommunicationEmail } from "@/lib/email";
 
 function revalidateRequestPages(requestId?: string) {
   revalidatePath("/dashboard/requests");
@@ -184,7 +185,7 @@ export async function sendClientMessage(_prev: MessageFormState, form: FormData)
 
   const request = await db.serviceRequest.findFirst({
     where: { id: requestId, userId: session.user.id },
-    select: { id: true, title: true },
+    select: { id: true, title: true, reference: true },
   });
   if (!request) return { status: "error", message: "This request is no longer available." };
 
@@ -218,6 +219,19 @@ export async function sendClientMessage(_prev: MessageFormState, form: FormData)
     href: `/admin/requests/${requestId}`,
     sourceId: requestId,
   });
+
+  void sendCommunicationEmail({
+    to: process.env.CONTACT_TO_EMAIL || "tensorafrica@gmail.com",
+    name: "Tensorafrica team",
+    subject: `Request reply · ${request.reference}`,
+    eyebrow: "Request reply",
+    messageLabel: "Message",
+    message: result.body,
+    reference: request.reference,
+    replyTo: session.user.email,
+    eventType: "request_reply",
+    sourceId: requestId,
+  }).catch(() => console.warn("requests: reply email failed"));
 
   revalidatePath(`/dashboard/requests/${requestId}`);
   revalidatePath("/dashboard/requests");

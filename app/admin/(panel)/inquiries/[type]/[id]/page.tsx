@@ -119,7 +119,12 @@ export default async function InquiryDetailPage({
           <p className="mt-2 text-sm text-navy/70">
             Reply directly to {inquiry.name} at {inquiry.email}. This does not require an account.
           </p>
-          <InquiryReplyForm inquiryId={inquiry.id} inquiryType={inquiry.type} subject={subject} />
+          <InquiryReplyForm
+            inquiryId={inquiry.id}
+            inquiryType={inquiry.type}
+            subject={subject}
+            defaultChannel={inquiry.userId ? "BOTH" : "EMAIL"}
+          />
         </section>
       ) : null}
 

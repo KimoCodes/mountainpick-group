@@ -8,6 +8,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { isBlockedBetween } from "@/lib/collaboration";
 import { validateCollabRequestForm, validateReportForm } from "@/lib/collab-validation";
 import { notifyAdminEvent } from "@/lib/admin-notifications";
+import { sendCommunicationEmail } from "@/lib/email";
 
 const REPORT_TARGET_TYPES = ["user", "project", "direct", "project-message"] as const;
 
@@ -34,7 +35,13 @@ export async function submitCollaborationRequest(
   const projectId = String(form.get("projectId") ?? "");
   const project = await db.collaborationProject.findUnique({
     where: { id: projectId },
-    select: { id: true, ownerId: true, title: true, open: true },
+    select: {
+      id: true,
+      ownerId: true,
+      title: true,
+      open: true,
+      owner: { select: { name: true, email: true } },
+    },
   });
   if (!project || !project.open) {
     return { status: "error", message: "This collaboration project is no longer open for requests." };
@@ -81,6 +88,19 @@ export async function submitCollaborationRequest(
     body: `${session.user.name} asked to collaborate on "${project.title}".`,
     href: `/dashboard/collaboration/${project.id}`,
   });
+
+  void sendCommunicationEmail({
+    to: project.owner.email,
+    name: project.owner.name,
+    subject: `New collaboration request: ${project.title}`,
+    eyebrow: "Collaboration request",
+    messageLabel: "Message",
+    message: `${session.user.name} asked to collaborate on "${project.title}".\n\n${result.data.message}`,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/collaboration/${project.id}`,
+    trackLabel: "Open collaboration",
+    eventType: "collaboration_request",
+    sourceId: project.id,
+  }).catch(() => console.warn("collaboration: request email failed"));
 
   revalidatePath(`/collaboration/${projectId}`);
   revalidatePath("/dashboard/collaboration");

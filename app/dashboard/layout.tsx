@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/admin-auth";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { Container } from "@/components/layout/Container";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 export const metadata: Metadata = {
   title: { template: "%s | Dashboard", default: "Dashboard" },
@@ -69,6 +70,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <NotificationBell />
+            <Link href="/dashboard/profile" aria-label="View my profile">
+              <UserAvatar
+                image={session.user.image}
+                name={session.user.name}
+                className="h-9 w-9"
+                sizes="36px"
+              />
+            </Link>
             <span className="hidden text-xs text-navy/70 sm:inline">
               {session.user.email}
               <span className="ml-2 inline-flex items-center rounded-full border border-navy/20 bg-ivory px-2 py-0.5 font-semibold uppercase tracking-wide">

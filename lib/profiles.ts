@@ -47,6 +47,7 @@ export async function upsertProfile(userId: string, data: ProfileFormValues): Pr
 export type ProfileListItem = {
   userId: string;
   name: string;
+  image: string | null;
   headline: string;
   bio: string;
   skills: string[];
@@ -89,13 +90,14 @@ export const listPublicProfiles = cache(async (filters: ProfileFilters): Promise
       bio: true,
       skills: true,
       location: true,
-      user: { select: { name: true } },
+      user: { select: { name: true, image: true } },
     },
   });
 
   return rows.map((r) => ({
     userId: r.userId,
     name: r.user.name,
+    image: r.user.image,
     headline: r.headline,
     bio: r.bio,
     skills: r.skills,
@@ -137,6 +139,7 @@ export const getPublicProfile = cache(async (userId: string): Promise<PublicProf
       user: {
         select: {
           name: true,
+          image: true,
           role: true,
           submittedListings: {
             where: { published: true, archived: false },
@@ -162,6 +165,7 @@ export const getPublicProfile = cache(async (userId: string): Promise<PublicProf
   return {
     userId: row.userId,
     name: row.user.name,
+    image: row.user.image,
     headline: row.headline,
     bio: row.bio,
     skills: row.skills,

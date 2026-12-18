@@ -8,6 +8,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { isBlockedBetween } from "@/lib/collaboration";
 import { markDirectThreadRead } from "@/lib/messages";
 import { validateChatMessageForm } from "@/lib/collab-validation";
+import { sendCommunicationEmail } from "@/lib/email";
 
 export type DirectMessageState = {
   status: "idle" | "error" | "success";
@@ -28,7 +29,7 @@ export async function sendDirectMessage(_prev: DirectMessageState, form: FormDat
   const recipientId = String(form.get("recipientId") ?? "");
   const recipient = await db.user.findUnique({
     where: { id: recipientId },
-    select: { id: true, name: true, role: true },
+    select: { id: true, name: true, email: true, role: true },
   });
   if (!recipient || recipient.id === session.user.id) {
     return { status: "error", message: "That recipient is no longer available." };
@@ -45,10 +46,13 @@ export async function sendDirectMessage(_prev: DirectMessageState, form: FormDat
     return { status: "error", message: "Please correct the highlighted fields.", errors: result.errors, values: result.values };
   }
 
+  let messageId = "";
   try {
-    await db.directMessage.create({
+    const message = await db.directMessage.create({
       data: { senderId: session.user.id, recipientId, body: result.data.body },
+      select: { id: true },
     });
+    messageId = message.id;
   } catch {
     return { status: "error", message: "Your message could not be sent. Please try again shortly.", values: result.data };
   }
@@ -60,6 +64,19 @@ export async function sendDirectMessage(_prev: DirectMessageState, form: FormDat
     body: result.data.body.slice(0, 140),
     href: `/dashboard/messages?to=${session.user.id}`,
   });
+
+  void sendCommunicationEmail({
+    to: recipient.email,
+    name: recipient.name,
+    subject: `New message from ${session.user.name}`,
+    eyebrow: "Direct message",
+    messageLabel: "Message",
+    message: result.data.body,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/messages?to=${session.user.id}`,
+    trackLabel: "Open conversation",
+    eventType: "direct_message",
+    sourceId: messageId,
+  }).catch(() => console.warn("messages: communication email failed"));
 
   revalidatePath("/dashboard/messages");
   return { status: "success" };

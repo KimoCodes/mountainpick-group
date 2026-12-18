@@ -9,7 +9,7 @@ import { validateTicketReply, SUPPORT_STATUSES, type SupportStatus } from "@/lib
 import { markTicketRead } from "@/lib/support";
 import { notifyStaffMembers } from "@/lib/service-requests";
 import { createNotification } from "@/lib/notifications";
-import { sendSupportReplyEmail } from "@/lib/email";
+import { sendCommunicationEmail, sendSupportReplyEmail } from "@/lib/email";
 
 export type StaffReplyState = {
   status: "idle" | "error";
@@ -34,6 +34,10 @@ export async function staffReplyTicket(_prev: StaffReplyState, form: FormData): 
 
   const result = validateTicketReply(form);
   if (!result.ok) return { status: "error", message: result.error, values: { body: typeof form.get("body") === "string" ? String(form.get("body")).slice(0, 5000) : "" } };
+  const channel = String(form.get("channel") ?? "BOTH");
+  if (!["EMAIL", "IN_APP", "BOTH"].includes(channel)) {
+    return { status: "error", message: "Choose an email or in-app delivery channel." };
+  }
 
   const now = new Date();
   try {
@@ -49,21 +53,26 @@ export async function staffReplyTicket(_prev: StaffReplyState, form: FormData): 
     return { status: "error", message: "Your reply could not be sent. Please try again." };
   }
 
-  await createNotification({
-    userId: ticket.buyerId ?? "",
-    type: "support",
-    title: `Support replied: ${ticket.subject}`,
-    body: `The team replied to ticket ${ticket.reference}. Open it to continue the conversation.`,
-    href: `/dashboard/support/${ticket.id}`,
-  });
+  if (channel === "IN_APP" || channel === "BOTH") {
+    await createNotification({
+      userId: ticket.buyerId ?? "",
+      type: "support",
+      title: `Support replied: ${ticket.subject}`,
+      body: `The team replied to ticket ${ticket.reference}. Open it to continue the conversation.`,
+      href: `/dashboard/support/${ticket.id}`,
+    });
+  }
 
-  void sendSupportReplyEmail({
-    reference: ticket.reference,
-    subject: ticket.subject,
-    to: ticket.buyerEmail,
-    toName: ticket.buyerName,
-    excerpt: result.body.slice(0, 600),
-  }).catch(() => undefined);
+  if (channel === "EMAIL" || channel === "BOTH") {
+    void sendSupportReplyEmail({
+      reference: ticket.reference,
+      subject: ticket.subject,
+      to: ticket.buyerEmail,
+      toName: ticket.buyerName,
+      message: result.body,
+      sourceId: ticket.id,
+    }).catch(() => undefined);
+  }
 
   void notifyStaffMembers({
     type: "support",
@@ -89,13 +98,30 @@ export async function setTicketStatus(form: FormData): Promise<void> {
   const status = String(form.get("status") ?? "") as SupportStatus;
   if (!id || !SUPPORT_STATUSES.includes(status)) return;
 
-  const ticket = await db.supportTicket.findFirst({ where: { id }, select: { id: true, status: true } });
+  const ticket = await db.supportTicket.findFirst({
+    where: { id },
+    select: { id: true, reference: true, subject: true, status: true, buyerName: true, buyerEmail: true },
+  });
   if (!ticket || ticket.status === status) return;
 
   await db.supportTicket.update({
     where: { id: ticket.id },
     data: { status, ...(status === "OPEN" || status === "ANSWERED" ? { staffReadAt: new Date() } : {}) },
   });
+
+  void sendCommunicationEmail({
+    to: ticket.buyerEmail,
+    name: ticket.buyerName,
+    subject: `Support ticket ${status.toLowerCase()}: ${ticket.subject}`,
+    eyebrow: "Support update",
+    messageLabel: "Status",
+    message: `Ticket ${ticket.reference} is now ${status.toLowerCase()}.`,
+    reference: ticket.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/support/${ticket.id}`,
+    trackLabel: "Open the ticket",
+    eventType: "support_status",
+    sourceId: ticket.id,
+  }).catch(() => console.warn("support: status email failed"));
 
   revalidatePath(`/admin/support/${ticket.id}`);
   revalidatePath("/admin/support");

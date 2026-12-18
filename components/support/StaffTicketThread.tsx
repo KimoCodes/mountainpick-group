@@ -67,6 +67,19 @@ export function StaffTicketThread({
             className="mt-2 block w-full border border-navy/30 bg-white px-4 py-3 text-base text-navy"
             placeholder="Answer the buyer…"
           />
+          <label htmlFor="staff-reply-channel" className="mt-4 block font-medium">
+            Delivery channel
+          </label>
+          <select
+            id="staff-reply-channel"
+            name="channel"
+            defaultValue="BOTH"
+            className="mt-2 block w-full border border-navy/30 bg-white px-4 py-3 text-base text-navy"
+          >
+            <option value="EMAIL">Email only</option>
+            <option value="IN_APP">In-app only</option>
+            <option value="BOTH">Email + in-app</option>
+          </select>
           {state.status === "error" && state.message ? (
             <p className="mt-2 text-sm font-medium text-red-800" role="alert">
               {state.message}

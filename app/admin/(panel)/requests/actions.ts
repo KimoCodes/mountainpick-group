@@ -29,6 +29,7 @@ import {
   type MessageFormState,
 } from "@/lib/engagement-validation";
 import { markMessagesRead, nextInvoiceNumber, notifyRequestOwner } from "@/lib/service-requests";
+import { sendCommunicationEmail } from "@/lib/email";
 
 export type UploadState = {
   status: "idle" | "error" | "success";
@@ -54,17 +55,49 @@ async function getRequestRow(id: string) {
       title: true,
       status: true,
       userId: true,
+      name: true,
+      email: true,
+      reference: true,
       engagement: { select: { id: true } },
       _count: { select: { proposals: { where: { status: "SENT" } } } },
     },
   });
 }
 
+function emailRequestOwner(
+  request: { name: string; email: string; reference: string },
+  subject: string,
+  message: string,
+  eventType: string,
+  sourceId: string,
+): void {
+  void sendCommunicationEmail({
+    to: request.email,
+    name: request.name,
+    subject,
+    eyebrow: "Request update",
+    messageLabel: "Update",
+    message,
+    reference: request.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/track`,
+    trackLabel: "Track your request",
+    eventType,
+    sourceId,
+  }).catch(() => console.warn("requests: communication email failed"));
+}
+
 async function getEngagementRow(id: string) {
   if (!id) return null;
   return db.engagement.findFirst({
     where: { id },
-    select: { id: true, status: true, completedAt: true, request: { select: { id: true, title: true, userId: true } } },
+    select: {
+      id: true,
+      status: true,
+      completedAt: true,
+      request: {
+        select: { id: true, title: true, userId: true, name: true, email: true, reference: true },
+      },
+    },
   });
 }
 
@@ -94,6 +127,16 @@ export async function setRequestStatus(form: FormData): Promise<void> {
     body: status === "CLOSED" ? "Your request has been closed. Contact us if you would like to reopen it." : "Our team is reviewing your request.",
     href: `/dashboard/requests/${id}`,
   });
+
+  emailRequestOwner(
+    request,
+    `Request updated: ${request.title}`,
+    status === "CLOSED"
+      ? "Your request has been closed. Contact us if you would like to reopen it."
+      : "Our team is reviewing your request.",
+    "request_status",
+    request.id,
+  );
 
   revalidateRequestPages(id);
 
@@ -139,6 +182,14 @@ export async function sendProposal(_prev: ProposalFormState, form: FormData): Pr
     href: `/dashboard/requests/${requestId}`,
   });
 
+  emailRequestOwner(
+    request,
+    `Proposal received: ${request.title}`,
+    `${result.data.summary}\n\nAmount: ${result.data.amount} ${result.data.currency}${result.data.notes ? `\n\n${result.data.notes}` : ""}`,
+    "request_proposal",
+    requestId,
+  );
+
   revalidateRequestPages(requestId);
   return { status: "idle" as const };
 
@@ -154,7 +205,14 @@ export async function withdrawProposal(form: FormData): Promise<void> {
 
   const proposal = await db.proposal.findFirst({
     where: { id: proposalId },
-    select: { id: true, status: true, requestId: true, request: { select: { id: true, title: true, status: true, userId: true } } },
+    select: {
+      id: true,
+      status: true,
+      requestId: true,
+      request: {
+        select: { id: true, title: true, status: true, userId: true, name: true, email: true, reference: true },
+      },
+    },
   });
   if (!proposal || !canWithdrawProposal(proposal.status)) return;
   if (proposal.request.status !== "PROPOSED") return;
@@ -170,6 +228,14 @@ export async function withdrawProposal(form: FormData): Promise<void> {
     body: "The previous proposal was withdrawn. We may send a revised one.",
     href: `/dashboard/requests/${proposal.requestId}`,
   });
+
+  emailRequestOwner(
+    proposal.request,
+    `Proposal withdrawn: ${proposal.request.title}`,
+    "The previous proposal was withdrawn. We may send a revised proposal.",
+    "request_proposal_withdrawn",
+    proposalId,
+  );
 
   revalidateRequestPages(proposal.requestId);
 
@@ -204,6 +270,14 @@ export async function setEngagementStatus(form: FormData): Promise<void> {
     title: `Engagement ${status.toLowerCase()}: ${engagement.request.title}`,
     href: `/dashboard/requests/${engagement.request.id}`,
   });
+
+  emailRequestOwner(
+    engagement.request,
+    `Engagement ${status.toLowerCase()}: ${engagement.request.title}`,
+    `Your engagement for "${engagement.request.title}" is now ${status.toLowerCase()}.`,
+    "engagement_status",
+    engagement.id,
+  );
 
   revalidateRequestPages(engagement.request.id);
 
@@ -240,6 +314,14 @@ export async function addMilestone(_prev: MilestoneFormState, form: FormData): P
     href: `/dashboard/requests/${engagement.request.id}`,
   });
 
+  emailRequestOwner(
+    engagement.request,
+    `New milestone: ${result.data.title}`,
+    `${result.data.description || "A new milestone was added."}\n\nDue: ${result.data.dueDate}`,
+    "milestone_added",
+    engagement.id,
+  );
+
   revalidateRequestPages(engagement.request.id);
   return { status: "idle" as const };
 
@@ -255,7 +337,19 @@ export async function setMilestoneStatus(form: FormData): Promise<void> {
 
   const milestone = await db.milestone.findFirst({
     where: { id: milestoneId },
-    select: { id: true, status: true, title: true, engagement: { select: { id: true, request: { select: { id: true, title: true, userId: true } } } } },
+    select: {
+      id: true,
+      status: true,
+      title: true,
+      engagement: {
+        select: {
+          id: true,
+          request: {
+            select: { id: true, title: true, userId: true, name: true, email: true, reference: true },
+          },
+        },
+      },
+    },
   });
   if (!milestone) return;
 
@@ -272,6 +366,14 @@ export async function setMilestoneStatus(form: FormData): Promise<void> {
       body: `Completed on ${milestone.engagement.request.title}.`,
       href: `/dashboard/requests/${milestone.engagement.request.id}`,
     });
+
+    emailRequestOwner(
+      milestone.engagement.request,
+      `Milestone completed: ${milestone.title}`,
+      `The milestone "${milestone.title}" for "${milestone.engagement.request.title}" has been completed.`,
+      "milestone_completed",
+      milestone.id,
+    );
   }
 
   revalidateRequestPages(milestone.engagement.request.id);
@@ -332,6 +434,14 @@ export async function addInvoice(_prev: InvoiceFormState, form: FormData): Promi
     href: `/dashboard/requests/${engagement.request.id}`,
   });
 
+  emailRequestOwner(
+    engagement.request,
+    `Invoice ${number} recorded`,
+    `${result.data.description || engagement.request.title}\n\nAmount: ${result.data.amount} ${result.data.currency}\nDue: ${result.data.dueAt}`,
+    "invoice_recorded",
+    number,
+  );
+
   revalidateRequestPages(engagement.request.id);
   return { status: "idle" as const };
 
@@ -347,7 +457,18 @@ export async function setInvoiceStatus(form: FormData): Promise<void> {
 
   const invoice = await db.invoice.findFirst({
     where: { id: invoiceId },
-    select: { id: true, status: true, number: true, engagement: { select: { request: { select: { id: true, title: true, userId: true } } } } },
+    select: {
+      id: true,
+      status: true,
+      number: true,
+      engagement: {
+        select: {
+          request: {
+            select: { id: true, title: true, userId: true, name: true, email: true, reference: true },
+          },
+        },
+      },
+    },
   });
   if (!invoice) return;
 
@@ -363,6 +484,14 @@ export async function setInvoiceStatus(form: FormData): Promise<void> {
       title: `Invoice ${invoice.number} ${status === "PAID" ? "marked paid" : "sent"}`,
       href: `/dashboard/requests/${invoice.engagement.request.id}`,
     });
+
+    emailRequestOwner(
+      invoice.engagement.request,
+      `Invoice ${invoice.number} ${status === "PAID" ? "marked paid" : "sent"}`,
+      `Invoice ${invoice.number} was ${status === "PAID" ? "marked paid" : "sent"}.`,
+      "invoice_status",
+      invoice.id,
+    );
   }
 
   revalidateRequestPages(invoice.engagement.request.id);
@@ -425,6 +554,14 @@ export async function uploadDocument(_prev: UploadState, form: FormData): Promis
     href: `/dashboard/requests/${engagement.request.id}`,
   });
 
+  emailRequestOwner(
+    engagement.request,
+    `New document: ${title}`,
+    `A document titled "${title}" was shared for "${engagement.request.title}".`,
+    "request_document",
+    engagement.id,
+  );
+
   revalidateRequestPages(engagement.request.id);
   return { status: "success", message: `"${title}" uploaded.` };
 
@@ -461,15 +598,16 @@ export async function sendStaffMessage(_prev: MessageFormState, form: FormData):
 
   const request = await db.serviceRequest.findFirst({
     where: { id: requestId },
-    select: { id: true, title: true, userId: true },
+    select: { id: true, title: true, userId: true, name: true, email: true, reference: true },
   });
   if (!request) return { status: "error" as const, message: "Request not found." };
 
   const result = validateMessageBody(form);
   if (!result.ok) return { status: "error" as const, message: result.message, values: { body: result.body } };
 
-  await db.requestMessage.create({
+  const message = await db.requestMessage.create({
     data: { requestId, senderId: session.user.id, fromStaff: true, body: result.body },
+    select: { id: true },
   });
 
   await notifyRequestOwner(request, {
@@ -478,6 +616,20 @@ export async function sendStaffMessage(_prev: MessageFormState, form: FormData):
     body: `Tensorafrica: ${result.body.slice(0, 140)}`,
     href: `/dashboard/requests/${requestId}`,
   });
+
+  void sendCommunicationEmail({
+    to: request.email,
+    name: request.name,
+    subject: `New message: ${request.title}`,
+    eyebrow: "Request message",
+    messageLabel: "Message",
+    message: result.body,
+    reference: request.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/track`,
+    trackLabel: "Track your request",
+    eventType: "request_message",
+    sourceId: message.id,
+  }).catch(() => console.warn("requests: communication email failed"));
 
   revalidateRequestPages(requestId);
   return { status: "idle" as const };

@@ -16,6 +16,7 @@ import {
   type SubmissionStatus,
 } from "@/lib/seller-validation";
 import { notifyAdminEvent } from "@/lib/admin-notifications";
+import { sendCommunicationEmail } from "@/lib/email";
 
 /** Statuses an admin may set directly — APPROVED only happens via convertToListing. */
 const DIRECT_STATUSES: readonly SubmissionStatus[] = DIRECT_SUBMISSION_STATUSES;
@@ -43,7 +44,14 @@ export async function setSubmissionStatus(form: FormData): Promise<void> {
 
   const submission = await db.sellerSubmission.findUnique({
     where: { id },
-    select: { userId: true, title: true, status: true },
+    select: {
+      userId: true,
+      name: true,
+      email: true,
+      reference: true,
+      title: true,
+      status: true,
+    },
   });
   if (!submission) return;
 
@@ -58,6 +66,22 @@ export async function setSubmissionStatus(form: FormData): Promise<void> {
       body: `"${submission.title}" is now ${SUBMISSION_STATUS_LABELS[status]}.`,
       href: "/dashboard/projects",
     });
+  }
+
+  if (submission.status !== status) {
+    void sendCommunicationEmail({
+      to: submission.email,
+      name: submission.name,
+      subject: `Submission status updated: ${submission.title}`,
+      eyebrow: "Seller submission update",
+      messageLabel: "Status",
+      message: `Your submission "${submission.title}" is now ${SUBMISSION_STATUS_LABELS[status]}.`,
+      reference: submission.reference,
+      trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/sell/status`,
+      trackLabel: "Track your submission",
+      eventType: "submission_status",
+      sourceId: id,
+    }).catch(() => console.warn("submissions: status email failed"));
   }
 
   revalidateSubmission(id);
@@ -106,6 +130,8 @@ export async function convertToListing(form: FormData): Promise<void> {
       status: true,
       listingId: true,
       userId: true,
+      name: true,
+      email: true,
     },
   });
   if (!submission) return;
@@ -171,6 +197,20 @@ export async function convertToListing(form: FormData): Promise<void> {
       href: "/dashboard/projects",
     });
   }
+
+  void sendCommunicationEmail({
+    to: submission.email,
+    name: submission.name,
+    subject: `Submission approved: ${submission.title}`,
+    eyebrow: "Seller submission update",
+    messageLabel: "Decision",
+    message: `Your submission "${submission.title}" was approved and converted to a listing. It will appear on the marketplace once our team publishes it.`,
+    reference: submission.reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/sell/status`,
+    trackLabel: "Track your submission",
+    eventType: "submission_approved",
+    sourceId: submission.id,
+  }).catch(() => console.warn("submissions: approval email failed"));
 
   revalidateSubmission(id);
   redirect(`/admin/listings/${listing.id}`);

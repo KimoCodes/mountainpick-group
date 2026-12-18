@@ -41,7 +41,7 @@ export function FounderPortrait() {
         <p className="font-heading text-lg font-semibold text-ivory">{name ?? "Founder name to be confirmed"}</p>
         <p className="text-sm text-ivory/70">{title ?? "Corporate title to be confirmed"}</p>
         <Link
-          href="/founder"
+          href={`/founder/${siteConfig.founder.slug}`}
           className="mt-3 inline-flex text-sm font-medium text-gold underline underline-offset-4 hover:text-ivory"
         >
           View founder profile

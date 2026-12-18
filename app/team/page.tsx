@@ -8,19 +8,13 @@ import { listPublishedTeamMembers } from "@/lib/team-members";
 export const metadata = pageMetadata({
   title: "Team",
   description:
-    "Meet the founder of Tensorafrica and learn about the roles we are building as the group grows.",
+    "Meet the co-founders of Tensorafrica and learn about the roles we are building as the group grows.",
   path: "/team",
 });
 
 export default async function TeamPage() {
-  const founder = siteConfig.founder;
+  const founders = [siteConfig.founder, siteConfig.coFounder];
   const members = await listPublishedTeamMembers();
-  const founderInitials =
-    founder.name
-      ?.split(/\s+/)
-      .map((word) => word[0])
-      .join("")
-      .slice(0, 2) ?? "TF";
 
   return (
     <div className="bg-[#F1F5FD] text-[#0B2A7B]">
@@ -51,51 +45,64 @@ export default async function TeamPage() {
         <div className="mx-auto max-w-5xl">
           <div className="text-center">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-              Meet the founder
+              Meet our co-founders
             </h2>
             <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-slate-600">
-              The person currently leading Tensorafrica&apos;s formation and
-              long-term vision.
+              The two co-founders leading Tensorafrica&apos;s formation,
+              technology, and long-term vision.
             </p>
           </div>
 
-          <article className="mx-auto mt-12 grid max-w-4xl items-center gap-10 rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-sm md:grid-cols-[18rem_1fr] md:p-12">
-            <div className="relative mx-auto aspect-square w-full max-w-[18rem] overflow-hidden rounded-full bg-[#E8F1FE]">
-              {founder.photo ? (
-                <Image
-                  src={founder.photo}
-                  alt={founder.photoAlt}
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 288px, 90vw"
-                  className="object-cover object-top"
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-4 text-[#0B2A7B]">
-                  <LogoMark className="h-16 w-16 text-[#1F7BF2]" />
-                  <span className="text-lg font-bold">{founderInitials}</span>
-                </div>
-              )}
-            </div>
+          <div className="mt-12 grid gap-8 md:grid-cols-2">
+            {founders.map((founder) => {
+              const initials =
+                founder.name
+                  ?.split(/\s+/)
+                  .map((word) => word[0])
+                  .join("")
+                  .slice(0, 2) ?? "TF";
 
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#1F7BF2]">
-                {founder.title ?? "Corporate title to be confirmed"}
-              </p>
-              <h3 className="mt-3 text-3xl font-bold">
-                {founder.name ?? "Founder name to be confirmed"}
-              </h3>
-              <p className="mt-5 leading-relaxed text-slate-600">
-                {founder.profile.intro}
-              </p>
-              <Link
-                href="/founder"
-                className="mt-6 inline-flex rounded-full bg-gradient-to-r from-[#0B2A7B] to-[#1F7BF2] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-              >
-                View founder profile
-              </Link>
-            </div>
-          </article>
+              return (
+                <article
+                  key={founder.name}
+                  className="rounded-[2.5rem] border border-slate-200 bg-white p-8 text-center shadow-sm md:p-10"
+                >
+                  <div className="relative mx-auto aspect-square w-full max-w-[18rem] overflow-hidden rounded-full bg-[#E8F1FE]">
+                    {founder.photo ? (
+                      <Image
+                        src={founder.photo}
+                        alt={founder.photoAlt}
+                        fill
+                        priority
+                        sizes="(min-width: 768px) 288px, 90vw"
+                        className="object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center gap-4 text-[#0B2A7B]">
+                        <LogoMark className="h-16 w-16 text-[#1F7BF2]" />
+                        <span className="text-lg font-bold">{initials}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#1F7BF2]">
+                    {founder.title ?? "Corporate title to be confirmed"}
+                  </p>
+                  <h3 className="mt-3 text-3xl font-bold">
+                    {founder.name ?? "Founder name to be confirmed"}
+                  </h3>
+                  <p className="mt-5 leading-relaxed text-slate-600">
+                    {founder.profile.intro}
+                  </p>
+                  <Link
+                    href={`/founder/${founder.slug}`}
+                    className="mt-6 inline-flex rounded-full bg-gradient-to-r from-[#0B2A7B] to-[#1F7BF2] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                  >
+                    View co-founder profile
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 

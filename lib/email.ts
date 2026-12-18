@@ -3,8 +3,15 @@ import type { CleanEnquiry } from "@/lib/contact-validation";
 import type { CleanListingInquiry } from "@/lib/listing-validation";
 import { db } from "@/lib/db";
 import { siteConfig } from "@/lib/site-config";
+import { getEmailPreferences } from "@/lib/email-preferences";
 
-export type SendResult = "sent" | "not_configured" | "failed";
+export type SendResult = "sent" | "not_configured" | "failed" | "skipped";
+
+export type DetailedSendResult = {
+  status: SendResult;
+  providerMessageId?: string;
+  providerError?: string;
+};
 
 type Delivery = {
   to: string;
@@ -138,8 +145,14 @@ export function renderEmail(template: EmailTemplate): { text: string; html: stri
  * Provider delivery path used by the queue. Resend is preferred when configured;
  * SMTP is the fallback. Credentials come only from server environment variables.
  */
-export async function deliverEmail({ to, subject, text, html, replyTo }: Delivery): Promise<SendResult> {
-  if (!to) return "not_configured";
+export async function deliverEmailDetailed({
+  to,
+  subject,
+  text,
+  html,
+  replyTo,
+}: Delivery): Promise<DetailedSendResult> {
+  if (!to) return { status: "not_configured", providerError: "Recipient is missing" };
 
   const provider = process.env.EMAIL_PROVIDER?.toLowerCase();
   const preferResend =
@@ -148,7 +161,9 @@ export async function deliverEmail({ to, subject, text, html, replyTo }: Deliver
   if (preferResend && resendConfigured()) {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.CONTACT_FROM_EMAIL;
-    if (!apiKey || !from) return "not_configured";
+    if (!apiKey || !from) {
+      return { status: "not_configured", providerError: "Resend credentials are missing" };
+    }
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -165,12 +180,26 @@ export async function deliverEmail({ to, subject, text, html, replyTo }: Deliver
       });
       if (!res.ok) {
         console.error(`email: provider responded ${res.status}`); // no personal data logged
-        return "failed";
+        return {
+          status: "failed",
+          providerError: `Resend responded with HTTP ${res.status}`,
+        };
       }
-      return "sent";
+      let payload: { id?: string } = {};
+      if (typeof res.json === "function") {
+        try {
+          payload = await res.json() as { id?: string };
+        } catch {
+          // A 2xx response is still provider acceptance even if the body is empty.
+        }
+      }
+      return {
+        status: "sent",
+        providerMessageId: payload.id,
+      };
     } catch {
       console.error("email: delivery request failed");
-      return "failed";
+      return { status: "failed", providerError: "Resend request failed" };
     }
   }
 
@@ -186,7 +215,7 @@ export async function deliverEmail({ to, subject, text, html, replyTo }: Deliver
       socketTimeout: 20_000,
     });
     try {
-      await transport.sendMail({
+      const info = await transport.sendMail({
         from: brandedFrom(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.CONTACT_TO_EMAIL || to),
         to,
         ...(replyTo ? { replyTo } : {}),
@@ -194,14 +223,28 @@ export async function deliverEmail({ to, subject, text, html, replyTo }: Deliver
         text,
         html,
       });
-      return "sent";
+      const rejected = Array.isArray(info.rejected) ? info.rejected : [];
+      if (rejected.length > 0) {
+        return {
+          status: "failed",
+          providerError: `SMTP rejected recipient${rejected.length === 1 ? "" : "s"}`,
+        };
+      }
+      return {
+        status: "sent",
+        providerMessageId: info.messageId,
+      };
     } catch {
       console.error("email: SMTP delivery failed"); // no personal data logged
-      return "failed";
+      return { status: "failed", providerError: "SMTP delivery failed" };
     }
   }
 
-  return "not_configured";
+  return { status: "not_configured", providerError: "Email provider is not configured" };
+}
+
+export async function deliverEmail(delivery: Delivery): Promise<SendResult> {
+  return (await deliverEmailDetailed(delivery)).status;
 }
 
 export type EnqueueEmailInput = Delivery & {
@@ -313,7 +356,7 @@ export async function processEmailQueue(): Promise<EmailQueueResult> {
   let sent = 0;
   let failed = 0;
   for (const row of rows) {
-    const result = await deliverEmail({
+    const result = await deliverEmailDetailed({
       to: row.to,
       subject: row.subject,
       text: row.text,
@@ -322,7 +365,7 @@ export async function processEmailQueue(): Promise<EmailQueueResult> {
     });
 
     const attempt = row.attempts + 1;
-    if (result === "sent") {
+    if (result.status === "sent") {
       await db.$transaction([
         db.emailDelivery.update({
           where: { id: row.id },
@@ -331,6 +374,8 @@ export async function processEmailQueue(): Promise<EmailQueueResult> {
             attempts: attempt,
             leaseUntil: null,
             lastError: null,
+            providerMessageId: result.providerMessageId ?? null,
+            providerError: null,
             sentAt: new Date(),
           },
         }),
@@ -348,7 +393,10 @@ export async function processEmailQueue(): Promise<EmailQueueResult> {
     }
 
     const terminal = attempt >= EMAIL_MAX_ATTEMPTS;
-    const error = result === "not_configured" ? "Email provider is not configured" : "Email provider delivery failed";
+    const error =
+      result.status === "not_configured"
+        ? "Email provider is not configured"
+        : "Email provider delivery failed";
     await db.$transaction([
       db.emailDelivery.update({
         where: { id: row.id },
@@ -358,6 +406,7 @@ export async function processEmailQueue(): Promise<EmailQueueResult> {
           leaseUntil: null,
           nextAttemptAt: terminal ? new Date() : new Date(Date.now() + retryDelayMs(attempt)),
           lastError: error,
+          providerError: result.providerError ?? null,
         },
       }),
       ...(row.adminMessageRecipientId
@@ -378,6 +427,47 @@ export async function processEmailQueue(): Promise<EmailQueueResult> {
   return { sent, failed, skipped: candidates.length - rows.length };
 }
 
+export async function resendEmailDelivery(id: string): Promise<boolean> {
+  if (!id) return false;
+  try {
+    const delivery = await db.emailDelivery.findUnique({
+      where: { id },
+      select: { id: true, status: true, adminMessageRecipientId: true },
+    });
+    if (!delivery || (delivery.status !== "FAILED" && delivery.status !== "BOUNCED")) {
+      return false;
+    }
+
+    await db.$transaction([
+      db.emailDelivery.update({
+        where: { id: delivery.id },
+        data: {
+          status: "PENDING",
+          attempts: 0,
+          nextAttemptAt: new Date(),
+          leaseUntil: null,
+          lastError: null,
+          providerError: null,
+          bouncedAt: null,
+        },
+      }),
+      ...(delivery.adminMessageRecipientId
+        ? [
+            db.adminMessageRecipient.update({
+              where: { id: delivery.adminMessageRecipientId },
+              data: { emailStatus: "PENDING", emailError: null },
+            }),
+          ]
+        : []),
+    ]);
+    await processEmailQueue();
+    return true;
+  } catch (error) {
+    console.error("email: resend failed", error);
+    return false;
+  }
+}
+
 async function queueDelivery(input: Delivery): Promise<SendResult> {
   const id = await enqueueEmail(input, false);
   if (!id) return "failed";
@@ -386,6 +476,74 @@ async function queueDelivery(input: Delivery): Promise<SendResult> {
     return "sent";
   } catch {
     console.error("email: queued delivery processing failed");
+    return "sent";
+  }
+
+}
+
+export type CommunicationEmailInput = {
+  to: string;
+  name: string;
+  subject: string;
+  eyebrow?: string;
+  messageLabel?: string;
+  message: string;
+  reference?: string;
+  trackUrl?: string;
+  trackLabel?: string;
+  details?: { label: string; value: string }[];
+  eventType?: string;
+  sourceId?: string;
+  replyTo?: string;
+  userId?: string;
+  category?: "essential" | "general";
+};
+
+/** Reusable, best-effort email for website communications. */
+export async function sendCommunicationEmail(input: CommunicationEmailInput): Promise<SendResult> {
+  if (input.userId && input.category === "general") {
+    const preferences = await getEmailPreferences(input.userId);
+    if (preferences.generalUpdatesOptedOut) return "skipped";
+  }
+  const details = [
+    ...(input.reference ? [{ label: "Reference", value: input.reference }] : []),
+    ...(input.details ?? []),
+  ];
+  const subject =
+    input.reference && !input.subject.includes(input.reference)
+      ? `${input.subject} · ${input.reference}`
+      : input.subject;
+  const email = renderEmail({
+    eyebrow: input.eyebrow ?? "Message from Tensorafrica",
+    title: subject,
+    intro: `Hello ${input.name},`,
+    details,
+    messageLabel: input.messageLabel ?? "Message",
+    message: input.message,
+    cta: input.trackUrl
+      ? { label: input.trackLabel ?? "View your request", href: input.trackUrl }
+      : undefined,
+  });
+
+  const id = await enqueueEmail(
+    {
+      to: input.to,
+      subject: `[Tensorafrica] ${subject}`.slice(0, 200),
+      text: email.text,
+      html: email.html,
+      replyTo: input.replyTo || process.env.CONTACT_TO_EMAIL || "tensorafrica@gmail.com",
+      eventType: input.eventType,
+      sourceId: input.sourceId,
+    },
+    false,
+  );
+  if (!id) return "failed";
+
+  try {
+    await processEmailQueue();
+    return "sent";
+  } catch {
+    console.error("email: communication queue processing failed");
     return "sent";
   }
 }
@@ -501,21 +659,18 @@ export async function sendTrackingConfirmationEmail(opts: {
 }): Promise<SendResult> {
   const base = (process.env.BETTER_AUTH_URL || siteConfig.url).replace(/\/+$/, "");
   const trackUrl = safeHref(`${base}${opts.trackPath.startsWith("/") ? opts.trackPath : `/${opts.trackPath}`}`);
-  const email = renderEmail({
-    eyebrow: "We received your message",
-    title: "Your request is in our inbox",
-    intro: `Hello ${opts.name},\n\nThank you for sending ${opts.received}. We’ll review it and follow up using this email address.`,
-    details: [{ label: "Tracking code", value: opts.reference }],
-    messageLabel: "Keep this code",
-    message: "Use your tracking code together with the email address you submitted to check for updates.",
-    cta: { label: "Check your request status", href: trackUrl },
-  });
-
-  return queueDelivery({
+  return sendCommunicationEmail({
     to: opts.to,
-    subject: `[Tensorafrica] We received your request · ${opts.reference}`.slice(0, 200),
-    ...email,
-    replyTo: process.env.CONTACT_TO_EMAIL || undefined,
+    name: opts.name,
+    subject: `We received your request · ${opts.reference}`,
+    eyebrow: "We received your message",
+    messageLabel: "Request summary",
+    message: `Thank you for sending ${opts.received}. Use your tracking code together with the email address you submitted to check for updates.`,
+    reference: opts.reference,
+    trackUrl,
+    trackLabel: "Check your request status",
+    eventType: "tracking_confirmation",
+    sourceId: opts.reference,
   });
 }
 
@@ -631,8 +786,9 @@ export async function sendSupportTicketEmail(ticket: {
 
   return queueDelivery({
     to: process.env.CONTACT_TO_EMAIL || "",
-    subject: `[Tensorafrica] Support ticket: ${ticket.subject}`.slice(0, 200),
+    subject: `[Tensorafrica] Support ticket ${ticket.reference}: ${ticket.subject}`.slice(0, 200),
     ...email,
+    replyTo: ticket.buyerEmail,
   });
 }
 
@@ -642,22 +798,21 @@ export async function sendSupportReplyEmail(reply: {
   subject: string;
   to: string;
   toName: string;
-  excerpt: string;
+  message: string;
+  sourceId?: string;
 }): Promise<SendResult> {
   const base = (process.env.BETTER_AUTH_URL || siteConfig.url).replace(/\/+$/, "");
-  const email = renderEmail({
-    eyebrow: "Support replied",
-    title: reply.subject,
-    intro: `Hello ${reply.toName},\n\nThe Tensorafrica team replied to your support ticket ${reply.reference}.`,
-    messageLabel: "Latest reply",
-    message: reply.excerpt,
-    cta: { label: "Open the ticket", href: safeHref(`${base}/dashboard/support`) },
-  });
-
-  return queueDelivery({
+  return sendCommunicationEmail({
     to: reply.to,
-    subject: `[Tensorafrica] Support reply · ${reply.reference}`.slice(0, 200),
-    ...email,
-    replyTo: process.env.CONTACT_TO_EMAIL || undefined,
+    name: reply.toName,
+    subject: `${reply.subject} · ${reply.reference}`,
+    eyebrow: "Support replied",
+    messageLabel: "Latest reply",
+    message: reply.message,
+    reference: reply.reference,
+    trackUrl: `${base}/dashboard/support`,
+    trackLabel: "Open the ticket",
+    eventType: "support_reply",
+    sourceId: reply.sourceId,
   });
 }

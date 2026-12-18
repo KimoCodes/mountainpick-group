@@ -10,6 +10,7 @@ import { notifyStaffMembers } from "@/lib/service-requests";
 import { validateTicketForm, validateTicketReply, type TicketFormState } from "@/lib/support-validation";
 import { markTicketRead } from "@/lib/support";
 import { notifyAdminEvent } from "@/lib/admin-notifications";
+import { sendCommunicationEmail, sendSupportTicketEmail } from "@/lib/email";
 
 export type TicketReplyState = {
   status: "idle" | "error";
@@ -87,6 +88,29 @@ export async function createTicket(_prev: TicketFormState, form: FormData): Prom
     href: "/admin/support",
   });
 
+  void sendCommunicationEmail({
+    to: session.user.email,
+    name: session.user.name,
+    subject: `Support ticket received: ${result.data.subject}`,
+    eyebrow: "Support confirmation",
+    messageLabel: "Your message",
+    message: result.data.body,
+    reference,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/dashboard/support/${ticketId}`,
+    trackLabel: "Open your ticket",
+    eventType: "support_ticket_confirmation",
+    sourceId: ticketId,
+  }).catch(() => console.warn("support: confirmation email failed"));
+
+  void sendSupportTicketEmail({
+    reference,
+    subject: result.data.subject,
+    buyerName: session.user.name,
+    buyerEmail: session.user.email,
+    context: contextTitle,
+    body: result.data.body,
+  }).catch(() => console.warn("support: staff email failed"));
+
   void notifyAdminEvent({
     type: "support_ticket_opened",
     actor: `${session.user.name} <${session.user.email}>`,
@@ -153,6 +177,15 @@ export async function replyTicket(_prev: TicketReplyState, form: FormData): Prom
     href: `/admin/support/${ticket.id}`,
     sourceId: ticket.id,
   });
+
+  void sendSupportTicketEmail({
+    reference: ticket.reference,
+    subject: ticket.subject,
+    buyerName: session.user.name,
+    buyerEmail: session.user.email,
+    context: "Support ticket reply",
+    body: result.body,
+  }).catch(() => console.warn("support: reply staff email failed"));
 
   revalidatePath(`/dashboard/support/${ticket.id}`);
   revalidatePath("/dashboard/support");

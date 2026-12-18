@@ -5,6 +5,9 @@ import { getProfileForUser } from "@/lib/profiles";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { DeleteAccountForm } from "@/components/profile/DeleteAccountForm";
 import { MARKETPLACE_COMMISSION_PERCENT } from "@/lib/commission";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { EmailPreferencesForm } from "@/components/profile/EmailPreferencesForm";
+import { getEmailPreferences } from "@/lib/email-preferences";
 
 export const metadata: Metadata = { title: "My profile" };
 
@@ -12,6 +15,7 @@ export default async function ProfilePage() {
   const session = await requireUser();
   const isDeveloper = session.user.role === "developer";
   const profile = isDeveloper ? await getProfileForUser(session.user.id) : null;
+  const emailPreferences = await getEmailPreferences(session.user.id);
 
   if (!isDeveloper) {
     return (
@@ -43,6 +47,16 @@ export default async function ProfilePage() {
             </Link>
           </div>
         </div>
+        <section className="mt-10 max-w-2xl border border-navy/10 bg-white p-6">
+          <h2 className="text-lg font-semibold">Email preferences</h2>
+          <p className="mt-2 text-sm text-navy/70">
+            Essential confirmations, security messages, orders, and replies to your own requests are always sent.
+          </p>
+          <EmailPreferencesForm
+            generalUpdatesOptedOut={emailPreferences.generalUpdatesOptedOut}
+            newsletterOptedOut={emailPreferences.newsletterOptedOut}
+          />
+        </section>
         <div className="mt-10 max-w-2xl">
           <DeleteAccountForm />
         </div>
@@ -53,12 +67,20 @@ export default async function ProfilePage() {
   return (
     <>
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold">My profile</h1>
-          <p className="mt-2 max-w-2xl text-navy/70">
-            Your public page on the developer directory — how investors, buyers and fellow developers find you. A
-            fixed {MARKETPLACE_COMMISSION_PERCENT}% platform commission applies to completed marketplace sales.
-          </p>
+        <div className="flex items-start gap-5">
+          <UserAvatar
+            image={session.user.image}
+            name={session.user.name}
+            className="h-24 w-24"
+            sizes="96px"
+          />
+          <div>
+            <h1 className="text-3xl font-semibold">My profile</h1>
+            <p className="mt-2 max-w-2xl text-navy/70">
+              Your public page on the developer directory — how investors, buyers and fellow developers find you. A
+              fixed {MARKETPLACE_COMMISSION_PERCENT}% platform commission applies to completed marketplace sales.
+            </p>
+          </div>
         </div>
         {profile ? (
           <Link
@@ -76,6 +98,16 @@ export default async function ProfilePage() {
           appear on your public page once approved and published.
         </p>
       </div>
+      <section className="mt-10 max-w-2xl border border-navy/10 bg-white p-6">
+        <h2 className="text-lg font-semibold">Email preferences</h2>
+        <p className="mt-2 text-sm text-navy/70">
+          Essential confirmations, security messages, orders, and replies to your own requests are always sent.
+        </p>
+        <EmailPreferencesForm
+          generalUpdatesOptedOut={emailPreferences.generalUpdatesOptedOut}
+          newsletterOptedOut={emailPreferences.newsletterOptedOut}
+        />
+      </section>
       <div className="mt-10 max-w-2xl">
         <DeleteAccountForm />
       </div>

@@ -13,6 +13,7 @@ import {
   validateChatMessageForm,
   validateCollabProjectForm,
 } from "@/lib/collab-validation";
+import { sendCommunicationEmail } from "@/lib/email";
 
 export type CollabProjectState = {
   status: "idle" | "error" | "success";
@@ -153,6 +154,7 @@ async function settleRequest(form: FormData, status: "ACCEPTED" | "DECLINED"): P
       projectId: true,
       requesterId: true,
       project: { select: { id: true, ownerId: true, title: true } },
+      requester: { select: { name: true, email: true } },
     },
   });
   if (!request || request.project.ownerId !== session.user.id || request.status !== "PENDING") return;
@@ -180,6 +182,22 @@ async function settleRequest(form: FormData, status: "ACCEPTED" | "DECLINED"): P
         : `The owner declined your request for "${request.project.title}".`,
     href: `/collaboration/${request.project.id}`,
   });
+
+  void sendCommunicationEmail({
+    to: request.requester.email,
+    name: request.requester.name,
+    subject: status === "ACCEPTED" ? "Collaboration request accepted" : "Collaboration request declined",
+    eyebrow: "Collaboration update",
+    messageLabel: "Decision",
+    message:
+      status === "ACCEPTED"
+        ? `You can now collaborate on "${request.project.title}".`
+        : `The owner declined your request for "${request.project.title}".`,
+    trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/collaboration/${request.project.id}`,
+    trackLabel: "Open collaboration",
+    eventType: "collaboration_request_status",
+    sourceId: requestId,
+  }).catch(() => console.warn("collaboration: decision email failed"));
 
   revalidatePath(`/dashboard/collaboration/${request.project.id}`);
   revalidatePath(`/collaboration/${request.project.id}`);
@@ -211,6 +229,25 @@ export async function removeCollaborator(form: FormData): Promise<void> {
     body: `You were removed from "${project.title}" by the project owner.`,
     href: `/collaboration/${projectId}`,
   });
+
+  const removedUser = await db.user.findUnique({
+    where: { id: userId },
+    select: { name: true, email: true },
+  });
+  if (removedUser) {
+    void sendCommunicationEmail({
+      to: removedUser.email,
+      name: removedUser.name,
+      subject: "Removed from a collaboration project",
+      eyebrow: "Collaboration update",
+      messageLabel: "Update",
+      message: `You were removed from "${project.title}" by the project owner.`,
+      trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/collaboration/${projectId}`,
+      trackLabel: "Open collaboration",
+      eventType: "collaboration_removed",
+      sourceId: projectId,
+    }).catch(() => console.warn("collaboration: removal email failed"));
+  }
 
   revalidatePath(`/dashboard/collaboration/${projectId}`);
   revalidatePath(`/collaboration/${projectId}`);
@@ -302,10 +339,13 @@ export async function postProjectMessage(_prev: ProjectMessageState, form: FormD
     return { status: "error", message: "Please correct the highlighted fields.", errors: result.errors, values: result.values };
   }
 
+  let projectMessageId = "";
   try {
-    await db.projectMessage.create({
+    const projectMessage = await db.projectMessage.create({
       data: { projectId, senderId: session.user.id, body: result.data.body },
+      select: { id: true },
     });
+    projectMessageId = projectMessage.id;
   } catch {
     return { status: "error", message: "Your message could not be posted. Please try again shortly.", values: result.data };
   }
@@ -319,10 +359,14 @@ export async function postProjectMessage(_prev: ProjectMessageState, form: FormD
     const recipients = new Set<string>(memberIds.map((m) => m.userId));
     recipients.add(project.ownerId);
     recipients.delete(session.user.id);
+    const recipientUsers = await db.user.findMany({
+      where: { id: { in: [...recipients] } },
+      select: { id: true, name: true, email: true },
+    });
     await Promise.all(
-      [...recipients].map((userId) =>
+      recipientUsers.map((recipient) =>
         createNotification({
-          userId,
+          userId: recipient.id,
           type: "message",
           title: `New message on "${project.title}"`,
           body: `${session.user.name}: ${result.data.body.slice(0, 120)}`,
@@ -330,6 +374,20 @@ export async function postProjectMessage(_prev: ProjectMessageState, form: FormD
         }),
       ),
     );
+    for (const recipient of recipientUsers) {
+      void sendCommunicationEmail({
+        to: recipient.email,
+        name: recipient.name,
+        subject: `New message on "${project.title}"`,
+        eyebrow: "Collaboration message",
+        messageLabel: "Message",
+        message: result.data.body,
+        trackUrl: `${process.env.BETTER_AUTH_URL || "https://tensorafrica.com"}/collaboration/${projectId}`,
+        trackLabel: "Open collaboration",
+        eventType: "collaboration_message",
+        sourceId: projectMessageId,
+      }).catch(() => console.warn("collaboration: communication email failed"));
+    }
   } catch (err) {
     console.warn("collaboration: project message notification fan-out failed", err);
   }

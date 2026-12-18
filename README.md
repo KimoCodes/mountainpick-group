@@ -4,7 +4,7 @@
     npm run dev        # http://localhost:3000
     npm run typecheck && npm run lint && npm run build
 
-Edit founder name, title and photo in `lib/site-config.ts`. Place the photo in `public/images/` (4:5, at least 1200x1500).
+Edit co-founder names, titles and photos in `lib/site-config.ts`. Place photos in `public/images/` (4:5, at least 1200x1500).
 
 ## Database & project portfolio
 
@@ -66,11 +66,11 @@ Contact submissions are stored in the database first (visible under **Admin → 
 form works without any email configuration. Notification emails (contact + listing inquiries) go
 to `CONTACT_TO_EMAIL` through the configured provider:
 
-1. **Resend (recommended)** — set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and
+1. **Brevo SMTP (current production setup)** — set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`,
+   `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` and `EMAIL_FROM`.
+   Verify the sender/domain in Brevo and add the Brevo SPF/DKIM DNS records.
+2. **Resend** — set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and
    `CONTACT_FROM_EMAIL` (from-address on a Resend-verified domain).
-2. **SMTP** — set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`,
-   `SMTP_PASS` and `SMTP_FROM`
-   (used by Brevo: `smtp-relay.brevo.com`).
 
 Failures are logged and never block the submission.
 
@@ -97,24 +97,33 @@ reference in the stored record and the email.
   records per-recipient delivery status.
 - Inquiry detail pages let an admin reply by email to contact/listing inquiries without requiring
   the sender to have an account.
+- Admin replies to inquiries and support tickets can choose email, in-app, or both.
+- The admin Email History page shows provider acceptance, failures, bounces and supports resend.
+- Registered users can opt out of general updates and newsletters while essential emails remain enabled.
 - Marketing messages include an unsubscribe link; opted-out users are skipped.
 
 ### Email deployment checklist
 
-1. Create a Resend domain and verify the sending domain. Set `RESEND_API_KEY`,
-   `CONTACT_FROM_EMAIL` and `EMAIL_PROVIDER=resend`.
-2. Add the exact DNS records shown by Resend:
+1. Verify the sender/domain in Brevo. Set `EMAIL_PROVIDER=smtp`, `SMTP_HOST`,
+   `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` and `EMAIL_FROM`.
+2. Add the exact DNS records shown by Brevo:
    - **SPF**: a single TXT record at the domain/root that authorises Resend's sending service.
      Merge it with existing SPF records; do not create two SPF TXT records.
    - **DKIM**: add the selector/CNAME or TXT records shown by Resend for the verified domain.
    - **DMARC**: add a `_dmarc` TXT record (start with `v=DMARC1; p=none; rua=mailto:...`,
      then move to `quarantine`/`reject` after monitoring).
-3. Set `ADMIN_NOTIFICATION_EMAIL`, `BETTER_AUTH_URL`, `EMAIL_QUEUE_SECRET` and
-   `CRON_SECRET` in the production environment. `EMAIL_QUEUE_SECRET` protects the queue worker.
+3. Set `ADMIN_NOTIFICATION_EMAIL`, `BETTER_AUTH_URL`, `CONTACT_TO_EMAIL`,
+   `EMAIL_QUEUE_SECRET`, `CRON_SECRET`, `EMAIL_BOUNCE_SECRET` and
+   `EMAIL_INBOUND_SECRET` in the production environment.
 4. Apply migrations (`npm run db:deploy`) and schedule `GET /api/email/process` with the
    `Authorization: Bearer <EMAIL_QUEUE_SECRET>` header (or configure `CRON_SECRET` in your
    scheduler). Run it at least every minute; retries continue automatically.
-5. Test with `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`. Tests mock the
+5. Configure Brevo bounce webhook delivery to `POST /api/email/bounce` with
+   `x-email-bounce-secret`. The webhook marks provider-reported bounces.
+6. For automatic incoming reply linking, use Gmail API OAuth2 credentials and a worker that
+   polls or watches `tensorafrica@gmail.com`, extracts the `MP-XXXXXXXX` reference, and sends
+   the message to `POST /api/email/inbound` with `x-email-inbound-secret`.
+7. Test with `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`. Tests mock the
    email provider and never send real email.
 
 ## Buyer-side inquiry tracking

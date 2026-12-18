@@ -9,6 +9,7 @@ import { getSession, requireUser } from "@/lib/admin-auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { validateProfileForm, type ProfileFormErrors, type ProfileFormValues } from "@/lib/profile-validation";
 import { upsertProfile } from "@/lib/profiles";
+import { updateEmailPreferences } from "@/lib/email-preferences";
 
 export type ProfileState = {
   status: "idle" | "error" | "success";
@@ -21,6 +22,31 @@ export type DeleteAccountState = {
   status: "idle" | "error";
   message?: string;
 };
+
+export type EmailPreferencesState =
+  | { status: "idle" }
+  | { status: "error"; message: string }
+  | { status: "success"; message: string };
+
+export async function saveEmailPreferences(
+  _previous: EmailPreferencesState,
+  form: FormData,
+): Promise<EmailPreferencesState> {
+  const session = await requireUser();
+  const generalUpdatesOptedOut = form.get("generalUpdates") !== "on";
+  const newsletterOptedOut = form.get("newsletter") !== "on";
+  try {
+    await updateEmailPreferences(session.user.id, {
+      generalUpdatesOptedOut,
+      newsletterOptedOut,
+    });
+  } catch (error) {
+    console.error("profile: email preferences failed", error);
+    return { status: "error", message: "Your email preferences could not be saved." };
+  }
+  revalidatePath("/dashboard/profile");
+  return { status: "success", message: "Email preferences saved." };
+}
 
 /** Saves the signed-in developer's public marketplace profile. */
 export async function saveProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {

@@ -4,6 +4,7 @@ import { Search, MapPin } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { getProfileSkillFacets, listPublicProfiles } from "@/lib/profiles";
 
 export const metadata: Metadata = pageMetadata({
@@ -113,12 +114,12 @@ export default async function DevelopersPage({
                   className="group flex h-full flex-col border border-navy/10 bg-white p-6 transition-colors hover:border-forest"
                 >
                   <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy text-lg font-semibold text-ivory"
-                    >
-                      {p.name.charAt(0).toUpperCase()}
-                    </span>
+                    <UserAvatar
+                      image={p.image}
+                      name={p.name}
+                      className="h-12 w-12"
+                      sizes="48px"
+                    />
                     <div className="min-w-0">
                       <h2 className="truncate text-lg font-semibold text-navy group-hover:text-forest">{p.name}</h2>
                       {p.location ? (

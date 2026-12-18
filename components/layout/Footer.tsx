@@ -57,6 +57,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "./Container";
+import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import { siteConfig } from "@/lib/site-config";
 
 /* Short, curated groups (max 5 each) so the footer never turns into a long list.
@@ -118,12 +119,7 @@ function SocialIcon({ label }: { label: "X" | "LinkedIn" | "Instagram" }) {
   );
 }
 
-export function Footer({
-  newsletterAction,
-}: {
-  /** Server action that receives `email`. Until it is provided the button stays disabled. */
-  newsletterAction?: (formData: FormData) => void | Promise<void>;
-}) {
+export function Footer() {
   const socials = SOCIALS.filter((s) => s.href);
 
   return (
@@ -137,30 +133,7 @@ export function Footer({
           <h2 id="newsletter-heading" className="text-[22px] font-normal text-[#0B2A7B] sm:text-[24px]">
             Keep me updated on news, events, and offers from the Tensorafrica ecosystem.
           </h2>
-          <form
-            action={newsletterAction}
-            className="mx-auto mt-7 flex w-full max-w-[760px] items-center rounded-full bg-white shadow-[0_1px_3px_rgba(11,42,123,0.06)] focus-within:ring-2 focus-within:ring-[#1F7BF2]/30"
-          >
-            <label htmlFor="footer-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="footer-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="Enter your email address"
-              className="h-[54px] min-w-0 flex-1 rounded-full bg-transparent px-6 text-[17px] text-[#0B2A7B] outline-none placeholder:text-slate-500"
-            />
-            <button
-              type="submit"
-              disabled={!newsletterAction}
-              className={`-ml-4 h-[54px] shrink-0 rounded-full border border-slate-200 bg-white px-7 text-[17px] font-medium text-[#1F7BF2] shadow-[0_1px_3px_rgba(11,42,123,0.08)] disabled:cursor-not-allowed ${focus}`}
-            >
-              Stay in touch
-            </button>
-          </form>
+          <NewsletterForm />
         </section>
 
         {/* Link columns */}
